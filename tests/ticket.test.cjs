@@ -17,4 +17,8 @@ ok('фото: три обработки',()=>{const src=make(640,480);const g=sr
 ok('страница без хлопушек выше мелкого шрифта',()=>{const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');const fine=html.indexOf('id="fine"');assert(fine>0);assert(!/хлопуш/i.test(html.slice(0,fine)));assert(/хлопуш/i.test(html.slice(fine)));assert(html.includes('og-v2.jpg'));});
 ok('сатирическая пометка на месте',()=>{const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');assert(/Сатирический проект/.test(html));});
 ok('у каждого талона свои цифры',()=>{const rb=k=>require('crypto').randomBytes(k);const ah=new Set(),wt=new Set(),wn=new Set();for(let i=0;i<300;i++){const code=GR.newCode(rb);const p=GR.personal(code);assert.deepEqual(GR.personal(code),p);assert(p.ahead>=1&&p.ahead<=147000000);assert(p.window>=1&&p.window<=40);assert(GR.WAITS.includes(p.wait));ah.add(p.ahead);wt.add(p.wait);wn.add(p.window);GR.renderTicket(make,{...t,...p},null,'post');}assert(ah.size>250);assert(wt.size>10);assert(wn.size>20);assert(!/хлопуш/i.test(GR.WAITS.join()+GR.QUOTES.join()));});
+ok('причины влезают на сервер и в талон, старые номера на месте',()=>{
+  assert(GR.REASONS.length<=40);assert.equal(new Set(GR.REASONS).size,GR.REASONS.length);assert.equal(GR.REASONS[13],'Возьми телефон, детка');
+  const en=fs.readFileSync(path.join(root,'dist/i18n-en.js'),'utf8');for(const r of GR.REASONS.slice(14))assert(en.includes("'"+r+"':"),'нет перевода: '+r);
+  const g=make(10,10).getContext('2d');g.font=GR.F.text(700,30);for(const r of GR.REASONS)assert(GR.wrap(g,r,468).length<=2,'не влезает в талон: '+r);});
 console.log(n+' проверок пройдено');
