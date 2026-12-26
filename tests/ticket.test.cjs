@@ -6,7 +6,7 @@ for(const [f,fam] of [['inter-400','GRInter'],['inter-600','GRInter'],['inter-70
 const ctx={console,Math,Date,String,Array,Number,Object,JSON};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'dist/ticket.js'),'utf8'),ctx);
 const GR=ctx.GR,make=(w,h)=>createCanvas(w,h);
 let n=0;const ok=(name,fn)=>{fn();n++;console.log('✓',name);};
-ok('20 героев рисуются',()=>{assert.equal(GR.HEROES.length,20);const c=make(200,200);GR.HEROES.forEach((h,i)=>{assert(h.name&&h.badge&&h.joke);GR.drawHero(c.getContext('2d'),100,100,200,i);});});
+ok('22 героя рисуются',()=>{assert.equal(GR.HEROES.length,22);const c=make(200,200);GR.HEROES.forEach((h,i)=>{assert(h.name&&h.badge&&h.joke);GR.drawHero(c.getContext('2d'),100,100,200,i);});});
 ok('нет хлопушек в героях и причинах',()=>{const txt=JSON.stringify(GR.HEROES)+GR.REASONS.join();assert(!/хлопуш/i.test(txt));});
 ok('коды талона уникальны и читаемы',()=>{const rb=k=>require('crypto').randomBytes(k);const set=new Set();for(let i=0;i<20000;i++){const c=GR.newCode(rb);assert.match(c,/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);set.add(c);}assert.equal(set.size,20000);});
 ok('номер в очереди',()=>{for(let i=0;i<500;i++){const r=GR.newNumber(Math.random);assert.match(r.number,/^[РАСТЕЛ]-\d{4}$/);if(r.lucky)assert.equal(r.number.slice(2),'0067');}});
