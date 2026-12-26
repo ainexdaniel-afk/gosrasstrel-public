@@ -207,7 +207,13 @@ function citiesInit(){
   $('cityVote').addEventListener('change',e=>setCity(e.target.value===''?-1:+e.target.value));
   $('cityBtn').addEventListener('click',()=>{const i=vote();if(i==null)return;post({city:i});A.toast('Голос за '+CITIES[i]+' учтён');});
   setCity(myCity(),true);paintCities();
+  dudTop($('cityList'),document.documentElement.lang==='en');
 }
+/* 26.12 по слову автора: Дудинка на золотом месте над рейтингом, «заморожено», ссылка на фонд «Территория добра». Не голосуется, остальные города не трогает. */
+function dudTop(before,en){if(!before||document.getElementById('dudTop'))return;const d=el('div','dud-top');d.id='dudTop';d.dataset.noi18n='1';
+  d.innerHTML='<span class="dud-ic" aria-hidden="true">❄</span><span class="dud-tx"><span class="dud-h"><b>'+(en?'Dudinka':'Дудинка')+'</b><span class="dud-badge">'+(en?'Frozen':'Заморожено')+'</span></span><small>'+(en?'126 buildings without heating since 22 December. Not a joke.':'С 22 декабря 126 домов без тепла. Это не шутка.')+'</small></span>'+
+    '<a class="dud-btn" href="https://t-dobra.ru" target="_blank" rel="noopener">'+(en?'Help the fund':'Помочь фонду')+' →</a>';
+  d.querySelector('.dud-btn').addEventListener('click',()=>goal('dudinka_fund'));before.before(d);}
 /* 25.12 по слову автора: в волшебной версии вместо битвы городов Кубок огня. Голосуют за факультеты и школы магии.
    Голоса лежат на сервере под номерами 180–189 (199 занят Азкабаном) того же счётчика, города туда не добавлять (сейчас городов 158). Обычный сайт их не показывает. */
 const CUP=[['Очередиффиндор','Queuendor','an_lion'],['Квитанцевран','Billenclaw','an_eagle'],['Ждуффендуй','Waitlepuff','an_badger'],['Ставкерин','Ratherin','an_snake'],
@@ -236,6 +242,7 @@ function cupInit(){
     b.querySelector('b').textContent=en?c[1]:c[0];li.append(b);list.append(li);try{if(window.GR_PLACE_ART)window.GR_PLACE_ART(b.querySelector('canvas'),c[2],{});}catch(e){}
     b.addEventListener('click',()=>{if(cupVoted()>=0)return;ls.set('gr-cup-voted',String(i));const k='c'+(CUP0+i);STATE.cities[k]=(STATE.cities[k]||0)+1;goal('cup_vote');post({city:CUP0+i});
       A.toast(en?'Your vote for '+c[1]+' went into the Goblet':'Голос за '+c[0]+' брошен в Кубок огня');paintCup();});});
+  dudTop(list,en);
   paintCup();}
 function paintCup(){const list=$('cupList');if(!list)return;const en=CEN(),me=cupVoted();
   const n=CUP.map((c,i)=>Math.max(0,Number(STATE.cities['c'+(CUP0+i)])||0)),top=Math.max(1,...n),lead=n.some(x=>x>0)?n.indexOf(Math.max(...n)):-1;

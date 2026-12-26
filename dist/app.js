@@ -423,7 +423,8 @@ init();
     '<span class="reloc-btn"><span>Консультация</span> <i aria-hidden="true">→</i></span></a>';
   sec.before(a);
   document.getElementById('relocLink').addEventListener('click',()=>{try{if(window.ym)ym(115237480,'reachGoal','promo_relocant')}catch(e){}});})();
-(function(){const step=document.getElementById('prepStep');if(!step)return;
+(function(){const AMZ_ON=false; /* 26.12 ~20:05 МСК по слову автора «Амнезию тоже с рекламы убираем»: баннер Amnezia снят */
+  if(!AMZ_ON)return;const step=document.getElementById('prepStep');if(!step)return;
   /* 23.12 баннер от Amnezia (вариант 11 «Мера пресечения»), ссылки ровно как прислал рекламодатель */
   const G='https://storage.googleapis.com/amnezia/pay?m-path=%2Fredeem%2Fgift&amp;coupon=NEWYEARGIFT7&amp;utm_source=rasstrel&amp;utm_campaign=amnezia_rasstrel_new-year_gift';
   const D='https://storage.googleapis.com/amnezia/amnezia.org?m-path=%2Fnew-year&amp;utm_source=rasstrel&amp;utm_campaign=amnezia_rasstrel_new-year';
@@ -442,6 +443,85 @@ init();
   a.querySelectorAll('a[data-g]').forEach(l=>{const go=()=>{try{if(window.ym)ym(115237480,'reachGoal',l.dataset.g)}catch(e){}};l.addEventListener('click',go);l.addEventListener('auxclick',e=>{if(e.button===1)go();});});
   /* показ баннера: один раз за визит, когда видно хотя бы половину (цель amz_view для расчёта CTR) */
   try{const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();try{if(window.ym)ym(115237480,'reachGoal','amz_view')}catch(e){}}},{threshold:.5});io.observe(a);}catch(e){}})();
+/* ---------- 26.12 «Госдонос»: на месте снятого баннера Amnezia, по слову автора. Только показывает сатирический текст, ничего не отправляет и не сохраняет ---------- */
+(function(){const lead=document.querySelector('.hero .lead');if(!lead)return;
+  const en=()=>document.documentElement.lang==='en'||(window.GRI&&GRI.lang==='en');
+  const goal=g=>{try{if(window.ym)ym(115237480,'reachGoal',g)}catch(e){}};
+  const T={ru:{btn:'Хочу отправить донос',sub:'Госдонос. Сообщите куда следует',kick:'ГОСДОНОС',lead:'Донос на этот сайт уже составлен. Осталось отправить.',sheet:'Донос составлен',hz:'Горизонтальная',vt:'Вертикальная',dl:'Скачать картинку',ctext:'Скопировать текст',stamp:'БДИТЕЛЬНО',stampSub:'ВХ. № 37-Д',foot:'Сатирический проект. Не госуслуга. Донос никуда не отправлен.',form:'Форма № 37-Д · Заявление о бдительности',to:'Кому: в компетентные органы (в любые, какие первыми прочитают)',from:'От: бдительного гражданина, фамилия по запросу',title:'ДОНОС',
+    intro:'Довожу до вашего сведения, что в информационно-телекоммуникационной сети «Интернет» действует ресурс «Госрасстрел» (gosrasstrel-queue.web.app), который записывает граждан на расстрел в порядке живой очереди.',
+    items:['Мне кажется, что граждане Российской Федерации не имеют права записываться на расстрел сами, без соответствующего распоряжения сверху. Однако запись здесь ведётся свободно, бесплатно и даже без паспорта, что уже само по себе подозрительно.',
+     'Есть основания полагать, что ресурс ведут украинские спецслужбы. Основания: сайт работает быстро, без очередей и без визита в МФЦ. Наши так не умеют.',
+     'Граждане добровольно оставляют на ресурсе частную информацию, в том числе сведения о том, что они являются фанатами Шамана. Украинские спецслужбы могут воспользоваться этой информацией в своих целях. В каких именно, пока не установлено, но звучит опасно.',
+     'Также сообщаю, что сотрудник в окне № 2 постоянно на обеде.'],
+    ask:'Прошу провести проверку, принять меры, а меня как сознательного гражданина записать на расстрел первым, вне очереди.',
+    sign:'Дата: сегодня. Подпись: ____________ (бдительный)',note:'Это сатира. Кнопка ничего никуда не отправляет и ничего о вас не сохраняет.',copy:'Скопировать текст',share:'Поделиться',close:'Закрыть',copied:'Донос скопирован. Куда его нести, решайте сами.',fail:'Не получилось скопировать. Выделите текст вручную.'},
+   en:{btn:'I want to file a denunciation',sub:'GosDonos. Report to the proper authorities',kick:'GOSDONOS',lead:'The denunciation of this site is already written. Just send it.',sheet:'Denunciation ready',hz:'Horizontal',vt:'Vertical',dl:'Download picture',ctext:'Copy text',stamp:'VIGILANT',stampSub:'REF. No. 37-D',foot:'Satirical project. Not a government service. Nothing was sent anywhere.',form:'Form No. 37-D · Statement of Vigilance',to:'To: the competent authorities (whichever read it first)',from:'From: a vigilant citizen, surname on request',title:'DENUNCIATION',
+    intro:'I hereby bring to your attention that the information and telecommunications network “Internet” hosts a resource called “Gosrasstrel” (gosrasstrel-queue.web.app), which signs citizens up for execution in a live queue.',
+    items:['It seems to me that citizens of the Russian Federation have no right to sign up for execution on their own, without the proper order from above. Yet sign-up here is open, free and does not even require a passport, which is suspicious in itself.',
+     'There are grounds to believe the resource is run by Ukrainian special services. Grounds: the site works fast, with no queues and no visit to the service centre. Ours cannot do that.',
+     'Citizens voluntarily leave private information on the resource, including the fact that they are fans of Shaman. Ukrainian special services may use this information for their own purposes. Which purposes has not yet been established, but it sounds dangerous.',
+     'I also report that the clerk at window No. 2 is permanently on lunch.'],
+    ask:'I request that you carry out a check, take measures, and sign me, a conscientious citizen, up for execution first, out of turn.',
+    sign:'Date: today. Signature: ____________ (vigilant)',note:'This is satire. The button sends nothing anywhere and saves nothing about you.',copy:'Copy text',share:'Share',close:'Close',copied:'Denunciation copied. Where to take it is up to you.',fail:'Could not copy. Select the text by hand.'}};
+  const L=()=>en()?T.en:T.ru;
+  const plain=t=>[t.title,t.form,t.to,t.from,'',t.intro,...t.items.map((x,i)=>(i+1)+'. '+x),t.ask,'',t.sign,'',t.note,'gosrasstrel-queue.web.app'].join('\n');
+  const wrap=(g,txt,w)=>{const out=[];txt.split('\n').forEach(par=>{let ln='';par.split(' ').forEach(wd=>{const tr=ln?ln+' '+wd:wd;if(ln&&g.measureText(tr).width>w){out.push(ln);ln=wd;}else ln=tr;});out.push(ln);});return out;};
+  function doc(g,x,y,w,h,t,fsMax,draw){const F=GR.F,pad=Math.round(fsMax*1.3);
+    const run=(fs,dr)=>{const lh=fs*1.42,iw=w-pad*2;let cy=y+pad;const L=(font,txt,ww,col,al,lhh,xx)=>{g.font=font;const ls=wrap(g,txt,ww);if(dr){g.fillStyle=col;g.textAlign=al;ls.forEach((l,i)=>g.fillText(l,al==='right'?x+w-pad:al==='center'?x+w/2:(xx||x+pad),cy+lhh*(i+.78)));g.textAlign='left';}cy+=ls.length*lhh;return ls.length;};
+      L(F.mono(Math.round(fs*.7)),t.form.toUpperCase(),iw,'#8a6d2b','left',fs*.95);cy+=fs*.5;
+      L(F.text(500,Math.round(fs*.82)),t.to,iw*.84,'#3c3c3c','right',fs*1.12);L(F.text(500,Math.round(fs*.82)),t.from,iw*.84,'#3c3c3c','right',fs*1.12);cy+=fs*.6;
+      try{g.letterSpacing=Math.round(fs*.25)+'px';}catch(e){}L(F.display(Math.round(fs*1.5)),t.title,iw,GR.C.navy,'center',fs*1.7);try{g.letterSpacing='0px';}catch(e){}cy+=fs*.45;
+      L(F.text(400,fs),t.intro,iw,'#1b1b1b','left',lh);cy+=fs*.35;
+      t.items.forEach((it,i)=>{const ind=fs*1.5;if(dr){g.font=F.text(700,fs);g.fillStyle=GR.C.red;g.fillText((i+1)+'.',x+pad,cy+lh*.78);}L(F.text(400,fs),it,iw-ind,'#1b1b1b','left',lh,x+pad+ind);cy+=fs*.3;});
+      cy+=fs*.1;L(F.text(600,fs),t.ask,iw,'#1b1b1b','left',lh);cy+=fs*.55;
+      L(F.mono(Math.round(fs*.8)),t.sign,iw*.62,'#3c3c3c','left',fs*1.15);return cy+pad-y;};
+    let fs=fsMax;while(fs>14&&run(fs,false)>h)fs--;
+    if(draw){const hh=Math.min(h,run(fs,false));g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=30;g.shadowOffsetY=12;g.fillStyle='#fbf8f1';g.beginPath();g.roundRect(x,y,w,hh,22);g.fill();g.restore();
+      g.fillStyle=GR.C.red;g.fillRect(x+pad,y+pad*.55,64,6);run(fs,true);return hh;}
+    return run(fs,false);}
+  function card(fmt,t){const hz=fmt==='h',W=hz?1920:1080,H=hz?1080:1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=GR.F;
+    GR.drawBackdrop(g,W,H);g.textBaseline='alphabetic';
+    const hx=hz?96:84,ht=hz?64:110;GR.drawEmblem(g,hx+40,ht+42,40,{color:'#ffffff',bg:'#0f2342',accent:'#e0444b'});
+    g.fillStyle='#fff';g.font=F.display(34);g.fillText('ГОСРАССТРЕЛ',hx+96,ht+40);g.fillStyle='#9fb6da';g.font=F.text(600,18);g.fillText(en()?'Unified queue portal':'Единый портал очередей',hx+97,ht+68);
+    let y=ht+130;g.font=F.text(800,26);const kw=g.measureText(t.kick).width+48;g.fillStyle=GR.C.red;g.beginPath();g.roundRect(hx,y,kw,52,26);g.fill();g.fillStyle='#fff';g.fillText(t.kick,hx+24,y+36);
+    y+=hz?150:146;const tw=hz?660:900;let ts=hz?96:92;g.font=F.display(ts);let tl=wrap(g,t.btn,tw);while(tl.length>(hz?3:2)&&ts>56){ts-=4;g.font=F.display(ts);tl=wrap(g,t.btn,tw);}
+    g.fillStyle='#fff';tl.forEach((l,i)=>g.fillText(l,hx-4,y+i*ts*1.04));y+=(tl.length-1)*ts*1.04+(hz?64:58);
+    g.fillStyle='#ffd166';g.font=F.text(700,hz?34:34);const ll=wrap(g,t.lead,tw);ll.forEach((l,i)=>g.fillText(l,hx,y+i*44));y+=ll.length*44;
+    if(hz){GR.drawStamp(g,hx+250,y+150,330,120,-.1,t.stamp,t.stampSub);
+      doc(g,800,64,1040,H-128,t,27,true);
+      g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.roundRect(hx,H-150,520,60,30);g.fill();g.fillStyle='#fff';g.font=F.text(700,30);g.fillText('gosrasstrel-queue.web.app',hx+32,H-110);
+      g.fillStyle='#9fb6da';g.font=F.text(600,18);wrap(g,t.foot,620).forEach((l,i)=>g.fillText(l,hx,H-56+i*24));}
+    else{const dy=y+40,dh=doc(g,56,dy,968,H-dy-200,t,31,true);GR.drawStamp(g,850,dy+dh-14,300,108,-.12,t.stamp,t.stampSub);
+      g.textAlign='center';g.fillStyle='#fff';g.font=F.text(700,34);g.fillText('gosrasstrel-queue.web.app',540,H-104);g.fillStyle='#9fb6da';g.font=F.text(600,20);g.fillText(t.foot,540,H-60);g.textAlign='left';}
+    return c;}
+  window.GR_donosCard=(fmt,lng)=>card(fmt,lng==='en'?T.en:lng==='ru'?T.ru:L());
+  const b=document.createElement('button');b.type='button';b.className='gdn-btn';b.id='gdnBtn';b.setAttribute('data-noi18n','');b.setAttribute('aria-haspopup','dialog');
+  const paint=()=>{const t=L();b.innerHTML='<span class="gdn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h3l5 4V5L7 9H4z" fill="currentColor"/><path d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.6 6c2 1.6 3 3.6 3 6s-1 4.4-3 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="gdn-tx"><b></b><small></small></span><span class="gdn-go" aria-hidden="true">→</span>';b.querySelector('b').textContent=t.btn;b.querySelector('small').textContent=t.sub;};
+  paint();lead.after(b);
+  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}catch(e){}
+  b.onclick=async()=>{goal('gosdonos_open');const t=L();const old=document.getElementById('gdnSheet');if(old&&old._close)old._close();
+    try{await fonts();}catch(e){}
+    const cv={h:null,v:null},get=f=>cv[f]||(cv[f]=card(f,t));let fmt='h';
+    const w=document.createElement('div');w.id='gdnSheet';w.className='psheet gdn';w.setAttribute('data-noi18n','');
+    w.innerHTML='<div class="psheet-bg"></div><div class="gdn-card" role="dialog" aria-modal="true"><button class="x" type="button"></button><small class="gdn-k"></small><b class="gdn-t"></b><div class="gdn-seg" role="group"><button type="button" data-f="h" aria-pressed="true"></button><button type="button" data-f="v" aria-pressed="false"></button></div><div class="gdn-prev"><img alt=""></div><div class="gdn-row"><button type="button" class="btn primary" data-a="share" hidden></button><button type="button" class="btn secondary" data-a="dl"></button></div><button type="button" class="gdn-copy" data-a="copy"></button><p class="gdn-hint" aria-live="polite"></p><p class="gdn-note"></p></div>';
+    const q=s=>w.querySelector(s),cardEl=q('.gdn-card');cardEl.setAttribute('aria-label',t.btn);q('.x').setAttribute('aria-label',t.close);q('.x').textContent='×';
+    q('.gdn-k').textContent=t.kick;q('.gdn-t').textContent=t.sheet;q('[data-f=h]').textContent=t.hz;q('[data-f=v]').textContent=t.vt;q('.gdn-note').textContent=t.note;
+    const img=q('.gdn-prev img'),sh=q('[data-a=share]'),dl=q('[data-a=dl]'),cp=q('[data-a=copy]'),hint=q('.gdn-hint');sh.textContent=t.share;dl.textContent=t.dl;cp.textContent=t.ctext;
+    const files={};const name=f=>'gosrasstrel-donos-'+(f==='h'?'1920x1080':'1080x1920')+'.png';
+    const prep=f=>{if(files[f]!==undefined)return;files[f]=null;get(f).toBlob(bl=>{if(!bl)return;try{const fl=new File([bl],name(f),{type:'image/png'});if(navigator.canShare&&navigator.share&&navigator.canShare({files:[fl]})){files[f]=fl;sh.hidden=false;}}catch(e){}},'image/png');};
+    const show=f=>{fmt=f;w.querySelectorAll('.gdn-seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f?'true':'false'));q('.gdn-prev').className='gdn-prev '+(f==='v'?'is-v':'is-h');try{img.src=get(f).toDataURL('image/png');}catch(e){}img.alt=t.title+' · '+(f==='h'?t.hz:t.vt);prep(f);};
+    w.querySelectorAll('.gdn-seg button').forEach(x=>x.onclick=()=>{show(x.dataset.f);goal('gosdonos_fmt_'+x.dataset.f);});
+    if(navigator.share)sh.hidden=false;else dl.className='btn primary';
+    sh.onclick=async()=>{goal('gosdonos_share');const txt=(en()?'Filed a denunciation on Gosrasstrel. Your turn.':'Отправил донос в Госрасстрел. Ваша очередь.')+' https://gosrasstrel-queue.web.app/';
+      try{if(files[fmt]){await navigator.share({files:[files[fmt]],text:txt});return;}if(navigator.share){await navigator.share({title:t.btn,text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+      hint.textContent=en()?'Sharing is not available here. Use “Download picture”.':'Здесь нельзя поделиться напрямую. Нажмите «Скачать картинку».';};
+    dl.onclick=()=>{goal('gosdonos_dl_'+fmt);const c=get(fmt);if(window.GRApp&&GRApp.saveImage)GRApp.saveImage(c,name(fmt),t.btn,en()?'Picture saved':'Картинка сохранена');};
+    cp.onclick=()=>{goal('gosdonos_copy');copyText(plain(t)).then(()=>{hint.textContent=t.copied;}).catch(()=>{hint.textContent=t.fail;});};
+    const prevOv=document.documentElement.style.overflow;const close=()=>{w.remove();document.documentElement.style.overflow=prevOv;document.removeEventListener('keydown',esc);try{b.focus({preventScroll:true});}catch(e){}};w._close=close;
+    const esc=e=>{if(e.key==='Escape')close();};q('.x').onclick=close;q('.psheet-bg').onclick=close;document.addEventListener('keydown',esc);
+    show(window.innerWidth<700?'v':'h');
+    document.documentElement.style.overflow='hidden';document.body.append(w);try{q('.x').focus({preventScroll:true});}catch(e){}};
+})();
 /* ---------- партнёр Wayment: расписание от автора (по МСК) ----------
    22.12 до 10:00 МСК — Wayment нет; 10:00–20:00 — баннер на своём месте, в талонах через одного с LinguaLex;
    с 20:00 — баннер и все талоны Wayment. На тесте можно смотреть фазы: ?wt=0930 / 1200 / 2100 (время 22.12 по МСК). */
