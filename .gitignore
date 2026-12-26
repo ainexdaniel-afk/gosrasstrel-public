@@ -1,0 +1,12 @@
+.env
+.env.*
+.firebase/
+.firebaserc
+firebase-debug*.log
+node_modules/
+.DS_Store
+*.pem
+*.key
+*.p12
+*service-account*.json
+node_modules

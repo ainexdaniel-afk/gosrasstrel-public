@@ -1,0 +1,47 @@
+{
+  "hosting": {
+    "site": "gosrasstrel-test",
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0, must-revalidate"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; frame-src blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; child-src blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/count",
+        "function": {
+          "functionId": "grCounter",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
+}

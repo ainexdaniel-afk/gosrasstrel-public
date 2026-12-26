@@ -1,0 +1,14 @@
+{
+  "name": "gosrasstrel",
+  "private": true,
+  "description": "Госрасстрел — сатирическая запись в очередь на 1 января 2027. Статичный сайт в dist/.",
+  "scripts": {
+    "test": "node tests/ticket.test.cjs",
+    "cards": "node scripts/cards.cjs",
+    "serve": "python3 -m http.server 8080 --directory dist",
+    "deploy": "firebase deploy --only hosting --project danilbelyatskiy"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

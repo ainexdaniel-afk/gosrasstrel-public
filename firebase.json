@@ -1,0 +1,87 @@
+{
+  "hosting": {
+    "site": "gosrasstrel-queue",
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0, must-revalidate"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org/wikipedia/commons/ https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; frame-src blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; child-src blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+          }
+        ]
+      },
+      {
+        "source": "/memory.html",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org/wikipedia/commons/ https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; frame-src blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; child-src blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.com.tr https://mc.yandex.md; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; media-src 'self' data: blob:"
+          }
+        ]
+      },
+      {
+        "source": "/memory-admin.html",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src 'self' https://danilbelyatskiy.firebaseapp.com https://accounts.google.com https://apis.google.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0, must-revalidate"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/count",
+        "function": {
+          "functionId": "grCounter",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/memory",
+        "function": {
+          "functionId": "grMemory",
+          "region": "us-central1"
+        }
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "gosrasstrel",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.log"
+      ]
+    }
+  ]
+}

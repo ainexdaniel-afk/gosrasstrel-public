@@ -1,0 +1,76 @@
+/* Раздел «Память»: своё оформление, без шуток и рекламы основного сайта */
+:root{--m-bg:#0e0e0f;--m-card:#16161a;--m-line:#2a2a30;--m-ink:#ece8e1;--m-mut:#9d978d;--m-warm:#d9b26b;--m-serif:Georgia,"PT Serif","Times New Roman",Times,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body.mem{margin:0;background:var(--m-bg);color:var(--m-ink);font:17px/1.6 var(--m-serif)}
+.mem a{color:var(--m-warm);text-underline-offset:3px}
+.m-wrap{width:min(860px,100% - 40px);margin:0 auto}
+.m-top{border-bottom:1px solid var(--m-line);position:sticky;top:0;background:rgba(14,14,15,.92);backdrop-filter:blur(8px);z-index:5}
+.m-top-in{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.m-back{text-decoration:none;color:var(--m-ink)!important;opacity:.85}
+.m-back:hover{opacity:1}
+.m-note{color:var(--m-mut)}
+.m-hero{text-align:center;padding:64px 0 36px}
+.m-hero h1{font:400 clamp(44px,9vw,76px)/1 var(--m-serif);letter-spacing:.02em;margin:18px 0 22px}
+.m-lead{font-size:clamp(18px,2.4vw,21px);max-width:640px;margin:0 auto 30px;color:#d9d4cb}
+.m-facts{display:grid;gap:12px;max-width:640px;margin:0 auto 30px;text-align:left}
+.m-facts p{margin:0;padding:14px 18px;border:1px solid var(--m-line);border-radius:10px;background:var(--m-card);font-size:16px;color:#cfc9bf}
+.m-facts b{color:var(--m-ink);font-weight:700}
+.m-facts a{font:13px system-ui,Arial,sans-serif;margin-left:4px;white-space:nowrap}
+.m-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.m-btn{appearance:none;border:1px solid var(--m-warm);background:var(--m-warm);color:#16130d!important;font:600 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:15px 22px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.m-btn:hover{filter:brightness(1.07)}
+.m-btn-q{background:transparent;color:var(--m-warm)!important}
+.m-btn:disabled{opacity:.6;cursor:default}
+/* свеча */
+.m-candle{width:22px;height:70px;margin:0 auto;position:relative}
+.m-candle::before{content:"";position:absolute;left:4px;right:4px;bottom:0;height:44px;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#d8d0c0,#f3ede0 45%,#cfc6b4)}
+.m-candle i{position:absolute;left:50%;bottom:42px;width:12px;height:22px;margin-left:-6px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 75%,#fff8d6 0 25%,#ffcf5a 45%,#f08a1c 75%,transparent 78%);transform-origin:50% 100%;animation:flick 2.6s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffb34799)}
+@keyframes flick{0%,100%{transform:scale(1,1) rotate(-1deg)}30%{transform:scale(.94,1.06) rotate(1.5deg)}55%{transform:scale(1.04,.95) rotate(-1.5deg)}80%{transform:scale(.97,1.03) rotate(.5deg)}}
+@media (prefers-reduced-motion:reduce){.m-candle i{animation:none}}
+/* списки */
+.m-sec{padding:40px 0;border-top:1px solid var(--m-line)}
+.m-sec h2{font:400 clamp(28px,4.5vw,36px)/1.15 var(--m-serif);margin:0 0 18px}
+.m-sec h2 small{font-size:.58em;color:var(--m-mut)}
+.m-sub{color:var(--m-mut);font-size:16px;margin:0 0 22px}
+.m-list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.m-p{background:var(--m-card);border:1px solid var(--m-line);border-radius:12px;padding:20px 22px}
+.m-p h3{font:400 23px/1.25 var(--m-serif);margin:0}
+.m-yr{display:block;color:var(--m-warm);font:600 14px/1.4 system-ui,Arial,sans-serif;letter-spacing:.04em;margin:4px 0 10px}
+.m-role{color:#cfc9bf;margin:0 0 6px;font-style:italic}
+.m-what{margin:0 0 10px}
+.m-src{font:13px/1.4 system-ui,Arial,sans-serif;color:var(--m-mut);margin:0}
+.m-src a{color:var(--m-mut)}
+.m-tag{display:inline-block;font:600 12px system-ui,Arial,sans-serif;color:var(--m-mut);border:1px solid var(--m-line);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:3px}
+/* форма */
+.m-form{display:grid;gap:14px;max-width:620px}
+.m-form label{display:grid;gap:6px;font:600 15px system-ui,Arial,sans-serif;color:#d9d4cb}
+.m-form label span{font-weight:400;color:var(--m-mut);font-size:13px}
+.m-form input,.m-form textarea{width:100%;font:16px/1.45 system-ui,Arial,sans-serif;color:var(--m-ink);background:#0b0b0c;border:1px solid #3a3a42;border-radius:10px;padding:12px 14px}
+.m-form input:focus,.m-form textarea:focus{outline:2px solid var(--m-warm);outline-offset:1px;border-color:transparent}
+.m-form .m-btn{justify-self:start}
+.m-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.m-msg{margin:0;font:15px system-ui,Arial,sans-serif;color:var(--m-warm)}
+.m-msg.err{color:#f08a7a}
+.m-more ul{padding-left:20px;margin:0 0 16px}
+.m-more li{margin:0 0 8px}
+.m-foot{border-top:1px solid var(--m-line);padding:26px 0 40px;font:14px system-ui,Arial,sans-serif}
+/* ролик */
+.roll{position:fixed;inset:0;z-index:50;background:#050505;color:var(--m-ink);display:flex;flex-direction:column}
+.roll[hidden]{display:none}
+.roll-stage{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px 24px}
+.roll-s{max-width:760px;opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.1s ease}
+.roll-s.on{opacity:1;transform:none}
+.roll-s h3{font:400 clamp(34px,7vw,64px)/1.1 var(--m-serif);margin:0 0 14px}
+.roll-s .y{color:var(--m-warm);font:600 clamp(15px,2.4vw,19px) system-ui,Arial,sans-serif;letter-spacing:.06em;margin:0 0 18px}
+.roll-s p{font:400 clamp(18px,3vw,25px)/1.45 var(--m-serif);color:#d9d4cb;margin:0}
+.roll-s .big{font-size:clamp(24px,4.6vw,40px);color:var(--m-ink)}
+.roll-s .src{font:13px system-ui,Arial,sans-serif;color:#77726a;margin-top:22px}
+.roll-s .m-candle{margin-bottom:26px}
+.roll-bar{height:3px;background:#1c1c1f;margin:0 24px}
+.roll-bar i{display:block;height:100%;width:0;background:var(--m-warm);transition:width .4s linear}
+.roll-ctl{display:flex;justify-content:center;gap:10px;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+.roll-ctl button{appearance:none;background:#141416;color:var(--m-ink);border:1px solid #2e2e34;border-radius:99px;min-width:48px;height:44px;font:600 18px system-ui,Arial,sans-serif;cursor:pointer;padding:0 16px}
+.roll-ctl .roll-x{font-size:15px}
+@media (prefers-reduced-motion:reduce){.roll-s{transition:none}}
+@media (max-width:560px){body.mem{font-size:16px}.m-hero{padding:40px 0 26px}.m-p{padding:17px 16px}.m-p h3{font-size:21px}.m-note{display:none}}
