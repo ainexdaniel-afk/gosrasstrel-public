@@ -379,6 +379,7 @@ var D={
 'Обещали отгул 2 января':'They promised January 2 off',
 'Увидел очередь и встал':'Saw a queue and joined it',
 'Хотел пожаловаться, направили сюда':'Wanted to complain, was sent here',
+'Заблочили GitHub, не знаю, как жить дальше':'They blocked GitHub, I don’t know how to go on',
 /* талон: canvas */
 'Золотой лист':'Gold leaf','Чёрная карта':'Black card','Пропуск в окно № 1':'Window No. 1 pass','Новогодний VIP':'New Year VIP',
 'Неоновое стекло':'Neon glass','Золотой металл':'Gold metal',
