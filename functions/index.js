@@ -76,13 +76,18 @@ async function xFlush(force){
 const xCache=new Map();
 async function xRead(ns,id){const k=ns+'/'+id,now=Date.now(),c=xCache.get(k);if(c&&now-c.at<5000)return c.d;
   const s=await xdoc(ns,id).get();const d=s.exists?s.data():{};xCache.set(k,{d,at:now});if(xCache.size>200)xCache.clear();return d;}
+/* 23.12: раздача пропусков на воскрешение идёт с 04:00 МСК 23.12 до 10:00 МСК 24.12, через полночь.
+   Весь этот отрезок считается одним днём раздачи 2026-12-23, иначе после полуночи счётчик обнулился бы. */
+/* 23.12 ~20:50 МСК по слову автора: 24.12 ничего не выключаем, раздача идёт до 1 января 00:01 МСК, счётчики остаются общими */
+function goldDay(){const t=Date.now();if(t>=Date.UTC(2026,11,23,1,0)&&t<Date.UTC(2026,11,31,21,1))return '2026-12-23';return mskDay();}
 function sumShards(d){let n=0;for(const k in d){if(/^s\d+$/.test(k))n+=Number(d[k])||0;}return n;}
 async function xState(ns,ref){
-  const day=mskDay();const [cd,gd]=await Promise.all([xRead(ns,'cities'),xRead(ns,'gold-'+day)]);
+  const day=goldDay();const [cd,gd,vd]=await Promise.all([xRead(ns,'cities'),xRead(ns,'gold-'+day),xRead(ns,'resvote-'+day)]);
   const cities={};for(const k in cd){if(/^c\d+$/.test(k))cities[k]=Number(cd[k])||0;}
   const pend=xPend.get(ns+'/cities')||{};for(const k in pend)cities[k]=(cities[k]||0)+pend[k];
   const gp=xPend.get(ns+'/gold-'+day)||{};
-  const out={cities,gold:sumShards(gd)+sumShards(gp),day};
+  const vp=xPend.get(ns+'/resvote-'+day)||{};
+  const out={cities,gold:sumShards(gd)+sumShards(gp),day,ex:Math.max(0,sumShards(vd)+sumShards(vp))};
   if(ref&&REFRE.test(ref)){const s=await xdoc(ns,'ref-'+ref).get();out.refs=s.exists?Number(s.data().n)||0:0;}
   return out;
 }
@@ -96,7 +101,10 @@ async function extras(req,res,ip,body){
   if(Number.isInteger(ci)&&ci>=0&&ci<NCITY&&xLimit(ip,'city',3)){xAdd(ns,'cities','c'+ci,1);got.city=true;}
   const rf=String(body.ref||'');
   if(REFRE.test(rf)&&xLimit(ip,'ref',3)){try{await xdoc(ns,'ref-'+rf).set({n:admin.firestore.FieldValue.increment(1)},{merge:true});got.ref=true;}catch(e){console.error('ref',e);}}
-  if(body.gold&&xLimit(ip,'gold',3)){xAdd(ns,'gold-'+mskDay(),SHARD,1);got.gold=true;}
+  if(body.gold&&xLimit(ip,'gold',3)){xAdd(ns,'gold-'+goldDay(),SHARD,1);got.gold=true;}
+  // выбор «на расстрел» вместо воскрешения: +1 когда выбрал, -1 когда передумал (одно устройство — один голос)
+  const ex=Number(body.ex);
+  if((ex===1||ex===-1)&&xLimit(ip,'ex',20)){xAdd(ns,'resvote-'+goldDay(),SHARD,ex);got.ex=true;}
   await xFlush(ns!=='gosrasstrel');
   res.json(Object.assign({ok:true,got},await xState(ns,'')));
 }

@@ -32,6 +32,15 @@
             "value": "noindex, nofollow"
           }
         ]
+      },
+      {
+        "source": "/transparency.html",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://firestore.googleapis.com https://api.github.com https://raw.githubusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src blob:; child-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+          }
+        ]
       }
     ],
     "rewrites": [

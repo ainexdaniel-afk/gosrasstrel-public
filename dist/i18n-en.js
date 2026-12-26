@@ -846,6 +846,7 @@ var D={
 'Если шутки про очередь перестали быть смешными и вам по-настоящему тяжело, напишите близким или обратитесь к психологу. Это нормально. С наступающим.':'If queue jokes have stopped being funny and you are really having a hard time, reach out to someone close or to a therapist. That is perfectly okay. Happy New Year.',
 '© 2026 · Сатирический проект · Не госуслуга':'© 2026 · Satire · Not a government service',
 'Фото и талон не покидают ваше устройство. Посещения считает Google Analytics. Хлопушки не входят в стоимость.':'Your photo and ticket never leave your device. Visits are counted by Google Analytics. Party poppers not included.',
+'Прозрачность: что хранит сайт':'Transparency: what the site stores',
 'Закинуть на хлопушки':'Chip in for party poppers',
 'Приём психолога':'Now seeing patients','Воскресли. А семейный чат всё тот же.':'You rose again. The family group chat did not.',
 'Выбрали страну для воскрешения, а мама уже выбрала за вас.':'You picked a country to rise in, but Mom already picked one for you.',

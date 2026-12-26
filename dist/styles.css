@@ -1161,3 +1161,7 @@ html.magic .dud-top a.dud-btn,.dud-top a.dud-btn,.dud-top a.dud-btn:visited{colo
 .gdn .gdn-note{margin:8px 2px 0;font-size:12.5px;line-height:1.4;color:#6b7a93;text-align:center}
 @media(max-width:400px){.gdn-btn{grid-template-columns:40px minmax(0,1fr) auto;column-gap:10px;padding:10px 12px 10px 10px}.gdn-btn .gdn-ico{width:40px;height:40px}.gdn-btn b{font-size:18px}.gdn .gdn-card{padding:14px 12px 12px}}
 html.magic .gdn-btn b,html.magic .gdn-btn .gdn-go{color:#c8102e}
+/* 27.12: ссылка на страницу «Прозрачность» в подвале */
+.foot .foot-tr{flex-basis:100%;margin:-8px 0 0;font-size:13.5px}
+.foot .foot-tr a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.foot .foot-tr a:hover{color:#ffd166}
