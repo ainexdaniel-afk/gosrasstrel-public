@@ -165,7 +165,7 @@ const STEPS=[
   const mm=[];for(let i=mm0;i<st.opts.length;i++)mm.push(i);
   st.groups=[['Классика',[0,1,2,3,4,5,6,7]],['Мемы года',mm.concat([3,7])],['Россия',[8,9,10,11,12].concat(lm,by('ru')),'place'],['Казахстан',[14,15].concat(by('kz')),'place'],['Беларусь',[13].concat(by('by')),'place'],
     ['Соседи',[16,17].concat(by('near')),'place'],['Куда все переехали',[18,25,26].concat(by('moved')),'place'],['Весь мир',[19,20,21,22,23,24].concat(by('world')),'place']];
-  st.slide=true;})();
+  st.base=st.opts.length;st.slide=true;})();
 /* 25.12: «Орудие» с карточками, как у мест (weapons-art.js). Первые 8 вариантов на старых местах. */
 (function(){const st=STEPS.find(x=>x.id==='weapon');if(!st)return;const pl=STEPS.find(x=>x.id==='place');
   const note=a=>{const o=pl&&pl.opts.find(x=>x[4]&&x[4].a===a);return o?o[3]:null;};
@@ -363,6 +363,15 @@ const STEPS=[
   {const wst=STEPS.find(x=>x.id==='weapon');if(wst&&wst.groups&&wst.groups.length>1){wst.groups=wst.groups.slice(0,2);wst.search=false;}}
   if(window.GRI&&GRI.lang==='en'&&GRI.add)GRI.add({'Тыквенный сок':'Pumpkin juice','Из тыквы, которая не стала каретой.':'From a pumpkin that never became a carriage.','Каменный кекс от лесника':'The gamekeeper’s rock cake','Хагрид испёк. Зуб оставьте на память.':'Baked by Hagrid. Keep the tooth as a souvenir.','Кекс-котелок':'Cauldron cake','Внутри зелье. Срок годности: до полуночи.':'Potion inside. Best before midnight.','Бабушкин свитер с буквой':'Granny’s sweater with a letter','Буква не ваша, но связан с любовью.':'Not your letter, but knitted with love.','Один носок':'A single sock','Отдадите домовику, и он свободен. Вы, впрочем, тоже.':'Give it to a house-elf and he is free. So are you, actually.','Говорящая шляпа':'Talking hat','Всю церемонию шепчет, куда вас определить.':'Whispers all ceremony long where to sort you.','ТЫКВЕННЫЙ':'PUMPKIN','КАМЕННЫЙ КЕКС':'ROCK CAKE','КЕКС-КОТЕЛОК':'CAULDRON CAKE','СВОБОДЕН':'FREE','«ГРИФ… ОЙ»':'«GRYFF… OOPS»'});
 })();
+/* 26.12: ещё города. Выбор места общий для обычной и волшебной версии и хранится номером, поэтому 40 номеров после мемов
+   оставлены волшебным местам (в обычной версии там пусто), а города идут следом и в обеих версиях под одними номерами. */
+(function(){const D=window.GR_PLACE_CITIES,st=STEPS.find(x=>x.id==='place');if(!D||!D.cities2||!st||!st.base)return;
+  st.opts.length=st.base+40;const add={ru:[],moved:[]};
+  D.cities2.forEach(([n,f])=>{add[D.GROUP[f]].push(st.opts.length);st.opts.push(['🏙️',n,D.joke(n),D.NOTE,{a:'stela',n,c:n,b:D.BADGE[f],f}]);});
+  if(window.GR_MAGIC)return;
+  const stela=i=>(st.opts[i][4]||{}).a==='stela',abc=(a,b)=>st.opts[a][1].localeCompare(st.opts[b][1],'ru');
+  [['Россия',add.ru],['Куда все переехали',add.moved]].forEach(([t,ids])=>{const g=st.groups.find(x=>x[0]===t);if(g)g[1]=g[1].filter(i=>!stela(i)).concat(g[1].filter(stela).concat(ids).sort(abc));});
+})();
 const SOON=[
  ['2026-12-30','Носильщики и плакальщики'],['2026-12-31','Последнее слово и закрытие очереди']
 ];
@@ -494,7 +503,7 @@ function renderStep(){
 function plMest(n){const a=n%10,b=n%100;return a===1&&b!==11?'место':a>=2&&a<=4&&(b<12||b>14)?'места':'мест';}
 const TAB={},SQ={},MORE={},CNT={};
 /* город пользователя (из талона или «Битвы городов») → его карточка */
-function myPlace(s){if(s.id!=='place')return -1;const c=(window.GRApp&&GRApp.S&&GRApp.S.city)||'';if(!c)return -1;return s.opts.findIndex(o=>o[4]&&o[4].c===c);}
+function myPlace(s){if(s.id!=='place')return -1;const c=(window.GRApp&&GRApp.S&&GRApp.S.city)||'';if(!c)return -1;return s.opts.findIndex(o=>o&&o[4]&&o[4].c===c);}
 /* картинки мест рисуем, когда карточка доезжает до экрана */
 let ARTIO=null;
 function artLater(cv,m,root){const go=()=>{try{window.GR_PLACE_ART(cv,m.a,m);}catch(e){}};
