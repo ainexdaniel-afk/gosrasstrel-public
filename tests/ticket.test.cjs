@@ -21,4 +21,8 @@ ok('причины влезают на сервер и в талон, стары
   assert(GR.REASONS.length<=40);assert.equal(new Set(GR.REASONS).size,GR.REASONS.length);assert.equal(GR.REASONS[13],'Возьми телефон, детка');
   const en=fs.readFileSync(path.join(root,'dist/i18n-en.js'),'utf8');for(const r of GR.REASONS.slice(14))assert(en.includes("'"+r+"':"),'нет перевода: '+r);
   const g=make(10,10).getContext('2d');g.font=GR.F.text(700,30);for(const r of GR.REASONS)assert(GR.wrap(g,r,468).length<=2,'не влезает в талон: '+r);});
+ok('города влезают в номера до Кубка огня, старые номера на месте',()=>{
+  const s=fs.readFileSync(path.join(root,'dist/live.js'),'utf8'),C=[...vm.runInNewContext(s.slice(s.indexOf('const CITIES='),s.indexOf('const OTHER='))+';CITIES')];
+  assert(C.length<=180);assert.equal(new Set(C).size,C.length);assert.equal(C[37],'Другой город');assert.equal(C[157],'Крым и Севастополь');
+  const en=fs.readFileSync(path.join(root,'dist/i18n-en.js'),'utf8');for(const c of C.slice(158))assert(en.includes("'"+c+"':"),'нет перевода: '+c);});
 console.log(n+' проверок пройдено');
