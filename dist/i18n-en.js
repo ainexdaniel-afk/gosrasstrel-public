@@ -170,7 +170,7 @@ var D={
 'Новогодний концерт: Би-2, Муся Тотибадзе, NaviBand и другие.':'New Year concert: Bi-2, Musya Totibadze, NaviBand and others.',
 'Новогодний концерт: Zdob și Zdub, АлоэВера, Би-2 и другие.':'New Year concert: Zdob și Zdub, AloeVera, Bi-2 and others.',
 'Песни про Госрасстрел и протестная классика: ГрОб, Кино, ДДТ, Noize MC.':'Songs about Gosrasstrel and protest classics: GrOb, Kino, DDT, Noize MC.',
-'АЛЬБОМ':'ALBUM','ПЛЕЙЛИСТ':'PLAYLIST','ГОСРАССТРЕЛА':'GOSRASSTREL','МИРНЫЕ ОГОНЬКИ':'PEACEFUL LIGHTS','Альбом':'Album','Слушать':'Listen to','Слушать альбомы ↓':'Listen to the albums ↓',
+'АЛЬБОМ':'ALBUM','ЖДУ КОНЦЕРТ':'WAITING','Мирные огоньки 2027':'Peaceful Lights 2027','Буду ждать новый новогодний концерт. Покажут в ночь с 31 декабря на 1 января.':'I’ll wait for the new New Year concert. It airs on the night of December 31 to January 1.','СКОРО · 31.12':'SOON · DEC 31','ПЛЕЙЛИСТ':'PLAYLIST','ГОСРАССТРЕЛА':'GOSRASSTREL','МИРНЫЕ ОГОНЬКИ':'PEACEFUL LIGHTS','Альбом':'Album','Слушать':'Listen to','Слушать альбомы ↓':'Listen to the albums ↓',
 'Где похоронят':'Burial place','Место вечного покоя':'Your eternal resting place',
 'Надпись на надгробии':'Epitaph','Выберите надпись или напишите свою':'Pick an epitaph or write your own',
 'Носильщики и плакальщики':'Pallbearers and mourners',

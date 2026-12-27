@@ -12,6 +12,7 @@ const T=EN?{
   pl:'Our playlist',soonS:'Soon',songs:'Songs',ownTx:'Songs about Gosrasstrel and protest classics.',cnt:n=>n+(n===1?' song':' songs'),cap:'A concert made by viewers',rec:'Record',now:'Now playing',yt:'Open on YouTube',
   loadTx:'The video loads from YouTube only after you press the button.',
   ytOnly:'The rights holder lets this recording play only on YouTube itself.',ytGo:'Listen on YouTube',ytTag:'on YouTube',
+  next:'Soon · Dec 31',nextS:'The new concert airs on the night of December 31 to January 1',nextH:'The new New Year concert',nextTx:'Peaceful Lights will show the new concert on the night of December 31 to January 1, starting Dec 31 at 11 pm. The recording will appear here. Meanwhile, listen to the earlier concerts.',
   year:y=>'Peaceful Lights '+y
 }:{
   h:'Музыка Госрасстрела',
@@ -22,10 +23,12 @@ const T=EN?{
   pl:'Наш плейлист',soonS:'Скоро',songs:'Песни',ownTx:'Песни про Госрасстрел и протестная классика.',cnt:n=>{const a=n%10,b=n%100;return n+(a===1&&b!==11?' песня':a>=2&&a<=4&&(b<12||b>14)?' песни':' песен');},cap:'Концерт, созданный зрителями',rec:'Пластинка',now:'Сейчас играет',yt:'Открыть на YouTube',
   loadTx:'Видео загрузится с YouTube только после нажатия.',
   ytOnly:'Эту запись правообладатель разрешает слушать только на самом YouTube.',ytGo:'Слушать на YouTube',ytTag:'на YouTube',
+  next:'Скоро · 31.12',nextS:'Новый концерт покажут в ночь с 31 декабря на 1 января',nextH:'Новый новогодний концерт',nextTx:'«Мирные огоньки» покажут новый концерт в ночь с 31 декабря на 1 января, начало 31.12 в 23:00. Запись появится здесь, а пока можно послушать прошлые концерты.',
   year:y=>'Мирные огоньки '+y
 };
 const CH='https://www.youtube.com/@mirnie_ogonki',SITE='https://ogonki.tv';
 const A=[
+ {id:'mo27',y:2027,soon:true,c:['#3b1a52','#120a26'],tr:[]},
  {id:'mo24',y:2024,v:'qors3A23s5o',dir:'-5vgqJvGt0k',c:['#2a2550','#121a3a'],tr:[
   [25,'Соня Шац'],[215,'Александр Филиппенко'],[338,'Сансара'],[543,'Ice Hokku'],[838,'Татьяна Лазарева'],[1169,'MakCOK'],[1422,'OQJAV'],[1626,'Максим Леонидов'],[1865,'FromScratch'],[2168,'WHAT production'],[2437,'BANVIVAN'],[2717,'Евгений Хавтан'],[3147,'АлоэВера'],[3625,'Илья Аксельрод'],[4056,'Василий Зоркий'],[4335,'Варвара Шмыкова'],[4463,'Арсен Бегляров и Теона Дольникова'],[4631,'Борис Гребенщиков']]},
  {id:'mo25',y:2025,v:'QQ7BFj6IlU8',dir:'GT9Agw2XT3Q',c:['#33204f','#141634'],tr:[
@@ -75,6 +78,7 @@ function cover(a){
   g.globalAlpha=1;
   if(a.own){dotText(g,EN?['GOSRASSTREL','PLAYLIST']:['ПЛЕЙЛИСТ','ГОСРАССТРЕЛА'],320,190,EN?96:92,'#ffe2a8','#ffb43c');}
   else{dotText(g,['МИРНЫЕ','ОГОНЬКИ'],320,165,132,'#fff6e2','#ffd27a');dotText(g,[String(a.y)],320,452,92,'#ffcf6e','#ff9f2e');}
+  if(a.soon){g.save();g.fillStyle='#ffcf6e';g.beginPath();if(g.roundRect)g.roundRect(196,48,248,52,26);else g.rect(196,48,248,52);g.fill();g.fillStyle='#2a1500';g.font='900 26px GRInter,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(EN?'SOON · DEC 31':'СКОРО · 31.12',320,75);g.restore();}
   g.fillStyle='rgba(255,255,255,.75)';g.font='600 17px GRInter,Arial,sans-serif';g.textAlign='center';
   g.fillText((a.own?(EN?'Satirical project · not a state service':'Сатирический проект · не госуслуга'):T.cap).toUpperCase(),320,610);
   return c.toDataURL('image/jpeg',.86);
@@ -84,7 +88,7 @@ function build(){
   const anchor=document.getElementById('podgotovka');if(!anchor||document.getElementById('muzyka'))return;
   const s=document.createElement('section');s.className='wrap mus';s.id='muzyka';s.setAttribute('aria-labelledby','h-mus');
   s.innerHTML='<div class="mus-stage"><div class="mus-head"><span class="mus-eye">'+esc(T.live)+'</span><h2 id="h-mus">'+esc(T.h)+'</h2><p>'+esc(T.p)+'</p></div>'+
-   '<div class="mus-grid" role="list">'+A.map((a,i)=>'<button type="button" class="mus-al" role="listitem" data-i="'+i+'" aria-pressed="false"><span class="mus-sleeve"><img alt="" width="320" height="320" data-cv="'+i+'"><span class="mus-disc" aria-hidden="true"></span></span><span class="mus-meta"><small>'+esc(a.own?(a.tr.length?T.cnt(a.tr.length):T.soonS):T.rec)+'</small><b>'+esc(a.own?T.pl:T.year(a.y))+'</b></span></button>').join('')+'</div>'+
+   '<div class="mus-grid" role="list">'+A.map((a,i)=>'<button type="button" class="mus-al'+(a.soon?' next':'')+'" role="listitem" data-i="'+i+'" aria-pressed="false"><span class="mus-sleeve"><img alt="" width="320" height="320" data-cv="'+i+'"><span class="mus-disc" aria-hidden="true"></span></span><span class="mus-meta"><small>'+esc(a.soon?T.next:a.own?(a.tr.length?T.cnt(a.tr.length):T.soonS):T.rec)+'</small><b>'+esc(a.own?T.pl:T.year(a.y))+'</b>'+(a.soon?'<i class="mus-nx">'+esc(T.nextS)+'</i>':'')+'</span></button>').join('')+'</div>'+
    '<div class="mus-panel" id="musPanel" hidden></div>'+
    '<div class="mus-links"><a href="'+CH+'" target="_blank" rel="noopener">'+esc(T.chan)+' ↗</a><a href="'+SITE+'" target="_blank" rel="noopener">'+esc(T.site)+' ↗</a></div></div>';
   anchor.after(s);
@@ -110,6 +114,7 @@ function build(){
       P.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,r=a.tr[k];player(r[0],r[3]?'yt':0,lab(r));goal(r[3]?'music_own_yt':'music_own');P.querySelectorAll('.mus-tl button').forEach(x=>x.classList.toggle('on',+x.dataset.k===k));if(innerWidth<760&&b.closest('.mus-tl'))P.querySelector('.mus-player').scrollIntoView({behavior:'smooth',block:'center'});});
       return;
     }
+    if(a.soon&&!a.v){P.innerHTML='<div class="mus-soon"><b>'+esc(T.year(a.y))+' · '+esc(T.nextH)+'</b><p>'+esc(T.nextTx)+'</p></div>';return;}
     if(a.own){P.innerHTML='<div class="mus-soon"><b>'+esc(T.soon)+'</b><p>'+esc(T.soonTx)+'</p></div>';return;}
     P.innerHTML='<div class="mus-pl"><div class="mus-top"><h3>'+esc(T.year(a.y))+'</h3><div class="mus-btns"><button type="button" class="btn primary" data-v="'+a.v+'">'+esc(T.full)+'</button>'+(a.dir?'<button type="button" class="btn secondary" data-v="'+a.dir+'">'+esc(T.dir)+'</button>':'')+'</div></div>'+
      '<div class="mus-player"><button type="button" class="mus-ph" data-v="'+a.v+'"><span class="mus-play" aria-hidden="true"></span><b>'+esc(T.play)+'</b><small>'+esc(T.loadTx)+'</small></button></div><p class="mus-now"></p></div>'+

@@ -1174,7 +1174,9 @@ html.magic .gdn-btn b,html.magic .gdn-btn .gdn-go{color:#c8102e}
 .mus-eye:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffb646;box-shadow:0 0 10px #ffb646}
 .mus-head h2{color:#fff6e4;font-size:clamp(28px,5vw,44px);margin:10px 0 10px;text-shadow:0 0 18px #ffb64633;overflow-wrap:anywhere}
 .mus-head p{margin:0;color:#cfd2e6;font-size:16px;line-height:1.55}
-.mus-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mus-grid{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.mus-al.next{border-color:#ffcf7a66;background:#ffd78a14}
+.mus-nx{display:none;font:500 13px/1.35 GRInter,Arial,sans-serif;color:#cfd2e6;font-style:normal;margin-top:4px}
 .mus-al{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:12px;padding:14px 14px 16px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c;transition:background .25s,border-color .25s,transform .25s;min-width:0}
 .mus-al:hover{background:#ffffff16;transform:translateY(-2px)}
 .mus-al:focus-visible{outline:2px solid #ffcf7a;outline-offset:2px}
@@ -1226,7 +1228,7 @@ html.magic .gdn-btn b,html.magic .gdn-btn .gdn-go{color:#c8102e}
 .mus-links{position:relative;display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:14px}
 .mus-links a{color:#ffcf7a;font-weight:700;text-decoration:none}
 .mus-links a:hover{text-decoration:underline}
-@media (max-width:900px){.mus-grid{grid-template-columns:repeat(2,1fr)}.mus-panel{grid-template-columns:1fr}}
+@media (max-width:900px){.mus-grid{grid-template-columns:repeat(2,1fr)}.mus-panel{grid-template-columns:1fr}.mus-al.next{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px}.mus-al.next .mus-sleeve{flex:0 0 44%;max-width:220px}.mus-al.next .mus-meta{flex:1;padding-left:12px}.mus-nx{display:block}}
 @media (max-width:520px){.mus-stage{padding:24px 16px 20px;border-radius:20px}.mus-grid{gap:10px}.mus-al{padding:10px 10px 12px;gap:10px}.mus-meta b{font-size:15px}.mus-panel{padding:14px;gap:14px}.mus-tl ol{max-height:340px}.mus-top h3{font-size:19px}}
 .mus-now a{display:inline-block;margin-left:8px;color:#ffcf7a;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 .mus-now a:hover{text-decoration:underline}
