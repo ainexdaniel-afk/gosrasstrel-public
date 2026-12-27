@@ -36,6 +36,11 @@ function tomb(x,y,s,c){g.save();g.translate(x,y);g.scale(s,s);R(-9,6,18,3,'#3a44
   g.strokeStyle='#5c6577';g.lineWidth=.8;g.stroke();T('2027',0,-2,3.6,'#3a4456',900);R(-4,2,8,.8,'#5c6577');g.restore();}
 function splat(x,y,n,seed){if(CL)return;confetti(n||40,seed||5,y-22,y+22);const r=rnd((seed||5)+9);for(let i=0;i<12;i++){const a=r()*7,d=6+r()*12;g.save();g.translate(x+Math.cos(a)*d,y+Math.sin(a)*d);g.rotate(r()*3);R(-1.6,-.7,3.2,1.4,['#ffd34d','#ff5a5a','#5ad1ff','#ffffff'][i%4]);g.restore();}
   sparks(x,y,12,'#ffd34d',12);}
+/* 27.12: пластинки для задания «Музыка Госрасстрела» (как обложки в разделе музыки) */
+function rec(c0,c1,top,bot,warm,seed){bg(c0,c1);const r=rnd(seed);for(let i=0;i<46;i++){g.save();g.globalAlpha=.3+r()*.6;C(r()*100,r()*70,r()<.85?.5+r()*.6:1.2,'#ffffff');g.restore();}
+  g.save();const gl=g.createRadialGradient(24,12,2,24,12,60);gl.addColorStop(0,warm?'rgba(255,214,140,.5)':'rgba(255,255,255,.35)');gl.addColorStop(1,'rgba(255,255,255,0)');R(0,0,100,100,gl);g.restore();
+  C(70,74,26,'#0b0b10');for(let k=1;k<6;k++)A(70,74,26-k*3.6,0,Math.PI*2,'#ffffff14',.6);C(70,74,8,warm?'#c9252c':'#ffcf6e');C(70,74,1.4,'#0b0b10');
+  TF(top,50,22,12,warm?'#ffe2a8':'#fff6e2',88,900);TF(bot,30,44,warm?9:16,warm?'#ffb43c':'#ffcf6e',56,900);}
 const ART={
 /* ---------- блюдо ---------- */
 pd_caviar(){bg('#ffe9c7','#f6c98a');rays(50,50,'#ffffff');plate(74,34);
@@ -151,6 +156,10 @@ po_briefs(){bg('#9fd3ff','#5aa9e8');L([[4,24],[96,30]],'#ffffff',1);for(let i=0;
   g.save();g.translate(50,52);P([[-18,-20],[18,-20],[16,0],[6,12],[-6,12],[-16,0]],'#ff5a5a');R(-18,-22,36,5,'#ffffff');C(-6,-6,2,'#ffffff');C(6,-10,2,'#ffffff');C(4,2,2,'#ffffff');g.restore();
   T('СЛУЧАЙ НАСТАЛ',50,90,6,'#12284a',900);},
 /* ---------- музыка ---------- */
+pm_rec24(){rec('#2a2550','#121a3a','МИРНЫЕ ОГОНЬКИ','2024',0,24);},
+pm_rec25(){rec('#33204f','#141634','МИРНЫЕ ОГОНЬКИ','2025',0,25);},
+pm_rec26(){rec('#1d2a55','#0f1530','МИРНЫЕ ОГОНЬКИ','2026',0,26);},
+pm_recgr(){rec('#4a0f18','#1d070b','ПЛЕЙЛИСТ','ГОСРАССТРЕЛА',1,777);},
 pm_concert(){bg('#2a0f3a','#120618');g.save();g.globalAlpha=.35;P([[40,0],[60,0],[74,84],[26,84]],'#ffe9a8');g.restore();R(0,84,100,16,'#5a2a14');R(0,82,100,3,'#c9a43a');
   L([[50,84],[50,52]],'#c9d1da',1.4);L([[44,84],[50,74],[56,84]],'#c9d1da',1.2);g.save();g.translate(50,46);g.rotate(-.3);R(-3,-2,6,12,'#2a2a2a',2);E(0,-4,4.4,5,'#8a93a3');g.restore();
   for(let i=0;i<7;i++){g.save();g.globalAlpha=.5;C(10+i*13,95,3,'#ffffff');g.restore();}note(20,30,1.2,'#ffd34d');note(80,24,1,'#ff9ad5');T('КАК ОБЕЩАЛИ',50,12,6,'#ffd34d',900);},

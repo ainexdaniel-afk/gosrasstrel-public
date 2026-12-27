@@ -118,15 +118,11 @@ const STEPS=[
   ['🍾','Пробка от шампанского','Целиться в люстру запрещено.'],
   ['🌬️','Пухосос в режиме выдува','Заряжен тополиным пухом ещё с июня.','Пухосос: выдуманный прибор для уборки тополиного пуха из роликов, сделанных нейросетью. Один из самых обсуждаемых мемов лета 2026 года. С пухом справляется, со снегом пока нет.']]},
  {id:'aim',day:'2026-12-26',title:'Салют под куранты',q:'Куранты ударят пять раз. Жмите кнопку сразу после удара. Покажем реакцию в миллисекундах.',game:true},
- {id:'music',day:'2026-12-27',title:'Музыка на церемонии',q:'Что будет играть?',opts:[
-  ['🎤','Концерт Иосифа Кобзона','Концертная программа, как обещали.'],
-  ['🪗','Похоронный марш на баяне','Баянист из соседнего подъезда.'],
-  ['🔔','Куранты на повторе','Бом. Бом. Бом. Двенадцать раз и снова.'],
-  ['🎄','«В лесу родилась ёлочка» в миноре','Ёлочка тоже грустит.'],
-  ['📻','Шансон из маршрутки','Водитель включил громче.'],
-  ['🐸','Трек, где только «шнейне»','Смысла нет, но качает.','Словечки «шнейне», «фа» и «вотафа» пришли из треков одного рэпера и в начале 2026 года разлетелись по соцсетям. Строгого смысла у них нет, поэтому их повторяли все.'],
-  ['🥁','Перфоратор соседа','Бит, который нельзя выключить.'],
-  ['🔕','Тишина','Мобильный интернет отключили, плейлист не загрузился.']]},
+ {id:'album',day:'2026-12-27',title:'Музыка Госрасстрела',q:'Послушайте и выберите альбом для церемонии. Он попадёт в протокол.',listen:true,opts:[
+  ['💿','Мирные огоньки 2024','Новогодний концерт: Соня Шац, Александр Филиппенко, Сансара и другие.',null,{a:'pm_rec24',b:'АЛЬБОМ',mu:'mo24'}],
+  ['💿','Мирные огоньки 2025','Новогодний концерт: Би-2, Муся Тотибадзе, NaviBand и другие.',null,{a:'pm_rec25',b:'АЛЬБОМ',mu:'mo25'}],
+  ['💿','Мирные огоньки 2026','Новогодний концерт: Zdob și Zdub, АлоэВера, Би-2 и другие.',null,{a:'pm_rec26',b:'АЛЬБОМ',mu:'mo26'}],
+  ['💿','Наш плейлист','Песни про Госрасстрел и протестная классика: ГрОб, Кино, ДДТ, Noize MC.',null,{a:'pm_recgr',b:'ПЛЕЙЛИСТ',mu:'gr'}]],slide:true},
  {id:'grave',day:'2026-12-28',title:'Где похоронят',q:'Место вечного покоя',opts:[
   ['🥗','В тазике оливье','Мягко, сытно, до 7 января.'],
   ['🎄','Под ёлкой у МФЦ','Рядом с котом. Он не против.'],
@@ -278,7 +274,6 @@ const STEPS=[
   ids.forEach((a,i)=>{const o=st.opts[i];if(!o)return;if(o[3]===undefined)o[3]=null;o[4]={a,b:lab||gl(i)};});st.slide=true;};
   put('dish',['w_olivier','w_tangerine','w_holodets','pd_caviar','pd_pelmeni','pd_doshirak','pd_kompot','pd_bread','w_shuba','m_cake','m_airfryer','pd_leftovers','pd_meatballs','pd_burger','pd_latte','pd_parmesan','pd_jamon','pd_salmon','pd_caprese']);
   put('outfit',['po_sweater','po_ded','po_treniki','po_halat','w_bahily','po_puhovik','m_2016','po_garland','po_naked','po_balenciaga','po_dress','po_shaman','m_puhovik','po_mail','po_kitten','po_boots','w_filyay','po_ushanka','po_snowflake','po_tag','po_courier','po_uniqlo','po_zara','po_hm','po_briefs']);
-  put('music',['pm_concert','pm_bayan','w_chimes','pm_tree','pm_shanson','pm_schnein','w_drill','pm_silence'],'МУЗЫКА');
   put('grave',['pg_olivie','pg_tree','pg_sofa','pg_pvz','pg_archive','pg_baikal','pg_backrooms','pg_fruit'],'МОГИЛА');
 })();
 /* 25.12: магический день (magic.js). Только когда тема включена; обычный сайт не меняется. Рисунки в magic-art.js. */
@@ -441,6 +436,7 @@ function renderStep(){
   if(!s||!opened(s.day)){box.innerHTML='<p class="muted">Первое задание откроется 22 декабря. Пока можно занять очередь.</p>';return;}
   const h=document.createElement('div');h.className='pstep-head';h.innerHTML='<h3></h3><p></p>';h.querySelector('h3').textContent=s.title;h.querySelector('p').textContent=s.q;box.appendChild(h);
   if(s.epitaph){epitaph(box,s);return;}
+  if(s.listen)listenBar(box,s);
   const grid=document.createElement('div');grid.className='popts';grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label',s.title);
   const groups=s.groups||[[null,s.opts.map((o,i)=>i)]];
   const pickedG=groups.findIndex(g=>g[1].includes(P[s.id]));
@@ -491,6 +487,9 @@ function renderStep(){
     fill();wrap.appendChild(pv);wrap.appendChild(grid);wrap.appendChild(nx);box.appendChild(wrap);box.appendChild(hint);requestAnimationFrame(slideUpd);return;}
   fill();box.appendChild(grid);
 }
+/* 27.12: кнопка «Слушать» ведёт в раздел «Музыка Госрасстрела» и открывает выбранный альбом */
+function listenBar(box,s){const b=document.createElement('button');b.type='button';b.className='btn secondary plisten';const o=P[s.id]!=null?s.opts[P[s.id]]:null;
+  const T_=t=>window.GRT?window.GRT(t):t;b.textContent=o?T_('Слушать')+' «'+T_(o[1])+'» ↓':T_('Слушать альбомы ↓');b.addEventListener('click',()=>{const id=o&&o[4]&&o[4].mu;if(window.GRMusic)GRMusic.open(id);else{const m=document.getElementById('muzyka');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});}});box.appendChild(b);}
 function plMest(n){const a=n%10,b=n%100;return a===1&&b!==11?'место':a>=2&&a<=4&&(b<12||b>14)?'места':'мест';}
 const TAB={},SQ={},MORE={},CNT={};
 /* город пользователя (из талона или «Битвы городов») → его карточка */
@@ -747,7 +746,7 @@ function row(g,y,label,o){g.textAlign='left';g.fillStyle=GR.C.gray;g.font=GR.F.t
 function passLine(){const p=pass();return p&&p.number?'Приложение к талону '+p.number:'Приложение к талону (талон ещё не взят)';}
 function protocolCanvas(){
   const {c,g}=paper('Протокол подготовки',passLine());
-  const L=[['Последнее блюдо','dish'],['Наряд','outfit'],['Место','place'],['Орудие','weapon'],['Попадание','aim'],['Музыка','music'],['Где похоронят','grave'],['Надпись на надгробии','epitaph']];
+  const L=[['Последнее блюдо','dish'],['Наряд','outfit'],['Место','place'],['Орудие','weapon'],['Попадание','aim'],['Альбом','album'],['Где похоронят','grave'],['Надпись на надгробии','epitaph']];
   const TW=424,TH=176,GX=24,GY=12,X0=104,Y0=372,AS=148;
   L.forEach(([lab,id],i)=>{const x=X0+(i%2)*(TW+GX),y=Y0+Math.floor(i/2)*(TH+GY);const ch=choiceOf(id);
     g.fillStyle='#ffffff';g.beginPath();g.roundRect(x,y,TW,TH,18);g.fill();g.strokeStyle=GR.C.line;g.lineWidth=2;g.stroke();

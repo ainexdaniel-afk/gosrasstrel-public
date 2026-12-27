@@ -1165,3 +1165,70 @@ html.magic .gdn-btn b,html.magic .gdn-btn .gdn-go{color:#c8102e}
 .foot .foot-tr{flex-basis:100%;margin:-8px 0 0;font-size:13.5px}
 .foot .foot-tr a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .foot .foot-tr a:hover{color:#ffd166}
+/* 27.12 Музыка Госрасстрела */
+.mus{margin:8px auto 54px}
+.mus-stage{position:relative;overflow:hidden;border-radius:24px;padding:34px 30px 26px;color:#efe9dc;background:radial-gradient(120% 80% at 15% 0%,#3a2f68 0%,#1a1d44 45%,#0d1128 100%);box-shadow:0 18px 50px #0d112833}
+.mus-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#ffd78a 1.6px,transparent 2.2px);background-size:22px 22px;opacity:.07}
+.mus-head{position:relative;max-width:660px;margin-bottom:24px}
+.mus-eye{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 GRInter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffcf7a}
+.mus-eye:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffb646;box-shadow:0 0 10px #ffb646}
+.mus-head h2{color:#fff6e4;font-size:clamp(28px,5vw,44px);margin:10px 0 10px;text-shadow:0 0 18px #ffb64633;overflow-wrap:anywhere}
+.mus-head p{margin:0;color:#cfd2e6;font-size:16px;line-height:1.55}
+.mus-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mus-al{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:12px;padding:14px 14px 16px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c;transition:background .25s,border-color .25s,transform .25s;min-width:0}
+.mus-al:hover{background:#ffffff16;transform:translateY(-2px)}
+.mus-al:focus-visible{outline:2px solid #ffcf7a;outline-offset:2px}
+.mus-al.on{background:#ffd78a1f;border-color:#ffcf7a88}
+.mus-sleeve{position:relative;display:block;width:82%;aspect-ratio:1}
+.mus-sleeve img{position:relative;z-index:2;display:block;width:100%;height:100%;border-radius:6px;background:#1a1d44;box-shadow:0 10px 24px #0008;object-fit:cover}
+.mus-disc{position:absolute;z-index:1;top:4%;left:12%;width:92%;height:92%;border-radius:50%;background:radial-gradient(circle,#c9252c 0 15%,#1a1a1a 15.5% 17%,transparent 17.5%),repeating-radial-gradient(circle,#111 0 2px,#1d1d1d 2px 3px);box-shadow:0 6px 16px #0009;transition:left .45s cubic-bezier(.2,.8,.2,1)}
+.mus-al:hover .mus-disc,.mus-al.on .mus-disc{left:22%}
+.mus-al.on .mus-disc{animation:musSpin 3.2s linear infinite}
+@keyframes musSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mus-al.on .mus-disc{animation:none}.mus-disc{transition:none}}
+.mus-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mus-meta small{font:700 11px/1.2 GRInter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a9aed0}
+.mus-meta b{font:800 17px/1.2 GRInter,Arial,sans-serif;color:#fff6e4;overflow-wrap:break-word;hyphens:auto}
+.mus-panel{position:relative;margin-top:20px;display:grid;grid-template-columns:1.35fr 1fr;gap:20px;padding:20px;border-radius:18px;background:#0b0f26cc;border:1px solid #ffffff1a}
+.mus-panel[hidden]{display:none}
+.mus-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mus-top h3{color:#fff6e4;font-size:22px}
+.mus-btns{display:flex;gap:8px;flex-wrap:wrap}
+.mus-btns .btn{padding:10px 16px;font-size:14px}
+.mus-btns .btn.secondary{background:#ffffff1c;color:#fff6e4}
+.mus-player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#05071a}
+.mus-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mus-ph{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;color:#fff6e4;background:radial-gradient(60% 70% at 50% 40%,#3a2f68,#05071a)}
+.mus-ph b{font:800 18px GRInter,Arial,sans-serif}
+.mus-ph small{color:#a9aed0;font-size:12.5px;max-width:300px}
+.mus-play{width:64px;height:64px;border-radius:50%;background:#c9252c;box-shadow:0 0 0 8px #c9252c33,0 8px 24px #000a;position:relative}
+.mus-play:after{content:"";position:absolute;left:26px;top:20px;border-left:18px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.mus-ph:focus-visible{outline:2px solid #ffcf7a;outline-offset:-4px}
+.mus-player.ext{aspect-ratio:auto;min-height:200px;display:flex}
+.mus-ext{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;color:#fff6e4;background:radial-gradient(60% 70% at 50% 40%,#3a2f68,#05071a)}
+.mus-ext b{font:800 17px/1.25 GRInter,Arial,sans-serif;max-width:420px}
+.mus-ext small{color:#a9aed0;font-size:12.5px;line-height:1.4;max-width:320px}
+.mus-ext .btn{margin-top:6px;text-decoration:none}
+@media(max-width:420px){.mus-player.ext{min-height:180px}.mus-ext{padding:18px 12px;gap:6px}.mus-ext b{font-size:15px}.mus-ext small{font-size:12px}}
+.mus-lb{font-weight:inherit;flex:1;min-width:0}
+.mus-yt{display:block;font-style:normal;font-size:11.5px;color:#ffcf7a;margin-top:2px}
+.mus-now{margin:10px 2px 0;color:#fff6e4;font-weight:700;font-size:14px;min-height:20px;overflow-wrap:anywhere}
+.mus-now small{color:#ffcf7a;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin-right:4px}
+.mus-tl h4{margin:0 0 10px;color:#a9aed0;font:700 12px/1 GRInter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mus-tl ol{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin}
+.mus-tl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:baseline;width:100%;padding:9px 10px;border-radius:10px;color:#e6e4f0;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+.mus-tl button span{flex:none;min-width:48px;color:#ffcf7a;font:700 12.5px/1.35 GRInter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mus-tl button:hover{background:#ffffff12}
+.mus-tl button.on{background:#ffd78a26;color:#fff}
+.mus-tl button:focus-visible{outline:2px solid #ffcf7a}
+.mus-soon{grid-column:1/-1;text-align:center;padding:26px 10px}
+.mus-soon b{color:#fff6e4;font-size:20px}.mus-soon p{color:#cfd2e6;margin:8px auto 0;max-width:460px}.mus-own{color:#cfd2e6;margin:0;font-size:14px;flex-basis:100%}
+.mus-links{position:relative;display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:14px}
+.mus-links a{color:#ffcf7a;font-weight:700;text-decoration:none}
+.mus-links a:hover{text-decoration:underline}
+@media (max-width:900px){.mus-grid{grid-template-columns:repeat(2,1fr)}.mus-panel{grid-template-columns:1fr}}
+@media (max-width:520px){.mus-stage{padding:24px 16px 20px;border-radius:20px}.mus-grid{gap:10px}.mus-al{padding:10px 10px 12px;gap:10px}.mus-meta b{font-size:15px}.mus-panel{padding:14px;gap:14px}.mus-tl ol{max-height:340px}.mus-top h3{font-size:19px}}
+.mus-now a{display:inline-block;margin-left:8px;color:#ffcf7a;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.mus-now a:hover{text-decoration:underline}
+@media (max-width:400px){.mus-meta small{letter-spacing:.04em;font-size:10px}.mus-meta b{font-size:14px}.mus-eye{letter-spacing:.08em;font-size:11px}}
+.plisten{margin:2px 0 14px;display:inline-flex}
