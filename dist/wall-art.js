@@ -240,6 +240,8 @@ function thing(id,e){return PR[id]&&PROPS.some(function(p){return p[0]===id;})?P
 function prop(id){return wrapSvg('-4 -4 128 128',thing(id));}
 
 /* фраза на карточке. k: 0 мем с обводкой, 1 плашка, 2 облачко, 3 штамп, 4 бегущая строка новостей */
+/* сколько места занимает фраза на листе 240×180: те же правила, что в phrase */
+function phraseSize(o){var k=o.k|0,L=split(String(o.t||'').toUpperCase(),k===4?26:17),m=Math.max.apply(null,L.map(function(x){return x.length;})),fs=Math.min(k?20:24,(k?200:226)/(m*.745)),z=Number(o.s)||1;return {w:(m*fs*.72+22)*z,h:(L.length*fs*1.04+14)*z};}
 function phrase(o,i){
   var n=function(v,d){v=Number(v);return isFinite(v)?v:d;},k=o.k|0,L=split(String(o.t||'').toUpperCase(),k===4?26:17),m=Math.max.apply(null,L.map(function(x){return x.length;}));
   var fs=Math.min(k?20:24,(k?200:226)/(m*.745)),c=INK[o.p|0]||INK[0],lh=fs*1.04,w=m*fs*.72+22,h=L.length*lh+14,dark=/^#(fff|ffd|7fe|6fd|ff9|c9a|d8e)/.test(c),out='';
@@ -264,5 +266,5 @@ function recipe(r){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" class="gif" role="img" aria-label="Карточка: '+esc((r.t||[]).map(function(o){return o.t;}).join(' ').toLowerCase()).replace(/"/g,'')+'">'+(BG[r.b]||BG.sun)()+(top?'':fx)+ch+(top?fx:'')+tx+'</svg>';
 }
 var INK=['#ffffff','#ffd23f','#ff5a5f','#7fe08a','#6fd0ff','#ff9dc2','#ff9a3c','#c9a6ff','#d8e2f0','#0b1220'];
-root.GRWall={recipe:recipe,PROPS:PROPS,prop:prop,PAL:PAL,INK:INK,CHARS:ORDER.map(function(r){return CH[r[0]];}),CH:CH,ST:{},GF:{},BG:BK,FX:Object.keys(FX),avatar:avatar,body:body,sticker:sticker,gif:gif};
+root.GRWall={recipe:recipe,phraseSize:phraseSize,PROPS:PROPS,prop:prop,PAL:PAL,INK:INK,CHARS:ORDER.map(function(r){return CH[r[0]];}),CH:CH,ST:{},GF:{},BG:BK,FX:Object.keys(FX),avatar:avatar,body:body,sticker:sticker,gif:gif};
 })(typeof window!=='undefined'?window:globalThis);

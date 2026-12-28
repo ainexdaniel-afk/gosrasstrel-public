@@ -41,6 +41,9 @@ function art(x,u){ // разметка: своя картинка нарисов
 function kind(x,u){if(W.ST[x])return 'stk';if(W.GF[x])return 'gif';var m=u&&u[x];return !m?'':m[2]==='rc'?(m[3].k==='s'?'stk':'gif'):m[2]==='stk'?'stk ph':'pic';}
 function name(x,u){var s=W.ST[x]||W.GF[x];if(s)return s.text;var m=u&&u[x];if(m&&m[2]==='rc')return m[3].k==='s'?m[3].t:(m[3].t[0]||{t:'карточка'}).t;return 'картинка';}
 function isUser(x){return x[1]===':';}
+function tagOf(x,u){var m=u&&u[x];return m&&typeof m[5]==='string'?m[5]:'';} // подпись для поиска: приходит только у одобренных
+/* рисунки, одобренные до появления подписей: слова с самих рисунков, чтобы они тоже находились; подпись со страницы проверки важнее */
+var OLD={LLKxsndP11Qz2ndrdQAC:'катёнок котёнок ждёт расстрел',yDOzSKt39HnsjViUScGd:'нет войне','3VGUKCecmOyKrqVR88LG':'нет войне',bAue8AOoParlZrwl1dj6:'он вернул граффити и стену мы снова дома',EBotz3cYknNU4lZKv2vb:'где я',aaTKAKPTwfaYszcrYrWU:'в ожидании ёжик',J6t4wbD7QE8cEMrmJKEZ:'когда',mOMxt9xvY8g9x2Amk0Gu:'движуха','2jaoROo0wR7jZoQG4ZXA':'наконец-то не отказано',lpU36MWFJVwEEup0N2O4:'best сердце','3cwxIWbtkw3tZkoVYFcL':'мишка медведь'};
 
 /* ---------- запись ---------- */
 function render(p){
@@ -48,13 +51,17 @@ function render(p){
   if(!me){var av=el('div','av');av.innerHTML=W.avatar(c.id);a.appendChild(av);}
   var b=el('div','bd');a.appendChild(b);b.appendChild(el('div','nm',me?'Вы · '+c.name:c.name));
   if(p.re){var r=btn('q','','',function(){jump(p.re);});r._n=p.re;quote(r);b.appendChild(r);}
-  var it=el('div','it n'+p.it.length);p.it.forEach(function(x){var k=kind(x,p.u);if(!k)return;var i=btn('i '+k,art(x,p.u),name(x,p.u).toLowerCase(),function(){peek(p,x);});i.removeAttribute('title');var m=p.u&&p.u[x];if(m&&!(m[3]&&typeof m[3]==='object'))i.style.setProperty('--ar',(m[0]/m[1]).toFixed(3));var im=i.querySelector('img');if(im)im.onerror=function(){i.replaceWith(el('span','lost','Отвалилась от стены'));};it.appendChild(i);});b.appendChild(it);
+  var it=el('div','it n'+p.it.length);p.it.forEach(function(x){var k=kind(x,p.u);if(!k)return;var i=btn('i '+k,art(x,p.u),name(x,p.u).toLowerCase(),function(){peek(p,x);});i.removeAttribute('title');var m=p.u&&p.u[x];if(m&&!(m[3]&&typeof m[3]==='object'))i.style.setProperty('--ar',(m[0]/m[1]).toFixed(3));var im=i.querySelector('img');if(im)im.onerror=function(){(w||i).replaceWith(el('span','lost','Отвалилась от стены'));};
+    var g=!p.wait&&window.GRTags(tagOf(x,p.u),look,p.it.length>1?1:3),w=null;if(g){w=el('div','iw '+k);w.appendChild(i);w.appendChild(g);}it.appendChild(w||i);});b.appendChild(it);
   if(p.wait)b.appendChild(el('div','wt',p.bad?'Не прошла проверку. Попробуйте другую.':'На проверке. Пока видите только вы.'));
   else{var f=el('div','ft'),t=el('time','',hm(p.at));t.dateTime=new Date(p.at).toISOString();t.title=new Date(p.at).toLocaleString('ru-RU')+' · № '+p.n;f.appendChild(t);
     var l=btn('lk'+(liked[p.id]?' on':''),svg(IC.heart)+'<b></b>','Нравится',function(){like(p);});f.appendChild(l);p._l=l;paintLike(p);
     f.appendChild(btn('rp',svg(IC.re),'Ответить',function(){setRe(p);}));b.appendChild(f);}
   p._e=a;return a;
 }
+function signs(p){return p.it.map(function(x){return tagOf(x,p.u);}).join('|');}
+/* нажали на хэштег: набор открывается сразу с этим словом в поиске */
+function look(w){pk.q=w;openTray('pick',true);}
 function paintLike(p){if(!p._l)return;p._l.lastChild.textContent=p.l>0?fmtN(p.l):'';p._l.classList.toggle('on',!!liked[p.id]);p._l.setAttribute('aria-pressed',String(!!liked[p.id]));}
 function quote(r){ // превью записи, на которую отвечают; если её ещё нет в ленте, допишется позже
   var q=byNum(r._n);r.textContent='';if(q){var th=el('span','th');q.it.slice(0,3).forEach(function(x){var i=el('i');i.innerHTML=art(x,q.u);th.appendChild(i);});r.appendChild(th);r._ok=1;}
@@ -64,7 +71,7 @@ function jump(n){var e=$('p'+n);if(!e){toast('Та запись выше. Лис
 
 /* крупно, с действиями */
 function peek(p,x){
-  var ov=el('div','peek'),bx=el('div','pk '+kind(x,p.u));ov.appendChild(bx);ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');var a=el('div','pk-a');a.innerHTML=art(x,p.u);bx.appendChild(a);
+  var ov=el('div','peek'),bx=el('div','pk '+kind(x,p.u));ov.appendChild(bx);ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');var a=el('div','pk-a');a.innerHTML=art(x,p.u);bx.appendChild(a);var tg=!p.wait&&window.GRTags(tagOf(x,p.u),function(w){off();look(w);});if(tg)bx.appendChild(tg);
   var m=p.u&&p.u[x];if(m&&m[2]==='kl')bx.appendChild(el('small','','Powered by KLIPY'));
   var r=el('div','pk-b');bx.appendChild(r);function A(t,f,c){r.appendChild(btn(c||'',t,'',function(){off();f();}));}
   if(!p.wait){if(x[0]!=='k')A('Приклеить такой же',function(){add(x,p.u);},'pri');A('Ответить',function(){setRe(p);});if(isUser(x)&&!mine[p.id])A('Пожаловаться',function(){report(p,x);},'bad');}
@@ -113,7 +120,7 @@ function merge(d){
   cur=d.cur||cur;if(d.total!=null&&d.total!==total)setTotal(d.total);var end=atEnd(),ch=false,add1=0;
   (d.gone||[]).forEach(function(id){if(posts[id]){drop(id);ch=true;}});
   d.items.slice().reverse().forEach(function(p){
-    var o=posts[p.id];if(o){if(o.l!==p.l&&!(o._lt&&Date.now()-o._lt<9000)){o.l=p.l;paintLike(o);}return;}
+    var o=posts[p.id];if(o&&signs(o)!==signs(p)){var y=feed.scrollTop;drop(p.id);place(p);feed.scrollTop=y;ch=true;return;}if(o){if(o.l!==p.l&&!(o._lt&&Date.now()-o._lt<9000)){o.l=p.l;paintLike(o);}return;}
     if(order.length&&p.at<posts[order[0]].at&&more)return;
     var w=waits.filter(function(z){return p.it[0]==='u:'+z.id&&p.it.length===1;})[0];
     if(w){own(p.id);waits=waits.filter(function(z){return z!==w;});saveWaits();drop('w'+w.id);toast('Вашу карточку повесили. Теперь она есть у всех.',5200);NAR.at=0;}
@@ -196,13 +203,13 @@ var REC=js('gr-wall-rec',[]),NAR={items:[],at:0,u:{}},pk={tab:'stk',th:'hot',q:'
 function recent(x,m){if(x[0]==='k')return;REC=REC.filter(function(r){return r.x!==x;});REC.unshift(m?{x:x,m:m}:{x:x});REC=REC.slice(0,40);ls('gr-wall-rec',JSON.stringify(REC));}
 function finder(){
   if(!find){var all=W.STICKERS.concat(W.GIFS).map(function(s){return {x:s.id,g:s.id[0]==='g',text:s.text,tag:s.tag,names:s.ch.split('+').map(function(c){return W.CH[c]?W.CH[c].name.split(/[,.]/)[0]:'';}).join(' ')};});
-    NAR.items.forEach(function(n){var x='u:'+n.id;all.push({x:x,n:1,text:n.rc?(n.rc.k==='s'?n.rc.t:n.rc.t.map(function(z){return z.t;}).join(' ')):(n.g||''),tag:(n.g||'')+' народное'});});find=window.GRFind.index(all);}
+    NAR.items.forEach(function(n){var x='u:'+n.id;all.push({x:x,n:1,text:n.rc?(n.rc.k==='s'?n.rc.t:n.rc.t.map(function(z){return z.t;}).join(' ')):[n.g||OLD[n.id],n.t].filter(Boolean).join(' '),tag:(n.rc&&n.g||'')+' народное'});});find=window.GRFind.index(all);}
   return find;
 }
-function narod(){if(NAR.busy||Date.now()-NAR.at<25000)return Promise.resolve();NAR.busy=true;return jget('lib=1').then(function(d){NAR.items=d.items;NAR.u={};d.items.forEach(function(n){NAR.u['u:'+n.id]=n.rc?[n.w,n.h,'rc',n.rc]:[n.w,n.h,n.k];});NAR.at=Date.now();find=null;if(trayK==='pick'&&(pk.tab==='nar'||pk.q))grid();}).catch(function(){}).finally(function(){NAR.busy=false;});}
+function narod(){if(NAR.busy||Date.now()-NAR.at<25000)return Promise.resolve();NAR.busy=true;return jget('lib=1').then(function(d){NAR.items=d.items;NAR.u={};d.items.forEach(function(n){NAR.u['u:'+n.id]=n.g?[n.w,n.h,n.k,n.rc||0,0,n.g]:n.rc?[n.w,n.h,'rc',n.rc]:[n.w,n.h,n.k];});NAR.at=Date.now();find=null;if(trayK==='pick'&&(pk.tab==='nar'||pk.q))grid();}).catch(function(){}).finally(function(){NAR.busy=false;});}
 var cio=null;
 function cells(box,ids,U){ // ячейки рисуем, только когда они рядом с экраном: в наборе почти тысяча картинок
-  ids.forEach(function(x){var u=U||NAR.u,k=kind(x,u);if(!k)return;var b=btn('c '+k,'',name(x,u).toLowerCase(),function(){add(x,u);});b.removeAttribute('title');b._d=function(){b.innerHTML=art(x,u);};box.appendChild(b);cio.observe(b);});
+  ids.forEach(function(x){var u=U||NAR.u,k=kind(x,u);if(!k)return;var b=btn('c '+k,'',name(x,u).toLowerCase(),function(){add(x,u);});b.removeAttribute('title');var g=isUser(x)&&window.GRFind.tags(tagOf(x,u),2,14);if(g&&g.length)b.classList.add('sgn');b._d=function(){b.innerHTML=art(x,u);if(g&&g.length)b.appendChild(el('span','ct','#'+g.join(' #')));};box.appendChild(b);cio.observe(b);});
 }
 function openTray(k,keep){
   if(trayK===k&&!keep)k='';var end=atEnd();trayK=k;tray.hidden=!k;$('openBtn').setAttribute('aria-expanded',String(k==='pick'));if(cio){cio.disconnect();cio=null;}tray.innerHTML='';
@@ -253,9 +260,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&trayK&&!doc
 feed.addEventListener('pointerdown',function(){if(trayK&&innerWidth<900)openTray('');});
 
 /* ---------- «Своё»: конструктор и рисовалка. Фото и гифки с телефона не принимаем ---------- */
-function make(mode,text){if(!takeMemes||!openWall){toast(openWall?'Своё пока не принимаем, вахтёр разбирает завал.':ERR.closed);return;}goal('wall_make');GRMake.open({mode:mode,text:text,done:function(rc){return submit({rc:rc},{rc:rc,k:'rc',w:rc.k==='s'?194:240,h:rc.k==='s'?184:180});},other:other});}
-function other(){GRDraw.open({mode:'graf',done:pic});}
-function pic(r){return submit({d64:r.url.slice(r.url.indexOf(',')+1),k:r.k},{url:r.url,k:r.k,w:r.w,h:r.h});}
+function make(mode,text){if(!takeMemes||!openWall){toast(openWall?'Своё пока не принимаем, вахтёр разбирает завал.':ERR.closed);return;}goal('wall_make');signed='';GRMake.open({mode:mode,text:text,done:function(rc){return sign({html:W.recipe(rc),stk:rc.k==='s',words:rc.k==='s'?rc.t:rc.t.map(function(z){return z.t;}).join(' ')},function(g){return submit({rc:rc,tag:g},{rc:rc,k:'rc',w:rc.k==='s'?194:240,h:rc.k==='s'?184:180});});},other:other});}
+/* перед отправкой спрашиваем подпись для поиска; «Назад» возвращает в редактор, не отправилось — подпись не теряется */
+var signed='';
+function sign(o,f){o.value=signed;return GRSign(o).then(function(g){if(g===null)return false;signed=g;return f(g).then(function(ok){if(ok!==false)signed='';return ok;});});}
+function other(){signed='';GRDraw.open({mode:'graf',done:pic});}
+function pic(r){return sign({html:'<img alt="" src="'+r.url+'">',words:r.txt},function(g){return submit({d64:r.url.slice(r.url.indexOf(',')+1),k:r.k,tag:g,tx:r.txt},{url:r.url,k:r.k,w:r.w,h:r.h});});}
 function submit(b,w){
   return api(Object.assign({action:'meme',av:ava},b)).then(function(d){
     if(!d.ok){toast(d.error==='fast'&&d.left?'Ещё '+Math.ceil(d.left/1000)+' с. Своё принимаем по одному в минуту.':ERR[d.error]||'Не отправилось. Попробуйте ещё раз.',5000);return false;}

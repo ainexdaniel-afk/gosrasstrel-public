@@ -105,6 +105,18 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   assert((await gh({action:'approve',id:card,tag:'когда <гусь>'})).o.ok);clock+=21000;r=(await G({lib:'1'})).o.items.find(x=>x.id===card);assert(r.rc&&r.g==='когда гусь');
   assert(!(await gh({action:'remove',id:card})).o.ok,'опубликованное проверяющий не снимает');
   r=await post({it:['u:'+card],d:dev(7)},'7.7.7.7');assert(r.o.ok&&r.o.item.u['u:'+card][3].b==='brick');await adm({action:'remove',id:card});
+  // подпись для поиска: из неё остаются только слова, до решения её никто не видит, под картинкой и в поиске она после одобрения
+  clock+=61000;r=await send({d64:dirty.toString('base64'),k:'graf',tag:'#Катёнок <b>t.me/spam @nick 8 999 123-45-67 сайт.рф',tx:'катёнок ждёт расстрел. '+'я'.repeat(400),d:dev(20)},'20.0.0.1');const kt=r.o.id;
+  assert.strictEqual(store.get('wall-test-memes/'+kt).tag,'Катёнок');assert(store.get('wall-test-memes/'+kt).tx.startsWith('катёнок ждёт расстрел')&&store.get('wall-test-memes/'+kt).tx.length<=160);
+  assert(!JSON.stringify((await G()).o).includes('Катёнок'));r=(await adm({action:'list'})).o.items.find(x=>x.id===kt);assert(r.tag==='Катёнок'&&r.tx);
+  assert((await adm({action:'approve',id:kt,tag:'катёнок'})).o.ok);clock+=21000;r=(await G()).o.items.find(x=>x.it[0]==='u:'+kt);assert.deepStrictEqual(r.u['u:'+kt],[800,400,'graf',0,0,'катёнок']);
+  r=(await G({lib:'1'})).o.items.find(x=>x.id===kt);assert(r.g==='катёнок'&&r.t.startsWith('катёнок ждёт'));
+  r=await post({it:['u:'+kt],d:dev(21)},'20.0.0.2');assert.strictEqual(r.o.item.u['u:'+kt][5],'катёнок');const kr=r.o.item.id;clock+=4000;const c2=(await G()).o.cur;
+  assert.strictEqual((await gh({action:'tag',id:kt,tag:'x'})).code,403,'подпись на стене меняет только автор сайта');
+  clock+=30000;assert.strictEqual((await adm({action:'tag',id:kt,tag:'кот #расстрел'})).o.tag,'кот расстрел');clock+=4000;r=await G({after:String(c2)});assert.strictEqual(r.o.items.find(x=>x.id===kr).u['u:'+kt][5],'кот расстрел');
+  assert((await adm({action:'tag',id:kt,tag:''})).o.ok);assert.strictEqual(store.get('wall-test/'+kr).u['u:'+kt].length,3);await adm({action:'remove',id:kt});assert(!(await adm({action:'tag',id:kt,tag:'x'})).o.ok);
+  // проверяющий не прислал своих слов: подпись автора остаётся
+  clock+=61000;r=await send({d64:dirty.toString('base64'),k:'graf',tag:'ёжик',d:dev(22)},'20.0.0.3');const ez=r.o.id;assert((await gh({action:'approve',id:ez})).o.ok);assert.strictEqual(store.get('wall-test-memes/'+ez).tag,'ёжик');await adm({action:'remove',id:ez});
   // закрытая стена, удаление записи, запрет на день, отдельная боевая лента
   // толпа: одновременные записи получают разные номера подряд и все попадают на стену
   clock+=61000;{const was=(await G()).o,rs=await Promise.all(Array.from({length:130},(_,i)=>post({it:['s'+(i+1)],d:dev('crowd'+i)},'10.0.'+(i%9)+'.'+i)));assert(rs.every(x=>x.o.ok));

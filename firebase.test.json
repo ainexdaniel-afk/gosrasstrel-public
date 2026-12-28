@@ -80,7 +80,7 @@
       {
         "source": "/api/wall",
         "function": {
-          "functionId": "grWall",
+          "functionId": "grWallTest",
           "region": "us-central1"
         }
       }

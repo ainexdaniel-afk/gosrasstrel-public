@@ -6,23 +6,29 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Проверка · Стена госрасстрела</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="wall.css?v=1">
+<link rel="manifest" href="/wall-admin.webmanifest">
+<meta name="theme-color" content="#142d54">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
+<link rel="stylesheet" href="wall.css?v=4">
 <style>
 /* страница обычная, листается целиком: у стены html и body закреплены, здесь это отменяем полностью */
 html,body{height:auto;min-height:100%;overflow:visible;overscroll-behavior:auto;touch-action:auto}
 .ad{width:min(560px,100% - 24px);margin:0 auto;padding:14px 0 calc(128px + env(safe-area-inset-bottom));color:#fff}
 .ad p.s{color:#bcd0ee;margin:6px 0 16px}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.hd h1{font-size:20px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.hd h1{font-size:20px;margin-right:auto}
+.ex{flex:none;height:40px;padding:0 13px;border-radius:13px;background:#ffffff1f;color:#fff;font-weight:700;font-size:14px}
 .cnt{flex:none;background:#ffd23f;color:#12284a;font-weight:800;font-size:17px;border-radius:13px;padding:8px 14px}
 #msg{min-height:22px;color:#ffd23f;font-weight:600;margin:6px 0}
 .t{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0}.t button{height:44px;border-radius:13px;background:#ffffff1f;color:#fff;font-weight:700}.t .on{background:#fff;color:#12284a}
 #list{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start;gap:12px;min-height:0}
-.it{display:block;width:100%;max-width:none;margin:0;justify-self:stretch;background:#fff;color:#17212f;border-radius:20px;overflow:hidden}.go{opacity:.45;pointer-events:none}
-.art{background:repeating-conic-gradient(#dfe6f0 0 25%,#eef2f7 0 50%) 0 0/24px 24px;display:grid;place-items:center;min-height:200px;padding:12px}.art svg{width:100%;height:auto;border-radius:12px}.art.s svg{max-width:300px}.art img{width:100%;max-width:420px;height:auto;border-radius:8px}
+.it{display:block;width:100%;max-width:none;margin:0;justify-self:stretch;background:#fff;color:#17212f;border-radius:20px;overflow:hidden}.t+#msg:empty{min-height:0}.live .it{content-visibility:auto;contain-intrinsic-size:auto 430px}.go{opacity:.45;pointer-events:none}
+.art{min-height:0;background:repeating-conic-gradient(#dfe6f0 0 25%,#eef2f7 0 50%) 0 0/24px 24px;display:grid;place-items:center;padding:12px}.art svg{width:100%;height:auto;max-height:34vh;border-radius:12px}.art.s svg{max-width:300px}.art img{max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:8px}
 .in{padding:12px 14px 14px;display:grid;gap:10px}.in small{color:#5c6a7e;font-size:14px;margin-top:-8px}
 .in input,.set input[type=password]{height:46px;border:0;border-radius:12px;background:#eef2f7;padding:0 12px;font-size:16px;width:100%;color:#17212f}
 .sm{min-height:44px;border-radius:12px;background:#eef2f7;color:#33425a;font-weight:600;font-size:14.5px;padding:0 10px}.two{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
-.no1{height:50px;border-radius:14px;background:#c9252c;color:#fff;font-weight:700}
+.in label{font-weight:700;font-size:14.5px;display:grid;gap:7px}.in .tg{background:none;font-size:15px;min-height:26px;margin:-4px 0 -4px -5px}.in .tg span{min-height:26px}.in .tx{color:#33425a;font-size:14.5px}
+.sm.rd{background:#c9252c;color:#fff}.sm[disabled]{opacity:.5}
 .act{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0d1f3bf5;border-top:1px solid #ffffff2b;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 .act div{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,100%);margin:auto}
 .act button{height:64px;border-radius:18px;font-weight:800;font-size:19px;color:#fff}.act .ok{background:#26835a}.act .no{background:#c9252c}
@@ -32,8 +38,9 @@ html,body{height:auto;min-height:100%;overflow:visible;overscroll-behavior:auto;
 </head>
 <body>
 <div class="ad">
-  <div class="hd"><h1>Проверка стены</h1><span class="cnt" id="cnt" hidden>Ждут: <b id="nWait">0</b></span></div>
-  <div id="gate"><p class="s">Здесь решаем, какие присланные карточки попадут на стену. Вход только для автора сайта.</p><button class="pri" type="button" id="in">Войти через Google</button></div>
+  <div class="hd"><h1>Проверка</h1><span class="cnt" id="cnt" hidden>Ждут: <b id="nWait">0</b></span><button type="button" class="ex" id="out" hidden>Выйти</button></div>
+  <p class="none" id="boot">Открываем…</p>
+  <div id="gate" hidden><p class="s">Здесь решаем, какие присланные карточки попадут на стену. Вход только для автора сайта. Войти нужно один раз, дальше страница помнит вас на этом телефоне.</p><p class="s" id="inapp" hidden>Страница открыта внутри другого приложения, там вход не сохранится. Откройте её в Chrome: <a id="chrome" href="#" style="color:#ffd23f;font-weight:700">открыть в Chrome</a></p><button class="pri" type="button" id="in">Войти через Google</button></div>
   <div id="panel" hidden>
     <div class="t"><button type="button" class="on" data-tab="wait">На проверке</button><button type="button" data-tab="live">Уже на стене</button></div>
   </div>
@@ -47,13 +54,15 @@ html,body{height:auto;min-height:100%;overflow:visible;overscroll-behavior:auto;
       <p>Поиск живых гифок KLIPY: <b id="kState"></b>. Ключ хранится только на сервере, показать его обратно страница не может.</p>
       <input type="password" id="kKey" autocomplete="off" spellcheck="false" placeholder="Ключ KLIPY">
       <button class="pri" type="button" id="kSave">Сохранить ключ</button>
-      <p>Вы вошли как <b id="who"></b></p>
-      <button type="button" class="sm" id="out">Выйти</button>
+      <p>Вы вошли как <b id="who"></b>. Вход хранится на этом телефоне, пока не нажмёте «Выйти».</p>
+      <button type="button" class="sm" id="add" hidden>Добавить на главный экран</button>
     </details>
   </div>
 </div>
 <div class="act" id="act" hidden><div><button type="button" class="no" id="no">Отклонить</button><button type="button" class="ok" id="ok">Одобрить</button></div></div>
-<script src="wall-art.js?v=1"></script>
-<script type="module" src="wall-admin.js?v=2"></script>
+<script src="wall-art.js?v=2"></script>
+<script src="wall-find.js?v=2"></script>
+<script src="wall-sign.js?v=2"></script>
+<script type="module" src="wall-admin.js?v=6"></script>
 </body>
 </html>

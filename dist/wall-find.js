@@ -10,7 +10,7 @@ var STOP={'и':1,'а':1,'в':1,'на':1,'с':1,'у':1,'к':1,'о':1,'по':1,'з
 function norm(t){return String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^0-9a-zа-я]+/g,' ').trim();}
 /* грубая основа слова: окончания существительных, прилагательных и глаголов */
 var END=/(?:иями|ями|ами|иях|ого|его|ому|ему|ыми|ими|ешь|ишь|ете|ите|ает|яет|ают|яют|уют|ует|ать|ять|ить|еть|уть|ешься|ишься|ться|тся|ал|ял|ил|ел|ала|ила|ели|али|или|ало|ило|ов|ев|ей|ой|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|ом|ем|ам|ям|ах|ях|ою|ею|ет|ит|ут|ют|ат|ят|им|ым|их|ых|у|ю|а|я|о|е|ы|и|ь|й)$/;
-function stem(w){if(w.length<4)return w;var s=w.replace(END,'');return s.length>=3?s:w.slice(0,3);}
+function stem(w){if(w.length<4)return w;var s=w.replace(END,'');s=s.length>=3?s:w.slice(0,3);return s.length>4?s.replace(/([б-джзй-нп-тф-щ])[ое]к$/,'$1к'):s;} // котенок и котенка — одно слово
 function dist(a,b,max){ // Дамерау — Левенштейн с порогом
   if(Math.abs(a.length-b.length)>max)return 9;var p2=null,p=[],c,i,j;for(j=0;j<=b.length;j++)p[j]=j;
   for(i=1;i<=a.length;i++){c=[i];var mn=i;for(j=1;j<=b.length;j++){var k=a[i-1]===b[j-1]?0:1;c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+k);if(p2&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);if(c[j]<mn)mn=c[j];}if(mn>max)return 9;p2=p;p=c;}
@@ -52,5 +52,7 @@ function index(list){
     return r.map(function(z){return z[3];});
   };
 }
-root.GRFind={index:index,norm:norm,stem:stem};
+/* хэштеги под картинкой: до трёх слов подписи, вместе не длиннее строки */
+function tags(t,max,len){var r=[],n=0;String(t||'').toLowerCase().split(/[^0-9a-zа-яё]+/).forEach(function(w){if(w.length<2||STOP[w]||r.indexOf(w)>=0||r.length>=(max||3)||(r.length&&n+w.length>(len||24)))return;r.push(w);n+=w.length+2;});return r;}
+root.GRFind={index:index,norm:norm,stem:stem,tags:tags};
 })(typeof window!=='undefined'?window:globalThis);
