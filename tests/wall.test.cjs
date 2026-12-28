@@ -20,6 +20,7 @@ const gi=cleanMedia(GIF);assert(gi&&gi.mime==='image/gif'&&gi.frames===1&&!gi.bu
 require('../dist/wall-art.js');require('../dist/wall-lib.js');const W=globalThis.GRWall,SRC=require('fs').readFileSync(__dirname+'/../functions/wall.js','utf8');
 const NST=+/NST=(\d+)/.exec(SRC)[1],NGIF=+/NGIF=(\d+)/.exec(SRC)[1];assert.strictEqual(W.STICKERS.length,NST);assert.strictEqual(W.GIFS.length,NGIF);
 const AV=/new Set\('([^']*)'/.exec(SRC)[1].split(' ');assert.deepStrictEqual(AV.slice().sort(),W.CHARS.map(x=>x.id).sort());
+require('../dist/wall-cities.js');const NCITY=+/NCITY=(\d+)/.exec(SRC)[1];assert.strictEqual(W.CITIES.length,NCITY);assert.strictEqual(new Set(W.CITIES.map(x=>x.text)).size,NCITY);assert.strictEqual(W.STICKERS.length,NST+NCITY);
 W.STICKERS.forEach(x=>{assert(W.CH[x.ch]&&x.text&&W.sticker(x.id).length>500,x.id);});W.GIFS.forEach(x=>assert(x.ch.split('+').every(z=>W.CH[z])&&W.gif(x.id).length>500,x.id));
 
 /* ---- база-заглушка ---- */
@@ -55,7 +56,7 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
 (async()=>{
   // только готовые наклейки, до трёх; текст сервер не хранит, даже если его прислать
   let r=await post({it:['s1','g2','s3'],text:'t.me/spam'});assert(r.o.ok);assert.strictEqual(r.o.item.n,1);assert(!JSON.stringify([...store.values()]).includes('spam'));const first=r.o.item.id;
-  for(const bad of [[],['s0'],['s'+(NST+1)],['g'+(NGIF+1)],['s01'],['<b>'],['u:nope'],['k:evil']])assert.strictEqual((await post({it:bad,d:dev(2)})).code,400,JSON.stringify(bad));
+  for(const bad of [[],['s0'],['s'+(NST+1)],['g'+(NGIF+1)],['c0'],['c'+(NCITY+1)],['s01'],['<b>'],['u:nope'],['k:evil']])assert.strictEqual((await post({it:bad,d:dev(2)})).code,400,JSON.stringify(bad));
   // одна запись в 15 секунд с устройства; сосед по той же сети не заблокирован
   r=await post({it:['s2']});assert.strictEqual(r.o.error,'fast');assert(r.o.left>14000&&r.o.left<=15000);
   assert((await post({it:['s2'],d:dev(3)})).o.ok);clock+=14000;assert.strictEqual((await post({it:['s2']})).o.error,'fast');clock+=1100;assert((await post({it:['s2'],re:1})).o.ok);
@@ -125,5 +126,6 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   assert((await adm({action:'unpost',id:first})).o.ok);
   r=await send({d64:dirty.toString('base64'),k:'graf',d:dev(8)},'8.8.8.8');assert.strictEqual(r.o.k,'graf');r=await adm({action:'removeAll',id:r.o.id});assert.strictEqual(r.o.n,1);clock+=61000;assert.strictEqual((await send({d64:dirty.toString('base64'),k:'graf',d:dev(8)},'8.8.8.8')).o.error,'ban');
   assert.strictEqual((await call('GET',{})).o.items.length,0);assert((await G({after:'5'})).o.reset);assert(Array.isArray((await G({before:String(clock)})).o.items));assert.strictEqual((await adm({action:'getcfg'})).o.wait,0);
+  assert((await post({it:['c1','c'+NCITY],d:dev(77)},'7.7.7.7')).o.ok); // города
   console.log('Стена: все проверки прошли, стикеров '+NST+', гифок '+NGIF);
 })().catch(e=>{console.error(e);process.exit(1);});

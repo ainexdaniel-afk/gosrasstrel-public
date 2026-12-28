@@ -1,6 +1,6 @@
 /* Конструктор «Стены»: стикер (персонаж, лицо, фраза, цвет) или карточка (фон, персонажи, фразы, эффект, движение).
    Наружу отдаёт рецепт, а не картинку: его проверяет functions/wall-card.js, рисует GRWall.recipe.
-   GRMake.open({mode:'s'|'c', text, done(rc) -> Promise<bool>, other('pic'|'draw'|'gif')}) */
+   GRMake.open({mode:'s'|'c', text, ch (персонаж), done(rc) -> Promise<bool>, other('pic'|'draw'|'gif')}) */
 (function(){
 'use strict';
 var W=window.GRWall;
@@ -19,7 +19,7 @@ var DIE='<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M
 
 function open(o){
   var mode=o.mode==='c'?'c':'s',txt0=(o.text||'').slice(0,40);
-  var S={k:'s',c:'goose',e:'angry',t:txt0||'Когда?',p:0},C={k:'c',b:'brick',f:'',a:'bounce',c:[{c:'goose',e:'angry',x:120,y:74,s:.95,r:0,m:0}],t:[{t:txt0||'Когда?',x:120,y:154,s:1,p:0}]};
+  var S={k:'s',c:o.ch||'goose',e:o.ch?'ok':'angry',t:txt0||'Когда?',p:o.ch?3:0},C={k:'c',b:'brick',f:'',a:'bounce',c:[{c:'goose',e:'angry',x:120,y:74,s:.95,r:0,m:0}],t:[{t:txt0||'Когда?',x:120,y:154,s:1,p:0}]};
   var tab={s:'who',c:'bg'},sel=null,hist=[],closed=false,dirty=false,prev=document.activeElement;
   var ov=el('div','mk');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Собрать своё');
   var box=el('div','mk-in');ov.appendChild(box);

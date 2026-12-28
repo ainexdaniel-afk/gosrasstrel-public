@@ -242,7 +242,7 @@ function grid(){
     var no=el('div','none');no.appendChild(el('span','',r.length?'Нужен свой вариант?':'Такого стикера ещё нет.'));no.appendChild(btn('pri','Собрать «'+pk.q.replace(/</g,'&lt;').slice(0,24)+'»','',function(){make('s',pk.q);}));gridBox.appendChild(no);return;
   }
   var chips=[],nar=pk.tab==='nar';if(REC.length)chips.push(['rec','Недавние']);
-  if(nar)chips.push(['new','Новые'],['top','Популярные']);else{chips.push(['hot','Хиты']);W.THEMES.forEach(function(t){if(t[0]!=='hit')chips.push(t);});chips.push(['all','Все']);}
+  if(nar)chips.push(['new','Новые'],['top','Популярные']);else{chips.push(['hot','Хиты']);W.THEMES.forEach(function(t){if(t[0]!=='hit'&&(t[0]!=='gorod'||pk.tab==='stk'))chips.push(t);});chips.push(['all','Все']);}
   if(!chips.some(function(c){return c[0]===pk.th;}))pk.th=nar?'new':'hot';
   chipBox.hidden=false;chips.forEach(function(c){var b=btn(pk.th===c[0]?'on':'',c[1],'',function(){var l=chipBox.scrollLeft;pk.th=c[0];grid();chipBox.scrollLeft=l;});chipBox.appendChild(b);});
   if(pk.th==='rec'){var U={};REC.forEach(function(r){if(r.m)U[r.x]=r.m;});cells(box('mix'),REC.map(function(r){return r.x;}),U);return;}
@@ -251,6 +251,7 @@ function grid(){
     var a=NAR.items.slice();if(pk.th==='top')a.sort(function(x,y){return y.c-x.c;});cells(box('gn'),a.map(function(x){return 'u:'+x.id;}));return;}
   var src=pk.tab==='gif'?W.GIFS:W.STICKERS,l=pk.th==='hot'?W.HOT.filter(function(x){return (x.id[0]==='g')===(pk.tab==='gif');}):pk.th==='all'?src:src.filter(function(x){return x.th===pk.th;});
   cells(box(pk.tab==='gif'?'gg':'gs'),l.map(function(x){return x.id;}));if(pk.tab==='gif'&&klipy&&pk.th==='hot')live('');
+  if(pk.th==='gorod'){var ng=el('div','none');ng.appendChild(el('span','','Вашего города нет?'));ng.appendChild(btn('pri','Сделать знак со своим','',function(){make('s','МОЙ ГОРОД','znak');}));gridBox.appendChild(ng);}
 }
 function live(q){ // настоящие гифки, если автор сайта подключил KLIPY
   var id=kq,s=el('div','sec');s.appendChild(el('b','','Живые гифки'));s.appendChild(el('span','','Powered by KLIPY'));var b=el('div','g gg');gridBox.appendChild(s);gridBox.appendChild(b);
@@ -260,7 +261,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&trayK&&!doc
 feed.addEventListener('pointerdown',function(){if(trayK&&innerWidth<900)openTray('');});
 
 /* ---------- «Своё»: конструктор и рисовалка. Фото и гифки с телефона не принимаем ---------- */
-function make(mode,text){if(!takeMemes||!openWall){toast(openWall?'Своё пока не принимаем, вахтёр разбирает завал.':ERR.closed);return;}goal('wall_make');signed='';GRMake.open({mode:mode,text:text,done:function(rc){return sign({html:W.recipe(rc),stk:rc.k==='s',words:rc.k==='s'?rc.t:rc.t.map(function(z){return z.t;}).join(' ')},function(g){return submit({rc:rc,tag:g},{rc:rc,k:'rc',w:rc.k==='s'?194:240,h:rc.k==='s'?184:180});});},other:other});}
+function make(mode,text,ch){if(!takeMemes||!openWall){toast(openWall?'Своё пока не принимаем, вахтёр разбирает завал.':ERR.closed);return;}goal('wall_make');signed='';GRMake.open({mode:mode,text:text,ch:ch,done:function(rc){return sign({html:W.recipe(rc),stk:rc.k==='s',words:rc.k==='s'?rc.t:rc.t.map(function(z){return z.t;}).join(' ')},function(g){return submit({rc:rc,tag:g},{rc:rc,k:'rc',w:rc.k==='s'?194:240,h:rc.k==='s'?184:180});});},other:other});}
 /* перед отправкой спрашиваем подпись для поиска; «Назад» возвращает в редактор, не отправилось — подпись не теряется */
 var signed='';
 function sign(o,f){o.value=signed;return GRSign(o).then(function(g){if(g===null)return false;signed=g;return f(g).then(function(ok){if(ok!==false)signed='';return ok;});});}

@@ -18,8 +18,8 @@ const crypto=require('crypto');
 const {cleanMedia}=require('./wall-media');
 const {cleanCard}=require('./wall-card');
 const ADMINS=['owner@example.com'];
-const AVATARS=new Set('goose brick penguin omsk list capy mayo pigeon printer berry banana cat router canister jacket cake airfryer plane champ cactus robot kettle alien tea mandarin frog pelmen ghost owl battery popper slipper snow tree bulb ficus tv fridge rub phone clock stamp bear fish elephant ikra bus window dog ticket'.split(' '));
-const NST=653,NGIF=285,PAGE=30,KEEP=15*60e3,TICK=5000;
+const AVATARS=new Set('goose brick penguin omsk list capy mayo pigeon printer berry banana cat router canister jacket cake airfryer plane champ cactus robot kettle alien tea mandarin frog pelmen ghost owl battery popper slipper snow tree bulb ficus tv fridge rub phone clock stamp bear fish elephant ikra bus window dog ticket znak'.split(' '));
+const NST=653,NGIF=285,NCITY=129,PAGE=30,KEEP=15*60e3,TICK=5000;
 // GAP: одна запись в 15 секунд с одного устройства, MGAP: свои карточки раз в минуту, чтобы не забили очередь на проверку. По адресу предел мягче: в мобильных сетях под одним IP сидят сотни разных людей.
 const GAP=15e3,MGAP=60e3,SHARDS=10;
 const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:100,mday:2000,wait:400};
@@ -196,7 +196,7 @@ module.exports=function(admin,onRequest,opt){
     const it=Array.isArray(b.it)?b.it.slice(0,3).map(String):[],us=[],u={};
     if(!it.length){res.status(400).json({error:'empty'});return;}
     for(const x of it){
-      const m=/^([sg])(\d{1,4})$/.exec(x);if(m){const n=Number(m[2]);if(n<1||n>(m[1]==='s'?NST:NGIF)||String(n)!==m[2]){res.status(400).json({error:'it'});return;}continue;}
+      const m=/^([sgc])(\d{1,4})$/.exec(x);if(m){const n=Number(m[2]);if(n<1||n>({s:NST,g:NGIF,c:NCITY})[m[1]]||String(n)!==m[2]){res.status(400).json({error:'it'});return;}continue;}
       const uu=/^u:([A-Za-z0-9]{10,40})$/.exec(x);if(uu){if(!us.includes(uu[1]))us.push(uu[1]);continue;}
       const kl=/^k:(.+)$/.exec(x),kx=kl&&(Array.isArray(b.k)?b.k:[]).find(z=>z&&z.k===kl[1]);
       if(kx&&SLUG.test(kl[1])&&KHOST.test(String(kx.u))&&kx.s===mac((await keys(t)).sec,[kx.k,kx.u,kx.w,kx.h].join('|'))){u[x]=[kx.w,kx.h,'kl',kx.u];continue;}

@@ -81,7 +81,8 @@ var B={
  bus:function(e){return rc(10,18,100,78,16,'#ffd23f')+rc(18,28,84,34,8,'#bfe6f5')+rc(40,8,40,16,5,'#12284a')+'<text x="60" y="20" text-anchor="middle" font-family="GRDisplay,Arial,sans-serif" font-weight="900" font-size="12" fill="#ffd23f">67</text>'+el(26,80,6,6,'#fff')+el(94,80,6,6,'#fff')+rc(18,94,20,16,5,'#2b3347')+rc(82,94,20,16,5,'#2b3347')+face(60,46,1,e,18,0)+(e==='laugh'?pa('M46 72h28q-2 14-14 14t-14-14z','#7c1f2b'):e==='cry'||e==='angry'?ln('M48 84Q60 74 72 84',4):ln('M46 74Q60 86 74 74',4));},
  window:function(e){return rc(12,16,96,92,8,'#c8d3e3')+rc(22,34,76,52,6,'#fff3cf')+rc(18,84,84,12,4,'#8a5a34')+rc(26,8,68,20,5,'#c9252c')+'<text x="60" y="23" text-anchor="middle" font-family="GRDisplay,Arial,sans-serif" font-weight="900" font-size="13" fill="#fff">ОКНО 2</text>'+face(60,54,1,e,16);},
  dog:function(e){return pa('M26 30Q6 34 8 66Q12 84 28 74zM94 30Q114 34 112 66Q108 84 92 74z','#8a5a34')+pa('M22 60Q20 20 60 20T98 60Q100 106 60 106T22 60z','#e8b06f')+pa('M76 22Q98 28 96 60Q84 66 74 54Q68 34 76 22z','#8a5a34',0)+el(60,78,22,17,'#fff3e0')+el(60,70,7,5,K)+(e==='laugh'||e==='ok'||e==='love'?pa('M52 82h16v8q0 9-8 9t-8-9z','#ff7d86'):ln('M52 88Q60 82 68 88',3.6))+face(60,50,1.05,e,17,0);},
- ticket:function(e){return pa('M14 20H106V46Q94 48 94 60T106 74V102H14V74Q26 72 26 60T14 46z','#fffdf4')+rc(20,26,80,12,3,'#c9252c',0)+ln('M34 92V98M40 92V98M46 92V98M54 92V98M58 92V98M66 92V98M74 92V98M80 92V98M86 92V98',3)+face(60,56,1,e,15);}
+ ticket:function(e){return pa('M14 20H106V46Q94 48 94 60T106 74V102H14V74Q26 72 26 60T14 46z','#fffdf4')+rc(20,26,80,12,3,'#c9252c',0)+ln('M34 92V98M40 92V98M46 92V98M54 92V98M58 92V98M66 92V98M74 92V98M80 92V98M86 92V98',3)+face(60,56,1,e,15);},
+ znak:function(e){return rc(22,60,8,50,2,'#8792a8')+rc(90,60,8,50,2,'#8792a8')+rc(4,20,112,56,8,'#ffffff')+'<rect x="10" y="26" width="100" height="44" rx="5" fill="none" stroke="#33415f" stroke-width="3"/>'+pa('M6 110q6-12 16-7t18 0t20 0t20 0t18 0t16 7z','#6fb35a')+pa('M42 20V10H50V4H58V10H64V0H74V10H80V20z','#8fd0ee')+face(60,42,1.14,e,18);}
 };
 var ORDER=[
  ['goose','Гусь, который спрашивает «Когда?»','#cfe8ff'],
@@ -133,7 +134,8 @@ var ORDER=[
  ['bus','Маршрутка № 67','#d6e4ff'],
  ['window','Окно № 2, на обеде','#efe4ff'],
  ['dog','Собачка. Такие дела','#cdd9ee'],
- ['ticket','Талон Р-0067','#ffd9c9']
+ ['ticket','Талон Р-0067','#ffd9c9'],
+ ['znak','Знак на въезде в ваш город','#dff0ff']
 ];
 var CH={};ORDER.forEach(function(r){CH[r[0]]={id:r[0],name:r[1],bg:r[2]};});
 function wrapSvg(vb,inner,extra){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'"'+(extra||'')+' aria-hidden="true">'+inner+'</svg>';}
@@ -146,17 +148,19 @@ function split(t,max){ // одна или две строки, поровну
   if(t.length<=max)return [t];var w=t.split(' '),best=null,bd=1e9;for(var i=1;i<w.length;i++){var a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.max(a.length,b.length);if(d<bd){bd=d;best=[a,b];}}return best||[t];
 }
 var PAL=['#c9252c','#12284a','#3f7d4e','#2f6fb3','#5b3f8c','#a24b17','#b0387f','#a8720a','#2b7a78','#3f5ad0'];
+/* вопросительные знаки вокруг головы: для стикеров, где персонаж ничего не понял */
+function quests(){var d='M36 42q0-24 25-24t25 22q0 14-16 21q-9 5-9 17';return [[-26,22,.4,-16],[92,-2,.5,14]].map(function(q){return '<g transform="translate('+q[0]+' '+q[1]+') scale('+q[2]+') rotate('+q[3]+' 60 60)">'+ln(d,50,'#fff')+el(61,100,25,25,'#fff',0)+PR.quest()+'</g>';}).join('');}
 var hashS=function(t){var h=7;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;};
 
 /* стикер: персонаж с выражением, белая обводка вырубки и подпись. s: {ch,ex,text,col,santa} */
 function sticker(id){
   var s=typeof id==='string'?root.GRWall.ST[id]:id;if(!s)return '';
-  var L=split(s.text,13),m=Math.max.apply(null,L.map(function(x){return x.length;})),fs=L.length>1?(m>14?13:15.5):(m>14?13.5:m>11?16:19.5),w=Math.min(178,Math.max(74,m*fs*.71+28)),h=L.length>1?46:34,y=L.length>1?119:128;
+  var L=split(s.pl||s.text,13),m=Math.max.apply(null,L.map(function(x){return x.length;})),fs=L.length>1?(m>14?13:15.5):(m>14?13.5:m>11?16:19.5),w=Math.min(178,Math.max(74,m*fs*.71+28)),h=L.length>1?46:34,y=L.length>1?119:128;
   var txt=L.map(function(t,i){return '<text x="90" y="'+(y+(L.length>1?19+i*17:23))+'" text-anchor="middle" font-family="GRDisplay,GRInter,Arial,sans-serif" font-weight="900" font-size="'+fs+'" fill="#fff">'+esc(t)+'</text>';}).join('');
-  var inner='<g transform="translate(30 '+(L.length>1?-1:6)+')">'+B[CH[s.ch]?s.ch:'brick'](s.ex)+(s.santa?santa(48,30,.82,-14):'')+'</g>';
+  var inner='<g transform="translate(30 '+(L.length>1?-1:6)+')">'+(B.hasOwnProperty(s.ch)?B[s.ch]:B.brick)(s.ex)+(s.santa?santa(48,30,.82,-14):'')+(s.q?quests():'')+'</g>';
   var lab='<g transform="rotate(-3 90 146)"><rect x="'+(90-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="11" fill="'+(s.col||PAL[hashS(s.text)%PAL.length])+'" stroke="'+K+'" stroke-width="4"/>'+txt+'</g>';
   var halo=(inner+lab).replace(/<text[\s\S]*?<\/text>/g,'').replace(/fill="(?!none)[^"]*"/g,'fill="#fff"').replace(/stroke="[^"]*"/g,'stroke="#fff"').replace(/stroke-width="[^"]*"/g,'stroke-width="17"');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 -6 194 184" class="stk" role="img" aria-label="Стикер: '+esc(s.text.toLowerCase()).replace(/"/g,'')+'">'+halo+inner+lab+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 -6 194 184" class="stk" role="img" aria-label="Стикер: '+esc(s.text.toLowerCase()).replace(/"/g,'')+'"><g stroke-linejoin="round">'+halo+'</g>'+inner+lab+'</svg>';
 }
 
 /* ---------- гифки: сценка 240×180 с движением (классы анимации в wall.css) ---------- */
@@ -266,5 +270,5 @@ function recipe(r){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" class="gif" role="img" aria-label="Карточка: '+esc((r.t||[]).map(function(o){return o.t;}).join(' ').toLowerCase()).replace(/"/g,'')+'">'+(BG[r.b]||BG.sun)()+(top?'':fx)+ch+(top?fx:'')+tx+'</svg>';
 }
 var INK=['#ffffff','#ffd23f','#ff5a5f','#7fe08a','#6fd0ff','#ff9dc2','#ff9a3c','#c9a6ff','#d8e2f0','#0b1220'];
-root.GRWall={recipe:recipe,phraseSize:phraseSize,PROPS:PROPS,prop:prop,PAL:PAL,INK:INK,CHARS:ORDER.map(function(r){return CH[r[0]];}),CH:CH,ST:{},GF:{},BG:BK,FX:Object.keys(FX),avatar:avatar,body:body,sticker:sticker,gif:gif};
+root.GRWall={kit:{B:B,K:K,el:el,rc:rc,pa:pa,ln:ln,face:face,blush:blush},recipe:recipe,phraseSize:phraseSize,PROPS:PROPS,prop:prop,PAL:PAL,INK:INK,CHARS:ORDER.map(function(r){return CH[r[0]];}),CH:CH,ST:{},GF:{},BG:BK,FX:Object.keys(FX),avatar:avatar,body:body,sticker:sticker,gif:gif};
 })(typeof window!=='undefined'?window:globalThis);
