@@ -133,13 +133,32 @@ var pt=0,lastAct=Date.now(),fails=0;
 function plan(ms){clearTimeout(pt);pt=setTimeout(poll,ms);}
 function poll(){
   if(document.hidden||!cur){if(!cur&&!document.hidden)load();plan(cur?20000:8000);return;}
-  jget('after='+cur).then(function(d){fails=0;online(true);merge(d);}).catch(function(){fails++;if(fails>1)online(false);}).finally(function(){
+  jget('after='+cur+'&p=1').then(function(d){fails=0;online(true);merge(d);}).catch(function(){fails++;if(fails>1)online(false);}).finally(function(){
     var idle=Date.now()-lastAct;plan(fails?Math.min(60000,5000*Math.pow(2,fails)):idle>6e5?30000:idle>12e4?10000:5000);});
 }
 ['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){lastAct=Date.now();},{passive:true});});
 feed.addEventListener('scroll',function(){lastAct=Date.now();if(feed.scrollTop<500)loadOlder();if(atEnd())unread=0;downBtn();},{passive:true});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){lastAct=Date.now();document.title='Стена госрасстрела — всем к стене';plan(200);}});
 $('down').onclick=function(){toEnd(true);};
+
+/* вышла новая версия: открытая страница переходит на неё сама, когда человек ничего не собирает, иначе показывает кнопку.
+   Спрашиваем при возвращении на вкладку и раз в десять минут; ответ «не изменилось» почти ничего не весит */
+var verAt=Date.now(),verNew='';
+function verOf(h){return (h.match(/[\w-]+\.(?:js|css)\?v=\d+/g)||[]).sort().join();}
+var VER=verOf(Array.prototype.map.call(document.querySelectorAll('script[src],link[rel=stylesheet]'),function(x){return x.getAttribute('src')||x.getAttribute('href');}).join(' '));
+function busy(){return !atEnd()||sel.length||sending||trayK||document.querySelector('[role=dialog]');}
+function verCheck(gap){
+  if(document.hidden)return;if(verNew){verGo();return;}if(Date.now()-verAt<gap)return;verAt=Date.now();
+  fetch('/wall.html',{cache:'no-cache'}).then(function(r){return r.ok?r.text():'';}).then(function(h){var v=verOf(h);if(v&&v!==VER){verNew=v;verGo();}}).catch(function(){});
+}
+function verGo(){
+  var was='';try{was=sessionStorage.getItem('gr-wall-ver');}catch(e){}
+  if(!busy()&&was!==verNew){verLoad();return;}
+  if($('upd'))return;var b=btn('upd','Стена обновилась. <b>Обновить</b>','',verLoad);b.id='upd';$('app').appendChild(b);
+}
+function verLoad(){try{sessionStorage.setItem('gr-wall-ver',verNew);}catch(e){}location.reload();}
+document.addEventListener('visibilitychange',function(){verCheck(30000);});addEventListener('pageshow',function(e){if(e.persisted)verCheck(0);});
+setInterval(function(){verCheck(TEST?20000:6e5);},TEST?5000:30000);
 
 /* свои карточки, которые ждут проверки, видит только автор */
 function saveWaits(){ls('gr-wall-wait',JSON.stringify(waits.slice(0,6).map(function(w){var c=Object.assign({},w);if(c.url&&c.url.length>160000)delete c.url;return c;})));}

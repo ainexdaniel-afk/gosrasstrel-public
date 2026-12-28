@@ -74,6 +74,8 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   // одобрили: мем на стене и в «Народном», его может клеить любой
   assert((await adm({action:'approve',id:m})).o.ok);assert(!(await adm({action:'approve',id:m})).o.ok);
   r=await G({img:m});assert.strictEqual(r.code,200);assert(!r.b.includes('GPS'));
+  // старые открытые страницы получают карточку «обнови страницу», новые (p=1) нет
+  {const z=(await G({after:String(cur)})).o.items,y=(await G({after:String(cur),p:'1'})).o.items;assert(/^upd\d+$/.test(z[0].id));assert.strictEqual(z.length,y.length+1);assert(!y.some(x=>/^upd/.test(x.id)));}
   clock+=5000;r=await G({after:String(cur)});assert(r.o.items.some(x=>x.it[0]==='u:'+m));assert.strictEqual((await G({lib:'1'})).o.items[0].id,m);
   r=await post({it:['u:'+m,'s5'],d:dev(5)},'5.5.5.5');assert(r.o.ok&&r.o.item.u['u:'+m][0]===800);const reuse=r.o.item.id;
   // «нравится»

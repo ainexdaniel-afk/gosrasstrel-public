@@ -101,6 +101,10 @@ module.exports=function(admin,onRequest,opt){
     res.set('Cache-Control','public, max-age=300, s-maxage=1800');res.json({items,more:!!(d.data&&d.data.has_next)});
   }
 
+  function oldNote(){
+    const at=Math.floor(now()/6e5)*6e5,id='upd'+at;
+    return {id,n:0,av:'printer',at:now(),l:0,it:['u:'+id],u:{['u:'+id]:[240,180,'rc',{k:'c',b:'brick',f:'conf',a:'',c:[{c:'printer',e:'love',x:120,y:88,s:.85,r:0,m:0}],t:[{t:'ВЫШЛИ ГОРОДА!',x:120,y:24,s:.95,r:0,k:0,p:0},{t:'ОБНОВИ СТРАНИЦУ',x:120,y:158,s:.95,r:0,k:0,p:0}]}]}};
+  }
   async function get(req,res){
     const q=req.query,t=String(q.t)==='1';
     if(q.img){
@@ -128,6 +132,8 @@ module.exports=function(admin,onRequest,opt){
     if(q.after){
       const a=Number(q.after);if(!(a>0)||s.at-a>KEEP-60000){res.json({reset:true});return;}
       const items=[...s.items.values()].filter(o=>o.m>a).sort((x,y)=>y.at-x.at).slice(0,150).map(out);
+      // страницы, открытые до 28 декабря, сами обновляться не умеют (новые шлют p=1): раз в десять минут кладём им в ленту карточку с просьбой обновить. В базу она не пишется
+      if(String(q.p)!=='1')items.unshift(oldNote());
       res.json({items,gone:[...s.gone].filter(x=>x[1]>a).map(x=>x[0]),total:s.total,cur:cursor(s)});return;
     }
     const c=await cfg(t),items=[...s.items.values()].sort((x,y)=>y.at-x.at);

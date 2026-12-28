@@ -364,3 +364,4 @@ h1{margin:0;font:900 18px/1.1 GRDisplay,Arial Black,Arial,sans-serif;text-transf
 }
 @media (min-width:900px) and (max-width:1099px){.app{width:600px}.side{right:calc(max(24px,50vw - 610px) + 610px)}}
 @media (prefers-reduced-motion:reduce){*,.gif *{animation:none!important;transition:none!important}}
+.upd{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:#ffd23f;color:#12284a;border:0;border-radius:15px;padding:12px 18px;font-family:inherit;font-weight:600;font-size:14.5px;line-height:1.2;width:max-content;max-width:92vw;box-shadow:0 8px 24px rgba(4,12,30,.45);cursor:pointer}.upd b{text-decoration:underline}
