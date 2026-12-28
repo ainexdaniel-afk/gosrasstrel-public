@@ -3,7 +3,8 @@
    1 подписка — 10 устройств, высокая скорость, сервера под YouTube без рекламы, нейросети, торренты и РФ,
    на рынке с 2023 года, поддержка 24/7, попробовать за 10 ₽. Тексты шуток свои.
    Если U пустая, на основном сайте блок не показывается;
-   на тесте показывается без перехода. Вариант текста на тесте: ?gv=1..3 */
+   на тесте показывается без перехода. Вариант текста на тесте: ?gv=1..3
+   28.12: ещё подпись «При поддержке GRUVPN» внизу самого талона (GR_SPONSOR). */
 (function(){
   const U='https://t.me/gruvpnbot'; // ссылка от автора 28.12: @gruvpnbot
   const isTest=/gosrasstrel-test|localhost|127\.0\.0\.1/.test(location.hostname);
@@ -34,6 +35,9 @@
     '.gru-cta{flex:none;align-self:center;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c22d8);color:#fff;font:800 13px/1 GRInter,Inter,Arial,sans-serif;white-space:nowrap;box-shadow:0 6px 16px #7c22d855}'+
     'a.gru:hover .gru-cta{filter:brightness(1.1)}'+
     '@media (max-width:560px){.gru{flex-wrap:wrap;padding:14px;gap:10px 12px}.gru-logo{width:42px;height:46px}.gru-txt{flex:1 1 calc(100% - 60px)}.gru-txt b{font-size:16px}.gru-cta{flex:1 1 100%;justify-content:center;padding:11px 14px}}';
+  /* 28.12 по слову автора: в самом талоне внизу маленькая подпись «При поддержке GRUVPN» (строка под штрихкодом, механизм GR_SPONSOR из ticket.js) */
+  {const im=new Image();im.onload=()=>{try{window.GRApp&&GRApp.render();}catch(e){}};im.src='partners/gruvpn-shield-160.png';
+   window.GR_SPONSOR={name:'GRUVPN',label:'При поддержке ',img:im,fit:true,inCard:true,story:false};}
   function put(){
     if(document.getElementById('gruAd'))return;
     const board=document.getElementById('tablo');if(!board||!board.parentNode)return;

@@ -394,8 +394,8 @@ function drawVipCard(g,t,photo,S){
   barcode(g,72,1326,440,54,t.code,S.bar);
   g.font=F.mono(20);g.fillStyle=S.ink;g.textAlign='left';g.fillText('КОД  '+t.code,72,1408);
   {const sp=(typeof window!=='undefined'&&window.GR_SPONSOR)||null;if(sp&&sp.inCard){ // спонсор очереди и на VIP-пропуске (по слову автора: партнёры должны быть видны)
-    let x=72;if(sp.img&&sp.img.naturalWidth){g.save();rr(g,72,1421,24,24,5);g.clip();g.drawImage(sp.img,72,1421,24,24);g.restore();x=104;}
-    g.textAlign='left';g.font=F.text(600,17);g.fillStyle=S.sub;const k='Спонсор очереди: ';g.fillText(k,x,1439);const kw=g.measureText(root.GRT?root.GRT(k):k).width;g.font=F.text(800,17);g.fillStyle=S.ink;g.fillText(sp.name,x+kw+2,1439);}}
+    let x=72;if(sp.img&&sp.img.naturalWidth){if(sp.fit){const r=sp.img.naturalWidth/sp.img.naturalHeight;g.drawImage(sp.img,72+(24-24*r)/2,1421,24*r,24);}else{g.save();rr(g,72,1421,24,24,5);g.clip();g.drawImage(sp.img,72,1421,24,24);g.restore();}x=104;}
+    g.textAlign='left';g.font=F.text(600,17);g.fillStyle=S.sub;const k=sp.label||'Спонсор очереди: ';g.fillText(k,x,1439);const kw=g.measureText(root.GRT?root.GRT(k):k).width;g.font=F.text(800,17);g.fillStyle=S.ink;g.fillText(sp.name,x+kw+2,1439);}}
   rr(g,W-72-132,1304,132,132,14);fill(g,'#ffffff');qr(g,W-72-124,1312,116);
   g.font=F.text(700,22);T('gosrasstrel-queue.web.app',72,1474,F.text(700,22),S.ink);
   g.font=F.text(400,15);g.fillStyle=S.sub;g.textAlign='right';g.fillText('Сатирический проект. Не госуслуга.',W-72,1464);g.fillText('* Процедура проводится хлопушкой.',W-72,1484);
@@ -493,9 +493,9 @@ function drawTicketCard(g,t,photo){
   g.fillStyle=V?V.ink:C.ink;g.font=F.mono(26);g.textAlign='left';g.fillText('КОД ПРОВЕРКИ  '+t.code,56,1398);
   g.fillStyle='#ffffff';rr(g,676,1222,188,188,10);fill(g,'#ffffff');qr(g,688,1234,164);
   g.fillStyle=V?V.lab:C.gray;g.font=F.text(600,18);g.textAlign='center';g.fillText('Сканируйте, чтобы занять',770,1434);
-  {const sp=(typeof window!=='undefined'&&window.GR_SPONSOR)||null;if(sp&&sp.inCard){ // спонсор очереди: строка под штрихкодом
-    if(sp.img&&sp.img.naturalWidth){g.save();rr(g,56,1414,26,26,5);g.clip();g.drawImage(sp.img,56,1414,26,26);g.restore();}
-    g.textAlign='left';g.fillStyle=V?V.lab:C.gray;g.font=F.text(600,17);const k='Спонсор очереди: ';g.fillText(k,92,1433);
+  {const sp=(typeof window!=='undefined'&&window.GR_SPONSOR)||null;if(sp&&sp.inCard){ // спонсор очереди: строка под штрихкодом (sp.label — своя подпись, sp.fit — логотип без обрезки; 28.12 GRUVPN «При поддержке»)
+    if(sp.img&&sp.img.naturalWidth){if(sp.fit){const r=sp.img.naturalWidth/sp.img.naturalHeight;g.drawImage(sp.img,56+(26-26*r)/2,1414,26*r,26);}else{g.save();rr(g,56,1414,26,26,5);g.clip();g.drawImage(sp.img,56,1414,26,26);g.restore();}}
+    g.textAlign='left';g.fillStyle=V?V.lab:C.gray;g.font=F.text(600,17);const k=sp.label||'Спонсор очереди: ';g.fillText(k,92,1433);
     g.fillStyle=V?V.ink:C.ink;g.font=F.text(800,17);g.fillText(sp.name,92+g.measureText(k).width*1.02,1433);}}
   // подвал
   g.fillStyle=V?V.sep:C.line;g.fillRect(56,1452,W-112,2);
