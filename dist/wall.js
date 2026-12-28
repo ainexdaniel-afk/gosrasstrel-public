@@ -1,0 +1,295 @@
+/* Стена госрасстрела: чат из стикеров и гифок. Свои записи справа, чужие слева, новые снизу, обновляется сама. Сервер: functions/wall.js */
+(function(){
+'use strict';
+var W=window.GRWall,TEST=/gosrasstrel-test|localhost|127\.0\.0\.1/.test(location.hostname),T=TEST?'&t=1':'',API='/api/wall',MAX=3;
+var $=function(id){return document.getElementById(id);};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function btn(c,h,l,f){var b=el('button',c);b.type='button';if(h!=null)b.innerHTML=h;if(l){b.setAttribute('aria-label',l);b.title=l;}b.onclick=f;return b;}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function js(k,d){try{return JSON.parse(ls(k))||d;}catch(e){return d;}}
+var pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+var svg=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';};
+var IC={stk:'<path d="M20 12.5V8a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h4.5z"/><path d="M12.5 20c0-5 2.5-7.5 7.5-7.5"/>',gif:'<rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10 10a2.4 2.4 0 1 0 .2 3.6V12H8.7M13 9.5v5M16 14.5v-5h2.6M16 12h2"/>',nar:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-4 3-5.5 6.5-5.5s5.9 1.5 6.5 5.5M16 5.3a3.3 3.3 0 0 1 0 6.4M18 14.4c2 .7 3.2 2.3 3.5 5.1"/>',
+  find:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',re:'<path d="M10 8 5 13l5 5M5 13h9a5 5 0 0 0 5-5V6"/>',heart:'<path d="M12 21C5 15.5 2.5 12 2.5 8.3 2.5 5.3 4.8 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.4 0 4.7 1.8 4.7 4.8 0 3.7-2.5 7.2-9.5 12.7z"/>',smile:'<circle cx="12" cy="12" r="9.5"/><path d="M8 14.5q4 4 8 0M9 9.5v.1M15 9.5v.1"/>'};
+var dev=ls('gr-wall-dev');if(!/^[A-Za-z0-9]{16,40}$/.test(dev||'')){dev='';var rb=new Uint8Array(24);crypto.getRandomValues(rb);rb.forEach(function(b){dev+='abcdefghijkmnpqrstuvwxyz23456789'[b%32];});ls('gr-wall-dev',dev);}
+var ava=ls('gr-wall-av');if(!W.CH[ava]){ava=pick(W.CHARS).id;ls('gr-wall-av',ava);}
+var feed=$('feed'),list=$('list'),posts={},order=[],cur=0,more=false,older=false,total=0,openWall=true,takeMemes=true,klipy=false,unread=0,ready=false;
+var liked=js('gr-wall-like',{}),hidden=js('gr-wall-hide',{}),mine=js('gr-wall-mine',{}),waits=js('gr-wall-wait',[]);
+var goal=function(n){try{window.gtag&&gtag('event',n);}catch(e){}};
+
+/* ---------- тексты ---------- */
+var DONE=['Висит. Всех могнули.','Прибито. Раунд прошёл конструктивно.','Приклеено. Тортик. В разрезе.','Запись на стене. Очень необычно, зайка.','Стена приняла. Не воздухан.','Висит ровно. Почти.','Приклеено. Вы за гусем.'];
+var ERR={fast:'Не так быстро. У нас всё-таки очередь.',rate:'Вы уже обклеили полстены. Отдохните минут десять.',full:'Стена переполнена. Окно № 2 вернётся после обеда.',ban:'Сегодня стена от вас отдыхает. Приходите завтра.',closed:'Стену временно закрыли на покраску. Смотреть можно.',img:'Эту картинку стена не взяла. Попробуйте другую.',big:'Файл тяжёлый, стена не выдержит. Возьмите поменьше.',gone:'Этот стикер уже сняли со стены.',card:'Карточка не собралась. Проверьте фразу.'};
+var SAY={goose:'Когда?',brick:'Я тут работаю',penguin:'Я в горы',omsk:'Уже почти столица!',list:'А вас тут нет',capy:'Чё, первый раз?',mayo:'Меня хотят запретить',pigeon:'Я рэпер',printer:'Бумага есть всегда',cat:'Кто последний?',router:'Груз… жусь…',canister:'Я нынче дорогой',cake:'Тортик.',plane:'Ждём ещё три часа',robot:'Талон просрочен',kettle:'Можно. А зачем?',tea:'Конструктивно попили',mandarin:'Вы за мной',frog:'Мне только спросить',pelmen:'Не ешьте меня',ghost:'Уже отстоял',owl:'Вы время видели?',popper:'Сейчас бабахну',slipper:'Шапку надел?',snow:'Обними, но быстро',tree:'Уберёте в мае',window:'Перерыв 15 минут',ficus:'Я всё видел'};
+var NOTES=['Столица временно стоит у стены. Дальше едет в Омск.','Раунд переговоров между левой и правой стороной стены прошёл конструктивно.','К стене строго по записи. Окно № 2 на обеде.','Майонез у стены разрешён до особого распоряжения.','Стена замедлена ради вашей безопасности.','По многочисленным просьбам гуся: когда? Никогда.','На одну кошку положено 18 м² стены. Клеить её не нужно.','Стена входит в белый список. Вы, возможно, нет.','Последнее слово принимается только стикером.','Группам от пяти человек у стены скидка.','Кто пришёл в первый раз, стойте спокойно. Остальные покажут.','Рейс «Стена — Омск» задерживается на три часа. Потом ещё на три.'];
+var FINDS=['когда?','к стене','первый раз','привет','деньги','гусь','омск','расстрел','кот'];
+
+function toast(t,ms){var b=$('toast'),c=$('app').getBoundingClientRect();b.style.left=c.left+c.width/2+'px';b.textContent=t;b.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){b.hidden=true;},ms||3400);}
+window.GRToast=toast;
+var plural=function(n,a){var x=n%100,y=n%10;return a[x>10&&x<20?2:y===1?0:y>1&&y<5?1:2];};
+var fmtN=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');};
+var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function hm(t){var d=new Date(t);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2);}
+function dayKey(t){var d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
+function dayName(t){var a=new Date();a.setHours(0,0,0,0);if(t>=a)return 'Сегодня';if(t>=a-864e5)return 'Вчера';var d=new Date(t);return d.getDate()+' '+MON[d.getMonth()];}
+
+/* ---------- наклейка любого вида ---------- */
+function art(x,u){ // разметка: своя картинка нарисована кодом, чужая приходит только после проверки
+  if(W.ST[x])return W.sticker(x);if(W.GF[x])return W.gif(x);var m=u&&u[x];if(!m)return '';if(m[3]&&typeof m[3]==='object')return W.recipe(m[3]);
+  var i=el('img');i.alt=m[2]==='kl'?'Гифка':'Мем посетителя';i.decoding='async';i.width=m[0];i.height=m[1];i.src=m[2]==='kl'?m[3]:m[4]||API+'?img='+x.slice(2)+T;return i.outerHTML;
+}
+function kind(x,u){if(W.ST[x])return 'stk';if(W.GF[x])return 'gif';var m=u&&u[x];return !m?'':m[2]==='rc'?(m[3].k==='s'?'stk':'gif'):m[2]==='stk'?'stk ph':'pic';}
+function name(x,u){var s=W.ST[x]||W.GF[x];if(s)return s.text;var m=u&&u[x];if(m&&m[2]==='rc')return m[3].k==='s'?m[3].t:(m[3].t[0]||{t:'карточка'}).t;return 'картинка';}
+function isUser(x){return x[1]===':';}
+
+/* ---------- запись ---------- */
+function render(p){
+  var me=!!mine[p.id]||p.wait,c=W.CH[p.av]||W.CH.brick,a=el('article','m'+(me?' me':'')+(p.wait?' wait':''));if(p.n)a.id='p'+p.n;
+  if(!me){var av=el('div','av');av.innerHTML=W.avatar(c.id);a.appendChild(av);}
+  var b=el('div','bd');a.appendChild(b);b.appendChild(el('div','nm',me?'Вы · '+c.name:c.name));
+  if(p.re){var r=btn('q','','',function(){jump(p.re);});r._n=p.re;quote(r);b.appendChild(r);}
+  var it=el('div','it n'+p.it.length);p.it.forEach(function(x){var k=kind(x,p.u);if(!k)return;var i=btn('i '+k,art(x,p.u),name(x,p.u).toLowerCase(),function(){peek(p,x);});i.removeAttribute('title');var m=p.u&&p.u[x];if(m&&!(m[3]&&typeof m[3]==='object'))i.style.setProperty('--ar',(m[0]/m[1]).toFixed(3));var im=i.querySelector('img');if(im)im.onerror=function(){i.replaceWith(el('span','lost','Отвалилась от стены'));};it.appendChild(i);});b.appendChild(it);
+  if(p.wait)b.appendChild(el('div','wt',p.bad?'Не прошла проверку. Попробуйте другую.':'На проверке. Пока видите только вы.'));
+  else{var f=el('div','ft'),t=el('time','',hm(p.at));t.dateTime=new Date(p.at).toISOString();t.title=new Date(p.at).toLocaleString('ru-RU')+' · № '+p.n;f.appendChild(t);
+    var l=btn('lk'+(liked[p.id]?' on':''),svg(IC.heart)+'<b></b>','Нравится',function(){like(p);});f.appendChild(l);p._l=l;paintLike(p);
+    f.appendChild(btn('rp',svg(IC.re),'Ответить',function(){setRe(p);}));b.appendChild(f);}
+  p._e=a;return a;
+}
+function paintLike(p){if(!p._l)return;p._l.lastChild.textContent=p.l>0?fmtN(p.l):'';p._l.classList.toggle('on',!!liked[p.id]);p._l.setAttribute('aria-pressed',String(!!liked[p.id]));}
+function quote(r){ // превью записи, на которую отвечают; если её ещё нет в ленте, допишется позже
+  var q=byNum(r._n);r.textContent='';if(q){var th=el('span','th');q.it.slice(0,3).forEach(function(x){var i=el('i');i.innerHTML=art(x,q.u);th.appendChild(i);});r.appendChild(th);r._ok=1;}
+  r.appendChild(el('span','',q?'в ответ: '+(mine[q.id]?'вам':W.CH[q.av]?W.CH[q.av].name:''):'в ответ на № '+r._n));}
+function byNum(n){for(var k in posts)if(posts[k].n===n)return posts[k];return null;}
+function jump(n){var e=$('p'+n);if(!e){toast('Та запись выше. Листайте стену.');return;}e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.remove('mark');void e.offsetWidth;e.classList.add('mark');}
+
+/* крупно, с действиями */
+function peek(p,x){
+  var ov=el('div','peek'),bx=el('div','pk '+kind(x,p.u));ov.appendChild(bx);ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');var a=el('div','pk-a');a.innerHTML=art(x,p.u);bx.appendChild(a);
+  var m=p.u&&p.u[x];if(m&&m[2]==='kl')bx.appendChild(el('small','','Powered by KLIPY'));
+  var r=el('div','pk-b');bx.appendChild(r);function A(t,f,c){r.appendChild(btn(c||'',t,'',function(){off();f();}));}
+  if(!p.wait){if(x[0]!=='k')A('Приклеить такой же',function(){add(x,p.u);},'pri');A('Ответить',function(){setRe(p);});if(isUser(x)&&!mine[p.id])A('Пожаловаться',function(){report(p,x);},'bad');}
+  function off(){ov.remove();document.removeEventListener('keydown',k);}function k(e){if(e.key==='Escape')off();}
+  ov.onclick=function(e){if(!e.target.closest('.pk-b'))off();};document.addEventListener('keydown',k);document.body.appendChild(ov);var fb=r.querySelector('button');if(fb)fb.focus({preventScroll:true});
+}
+
+/* ---------- лента: старое сверху, новое снизу ---------- */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('on',e.isIntersecting);});},{root:feed,rootMargin:'120px 0px'});
+function atEnd(){return feed.scrollHeight-feed.scrollTop-feed.clientHeight<140;}
+function toEnd(smooth){feed.scrollTo({top:feed.scrollHeight,behavior:smooth?'smooth':'auto'});unread=0;downBtn();}
+function downBtn(){var far=!atEnd();$('down').hidden=!far;$('downN').hidden=!unread;$('downN').textContent=unread>99?'99+':unread;}
+function place(p,anim){ // вставить по времени
+  if(posts[p.id]||hidden[p.id]||!p.it.length)return null;posts[p.id]=p;var i=order.length;while(i&&posts[order[i-1]].at>p.at)i--;
+  var e=render(p);if(anim)e.classList.add('new');list.insertBefore(e,i<order.length?posts[order[i]]._e:null);order.splice(i,0,p.id);io.observe(e);return e;
+}
+function drop(id){var p=posts[id];if(!p)return;io.unobserve(p._e);p._e.remove();delete posts[id];order=order.filter(function(x){return x!==id;});}
+function marks(){ // даты и объявления портала между записями
+  list.querySelectorAll('.day,.note').forEach(function(x){x.remove();});var d='';
+  order.forEach(function(id){var p=posts[id],k=dayKey(p.at);if(k!==d){d=k;var e=el('div','day');e.appendChild(el('span','',dayName(p.at)));list.insertBefore(e,p._e);}
+    if(p.n&&p.n%12===0){var n=el('div','note');n.appendChild(el('b','','Объявление портала'));n.appendChild(el('span','',NOTES[p.n/12%NOTES.length]));list.insertBefore(n,p._e.nextSibling);}});
+  list.querySelectorAll('.q').forEach(function(r){if(!r._ok&&byNum(r._n))quote(r);});
+  $('more').hidden=!more;$('topNote').hidden=more||!order.length;var em=list.querySelector('.empty');if(em&&order.length)em.remove();if(!order.length&&ready&&!em)empty();
+}
+function empty(){var d=el('div','empty');d.innerHTML=W.body('brick','wow');d.appendChild(el('b','','Стена чистая'));d.appendChild(el('span','','Так не бывает. Клейте первым.'));d.appendChild(btn('','Выбрать стикер','',function(){openTray('pick');}));list.appendChild(d);}
+function setTotal(n){total=n;ls('gr-wall-seen',String(n));online(true);}
+function online(ok){var d=$('live');d.classList.toggle('off',!ok);d.lastElementChild.textContent=ok?'Всем к стене!'+(total?' · '+fmtN(total)+' '+plural(total,['запись','записи','записей']):''):'ловим сеть…';}
+function jget(q){var c=new AbortController(),t=setTimeout(function(){c.abort();},12000);return fetch(API+'?'+q+T,{signal:c.signal}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).finally(function(){clearTimeout(t);});}
+function skel(){list.innerHTML='';for(var i=0;i<5;i++)list.appendChild(el('div','skel'+(i%3===1?' r':'')));}
+function load(){
+  return jget('v=1').then(function(d){
+    list.innerHTML='';posts={};order=[];cur=d.cur;more=!!d.more;openWall=d.open!==false;takeMemes=d.memes!==false;klipy=!!d.gifs;ready=true;
+    d.items.forEach(function(p){place(p);});restoreWaits(d.items);setTotal(d.total);marks();feed.setAttribute('aria-busy','false');state();
+    var h=/^#p(\d+)$/.exec(location.hash);if(h&&$('p'+h[1])){jump(+h[1]);}else toEnd();
+  }).catch(function(){online(false);if(order.length)return;list.innerHTML='';var e=el('div','empty');e.innerHTML=W.body('router','cry');e.appendChild(el('b','','Стену замедлили'));e.appendChild(el('span','','Не догрузилась. Дело в сети или в нас.'));e.appendChild(btn('','Ещё раз','',function(){skel();load();}));list.appendChild(e);});
+}
+function loadOlder(){
+  if(older||!more||!order.length)return;older=true;
+  jget('before='+posts[order[0]].at).then(function(d){var h=feed.scrollHeight,s=feed.scrollTop;d.items.forEach(function(p){place(p);});more=!!d.more&&d.items.length>0;marks();feed.scrollTop=s+feed.scrollHeight-h;}).catch(function(){}).finally(function(){older=false;});
+}
+function trim(){ // длинную ленту снизу держим короткой, чтобы телефон не грелся
+  if(order.length<260||!atEnd())return;order.slice(0,order.length-160).forEach(drop);more=true;marks();toEnd();
+}
+function merge(d){
+  if(d.reset){load();return;}
+  cur=d.cur||cur;if(d.total!=null&&d.total!==total)setTotal(d.total);var end=atEnd(),ch=false,add1=0;
+  (d.gone||[]).forEach(function(id){if(posts[id]){drop(id);ch=true;}});
+  d.items.slice().reverse().forEach(function(p){
+    var o=posts[p.id];if(o){if(o.l!==p.l&&!(o._lt&&Date.now()-o._lt<9000)){o.l=p.l;paintLike(o);}return;}
+    if(order.length&&p.at<posts[order[0]].at&&more)return;
+    var w=waits.filter(function(z){return p.it[0]==='u:'+z.id&&p.it.length===1;})[0];
+    if(w){own(p.id);waits=waits.filter(function(z){return z!==w;});saveWaits();drop('w'+w.id);toast('Вашу карточку повесили. Теперь она есть у всех.',5200);NAR.at=0;}
+    if(place(p,true)){ch=true;if(!mine[p.id])add1++;}
+  });
+  if(!ch)return;marks();if(end&&!document.hidden)toEnd(true);else{unread+=add1;downBtn();}trim();
+  if(document.hidden&&unread)document.title='('+unread+') Стена госрасстрела';
+}
+var pt=0,lastAct=Date.now(),fails=0;
+function plan(ms){clearTimeout(pt);pt=setTimeout(poll,ms);}
+function poll(){
+  if(document.hidden||!cur){if(!cur&&!document.hidden)load();plan(cur?20000:8000);return;}
+  jget('after='+cur).then(function(d){fails=0;online(true);merge(d);}).catch(function(){fails++;if(fails>1)online(false);}).finally(function(){
+    var idle=Date.now()-lastAct;plan(fails?Math.min(60000,5000*Math.pow(2,fails)):idle>6e5?30000:idle>12e4?10000:5000);});
+}
+['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){lastAct=Date.now();},{passive:true});});
+feed.addEventListener('scroll',function(){lastAct=Date.now();if(feed.scrollTop<500)loadOlder();if(atEnd())unread=0;downBtn();},{passive:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){lastAct=Date.now();document.title='Стена госрасстрела — всем к стене';plan(200);}});
+$('down').onclick=function(){toEnd(true);};
+
+/* свои карточки, которые ждут проверки, видит только автор */
+function saveWaits(){ls('gr-wall-wait',JSON.stringify(waits.slice(0,6).map(function(w){var c=Object.assign({},w);if(c.url&&c.url.length>160000)delete c.url;return c;})));}
+function waitPost(w){var x='u:'+w.id,u={};u[x]=w.rc?[w.w,w.h,'rc',w.rc]:[w.w,w.h,w.k,0,w.url||''];return {id:'w'+w.id,av:w.av,at:w.at,it:[x],u:u,l:0,wait:true,bad:w.bad};}
+function restoreWaits(items){
+  waits=waits.filter(function(w){return Date.now()-w.at<3*864e5&&!w.bad&&(w.rc||w.url);});saveWaits();waits.forEach(function(w){if(!w.live)place(waitPost(w));});askWaits();
+}
+function askWaits(){
+  if(!waits.length)return;jget('st='+waits.map(function(w){return w.id;}).join(',')).then(function(d){
+    waits.slice().forEach(function(w){if(d[w.id]==='del'&&!w.bad){w.bad=1;var p=posts['w'+w.id];if(p){drop(p.id);place(waitPost(w));marks();}toast('Одна ваша карточка не прошла проверку.');}
+      else if(d[w.id]==='live'){drop('w'+w.id);w.live=1; // запись могла ещё не прийти в ленту: тогда карточка узнает себя в merge()
+        for(var k in posts)if(posts[k].it.length===1&&posts[k].it[0]==='u:'+w.id&&posts[k].av===w.av){waits=waits.filter(function(z){return z!==w;});if(!mine[k]){own(k);var o=posts[k];drop(k);place(o);}break;}marks();}});saveWaits();}).catch(function(){});
+}
+setInterval(function(){if(!document.hidden)askWaits();},60000);
+function own(id){mine[id]=1;var k=Object.keys(mine);if(k.length>300)delete mine[k[0]];ls('gr-wall-mine',JSON.stringify(mine));}
+
+/* ---------- «Нравится» и жалоба ---------- */
+function api(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({t:TEST?1:0,d:dev},b))}).then(function(r){return r.json().catch(function(){return {};});});}
+function like(p){var on=!liked[p.id];if(on)liked[p.id]=1;else delete liked[p.id];var k=Object.keys(liked);if(k.length>600)delete liked[k[0]];ls('gr-wall-like',JSON.stringify(liked));p.l=Math.max(0,(p.l||0)+(on?1:-1));p._lt=Date.now();paintLike(p);if(on)boom(p._l,7);api({action:'like',id:p.id,on:on}).catch(function(){});}
+function report(p,x){
+  if(!confirm('Скрыть это у себя и отправить жалобу?'))return;hidden[p.id]=1;var k=Object.keys(hidden);if(k.length>300)delete hidden[k[0]];ls('gr-wall-hide',JSON.stringify(hidden));drop(p.id);marks();
+  api(x[0]==='k'?{action:'report',pid:p.id}:{action:'report',id:x.slice(2)}).then(function(d){toast(d.ok?'Жалоба принята, посмотрим.':'Скрыли у вас. Жалобу отправить не вышло.');}).catch(function(){toast('Скрыли у вас. Жалобу отправить не вышло.');});
+}
+
+/* ---------- панель: аватарка, три места, отправка раз в 15 секунд ---------- */
+var sel=[],re=null,sending=false,next=+ls('gr-wall-next')||0,GAP=15000,tray=$('tray'),trayK='';
+function setAva(id){ava=id;ls('gr-wall-av',id);$('meBtn').innerHTML=W.avatar(id);$('meBtn').setAttribute('aria-label','Аватарка: '+W.CH[id].name+'. Сменить');}
+function add(x,u){
+  if(sel.length>=MAX){toast('Больше трёх за раз не клеим. Нажмите на лишний, он отлепится.');return;}
+  var o={x:x};if(isUser(x))o.m=u[x];if(o.m&&o.m.sig)o.k=o.m.sig;sel.push(o);recent(x,o.m);slots();var l=$('slots').lastElementChild;if(l&&l.animate)l.animate([{transform:'scale(.3) rotate(-20deg)'},{transform:'scale(1.15)'},{transform:'none'}],{duration:260});
+}
+function uOf(o){var u={};if(o.m)u[o.x]=o.m;return u;}
+function slots(){
+  var s=$('slots');s.innerHTML='';sel.forEach(function(o,i){s.appendChild(btn('sl '+kind(o.x,uOf(o)),art(o.x,uOf(o))+'<em>'+svg(IC.x)+'</em>','Убрать: '+name(o.x,uOf(o)).toLowerCase(),function(){sel.splice(i,1);slots();}));});
+  $('pill').classList.toggle('has',!!sel.length);var o=$('openBtn');o.innerHTML=svg(IC.smile)+(sel.length?(sel.length<MAX?'<span class="pl2">ещё</span>':''):'<span>'+(openWall?'Стикер, гифка, мем…':'Стена на покраске')+'</span>');o.setAttribute('aria-label','Выбрать стикер или гифку');state();
+}
+function setRe(p){re={n:p.n,av:p.av,it:p.it,u:p.u,me:!!mine[p.id]};ansBar();if(!sel.length)openTray('pick',true);}
+function ansBar(){var a=$('ans');a.innerHTML='';a.hidden=!re;if(!re)return;var t=el('span','th');re.it.slice(0,3).forEach(function(x){var i=el('i');i.innerHTML=art(x,re.u);t.appendChild(i);});a.appendChild(t);a.appendChild(el('span','','В ответ: '+(re.me?'себе':W.CH[re.av].name)));a.appendChild(btn('x',svg(IC.x),'Не отвечать',function(){re=null;ansBar();}));}
+var RING=147.7;
+function state(){
+  var b=$('send'),left=Math.max(0,next-Date.now()),s=Math.ceil(left/1000),wait=left>0;b.classList.toggle('wait',wait);b.classList.toggle('off',!sel.length||!openWall||sending);b.classList.toggle('go',!!sel.length&&!wait&&!sending&&openWall);b.classList.toggle('busy',sending);
+  $('cd').textContent=wait?s:'';b.querySelector('.ring circle').style.strokeDashoffset=wait?(RING*(1-left/GAP)).toFixed(1):0;b.setAttribute('aria-label',wait?'Следующая запись через '+s+' с':'Приклеить на стену');
+  clearTimeout(state.t);if(wait)state.t=setTimeout(function(){state();if(Date.now()>=next&&sel.length){b.classList.add('ping');setTimeout(function(){b.classList.remove('ping');},900);}},Math.min(250,left+10));
+}
+function setNext(ms){next=Date.now()+ms;ls('gr-wall-next',String(next));state();}
+function shake(){var b=$('send');b.animate&&b.animate([{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:260});}
+function send(){
+  if(sending)return;if(!openWall){toast(ERR.closed);return;}if(!sel.length){openTray('pick',true);return;}
+  var left=next-Date.now();if(left>0){shake();toast('Ещё '+Math.ceil(left/1000)+' с. У всех одна запись в 15 секунд, даже у гуся.');return;}
+  sending=true;state();var b={action:'post',av:ava,it:sel.map(function(o){return o.x;})},k=sel.filter(function(o){return o.k;}).map(function(o){return o.k;});if(k.length)b.k=k;if(re)b.re=re.n;
+  api(b).then(function(d){
+    if(!d.ok){if(d.error==='fast'&&d.left)setNext(d.left);toast(ERR[d.error]||'Стена не приняла. Попробуйте ещё раз.',5000);return;}
+    own(d.item.id);setNext(d.next||GAP);setTotal(total+1);place(d.item,true);marks();sel=[];re=null;ansBar();slots();if(innerWidth<900)openTray('');toEnd(true);boom($('send'),26);toast(pick(DONE));goal('wall_post');
+  }).catch(function(){toast('Не отправилось. Проверьте сеть, стикеры никуда не делись.');}).finally(function(){sending=false;state();});
+}
+$('send').onclick=send;
+$('meBtn').onclick=function(){openTray('ava');};$('openBtn').onclick=function(){openTray('pick');};$('pill').onclick=function(e){if(e.target===this||e.target===$('slots'))openTray('pick');};$('makeBtn').onclick=function(){make('s');};
+
+/* ---------- набор: поиск, три вкладки, темы ---------- */
+var REC=js('gr-wall-rec',[]),NAR={items:[],at:0,u:{}},pk={tab:'stk',th:'hot',q:''},find=null;
+function recent(x,m){if(x[0]==='k')return;REC=REC.filter(function(r){return r.x!==x;});REC.unshift(m?{x:x,m:m}:{x:x});REC=REC.slice(0,40);ls('gr-wall-rec',JSON.stringify(REC));}
+function finder(){
+  if(!find){var all=W.STICKERS.concat(W.GIFS).map(function(s){return {x:s.id,g:s.id[0]==='g',text:s.text,tag:s.tag,names:s.ch.split('+').map(function(c){return W.CH[c]?W.CH[c].name.split(/[,.]/)[0]:'';}).join(' ')};});
+    NAR.items.forEach(function(n){var x='u:'+n.id;all.push({x:x,n:1,text:n.rc?(n.rc.k==='s'?n.rc.t:n.rc.t.map(function(z){return z.t;}).join(' ')):(n.g||''),tag:(n.g||'')+' народное'});});find=window.GRFind.index(all);}
+  return find;
+}
+function narod(){if(NAR.busy||Date.now()-NAR.at<25000)return Promise.resolve();NAR.busy=true;return jget('lib=1').then(function(d){NAR.items=d.items;NAR.u={};d.items.forEach(function(n){NAR.u['u:'+n.id]=n.rc?[n.w,n.h,'rc',n.rc]:[n.w,n.h,n.k];});NAR.at=Date.now();find=null;if(trayK==='pick'&&(pk.tab==='nar'||pk.q))grid();}).catch(function(){}).finally(function(){NAR.busy=false;});}
+var cio=null;
+function cells(box,ids,U){ // ячейки рисуем, только когда они рядом с экраном: в наборе почти тысяча картинок
+  ids.forEach(function(x){var u=U||NAR.u,k=kind(x,u);if(!k)return;var b=btn('c '+k,'',name(x,u).toLowerCase(),function(){add(x,u);});b.removeAttribute('title');b._d=function(){b.innerHTML=art(x,u);};box.appendChild(b);cio.observe(b);});
+}
+function openTray(k,keep){
+  if(trayK===k&&!keep)k='';var end=atEnd();trayK=k;tray.hidden=!k;$('openBtn').setAttribute('aria-expanded',String(k==='pick'));if(cio){cio.disconnect();cio=null;}tray.innerHTML='';
+  if(k==='ava')avas();else if(k==='pick')picker();if(end)toEnd();
+}
+function avas(){
+  var h=el('div','th1'),s=el('span');h.appendChild(s);h.appendChild(btn('mini','Наугад','',function(){setAva(pick(W.CHARS).id);mark(true);}));tray.appendChild(h);var g=el('div','avs');tray.appendChild(g);
+  function mark(scr){s.innerHTML='';s.appendChild(document.createTextNode('Вы на стене: '));s.appendChild(el('b','',W.CH[ava].name));g.querySelectorAll('button').forEach(function(b){var on=b.dataset.id===ava;b.setAttribute('aria-pressed',String(on));if(on&&scr)b.scrollIntoView({block:'nearest'});});}
+  W.CHARS.forEach(function(c){var b=btn('',W.avatar(c.id),c.name,function(){setAva(c.id);mark();});b.dataset.id=c.id;g.appendChild(b);});mark(true);
+}
+var gridBox=null,chipBox=null,qt=0;
+function picker(){
+  var h=el('div','pk-h'),lab=el('label','fnd',null);lab.innerHTML=svg(IC.find);var i=el('input');i.type='search';i.placeholder='Найти: '+pick(FINDS);i.value=pk.q;i.maxLength=40;i.autocomplete='off';i.setAttribute('enterkeyhint','search');i.setAttribute('aria-label','Поиск по стикерам и гифкам');lab.appendChild(i);h.appendChild(lab);
+  i.oninput=function(){clearTimeout(qt);qt=setTimeout(function(){pk.q=i.value.trim();grid();},70);};i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();i.blur();}else if(e.key==='Escape'&&i.value){e.stopPropagation();i.value='';pk.q='';grid();}};
+  var t=el('div','tabs');[['stk','Стикеры'],['gif','Гифки'],['nar','Народное']].forEach(function(r){var b=btn('',svg(IC[r[0]])+'<span>'+r[1]+'</span>',r[1],function(){pk.tab=r[0];pk.th=r[0]==='nar'?'new':'hot';pk.q='';i.value='';grid();});b.dataset.t=r[0];t.appendChild(b);});h.appendChild(t);tray.appendChild(h);
+  chipBox=el('div','chips');tray.appendChild(chipBox);gridBox=el('div','grid');tray.appendChild(gridBox);
+  cio=new IntersectionObserver(function(es){es.forEach(function(e){var b=e.target;if(e.isIntersecting){if(!b.firstChild)b._d();}else if(b.firstChild&&!b.querySelector('img'))b.innerHTML='';});},{root:gridBox,rootMargin:'160px 0px'});
+  grid();narod();
+}
+function sect(t,n){var e=el('div','sec');e.appendChild(el('b','',t));if(n)e.appendChild(el('span','',n));gridBox.appendChild(e);}
+function box(c){var b=el('div','g '+c);gridBox.appendChild(b);return b;}
+var kq=0;
+function grid(){
+  if(!gridBox||trayK!=='pick')return;cio.disconnect();gridBox.innerHTML='';gridBox.scrollTop=0;chipBox.innerHTML='';kq++;
+  tray.querySelectorAll('.tabs button').forEach(function(b){var on=!pk.q&&b.dataset.t===pk.tab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  if(pk.q){ // ищем сразу везде
+    chipBox.hidden=true;var r=finder()(pk.q),s=r.filter(function(o){return !o.g&&!o.n;}).slice(0,60),g=r.filter(function(o){return o.g;}).slice(0,40),n=r.filter(function(o){return o.n;}).slice(0,30),X=function(o){return o.x;};
+    if(s.length){sect('Стикеры',r.filter(function(o){return !o.g&&!o.n;}).length);cells(box('gs'),s.map(X));}if(g.length){sect('Гифки',r.filter(function(o){return o.g;}).length);cells(box('gg'),g.map(X));}if(n.length){sect('Народное',n.length);cells(box('gn'),n.map(X));}
+    if(klipy)live(pk.q);
+    var no=el('div','none');no.appendChild(el('span','',r.length?'Нужен свой вариант?':'Такого стикера ещё нет.'));no.appendChild(btn('pri','Собрать «'+pk.q.replace(/</g,'&lt;').slice(0,24)+'»','',function(){make('s',pk.q);}));gridBox.appendChild(no);return;
+  }
+  var chips=[],nar=pk.tab==='nar';if(REC.length)chips.push(['rec','Недавние']);
+  if(nar)chips.push(['new','Новые'],['top','Популярные']);else{chips.push(['hot','Хиты']);W.THEMES.forEach(function(t){if(t[0]!=='hit')chips.push(t);});chips.push(['all','Все']);}
+  if(!chips.some(function(c){return c[0]===pk.th;}))pk.th=nar?'new':'hot';
+  chipBox.hidden=false;chips.forEach(function(c){var b=btn(pk.th===c[0]?'on':'',c[1],'',function(){var l=chipBox.scrollLeft;pk.th=c[0];grid();chipBox.scrollLeft=l;});chipBox.appendChild(b);});
+  if(pk.th==='rec'){var U={};REC.forEach(function(r){if(r.m)U[r.x]=r.m;});cells(box('mix'),REC.map(function(r){return r.x;}),U);return;}
+  if(nar){
+    if(!NAR.items.length){var e=el('div','none');e.appendChild(el('span','',NAR.at?'Пока пусто. Соберите первый народный стикер, после проверки он появится здесь у всех.':'Открываем…'));if(NAR.at)e.appendChild(btn('pri','Собрать своё','',function(){make('s');}));gridBox.appendChild(e);return;}
+    var a=NAR.items.slice();if(pk.th==='top')a.sort(function(x,y){return y.c-x.c;});cells(box('gn'),a.map(function(x){return 'u:'+x.id;}));return;}
+  var src=pk.tab==='gif'?W.GIFS:W.STICKERS,l=pk.th==='hot'?W.HOT.filter(function(x){return (x.id[0]==='g')===(pk.tab==='gif');}):pk.th==='all'?src:src.filter(function(x){return x.th===pk.th;});
+  cells(box(pk.tab==='gif'?'gg':'gs'),l.map(function(x){return x.id;}));if(pk.tab==='gif'&&klipy&&pk.th==='hot')live('');
+}
+function live(q){ // настоящие гифки, если автор сайта подключил KLIPY
+  var id=kq,s=el('div','sec');s.appendChild(el('b','','Живые гифки'));s.appendChild(el('span','','Powered by KLIPY'));var b=el('div','g gg');gridBox.appendChild(s);gridBox.appendChild(b);
+  jget('gif='+encodeURIComponent(q)).then(function(d){if(id!==kq)return;if(!d.items.length){s.remove();return;}var U={};d.items.forEach(function(k){var m=[k.w,k.h,'kl',k.u];m.sig={k:k.k,u:k.u,w:k.w,h:k.h,s:k.s};U['k:'+k.k]=m;});cells(b,Object.keys(U),U);}).catch(function(){s.remove();});
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&trayK&&!document.querySelector('.mk,.dr,.peek'))openTray('');});
+feed.addEventListener('pointerdown',function(){if(trayK&&innerWidth<900)openTray('');});
+
+/* ---------- «Своё»: конструктор и рисовалка. Фото и гифки с телефона не принимаем ---------- */
+function make(mode,text){if(!takeMemes||!openWall){toast(openWall?'Своё пока не принимаем, вахтёр разбирает завал.':ERR.closed);return;}goal('wall_make');GRMake.open({mode:mode,text:text,done:function(rc){return submit({rc:rc},{rc:rc,k:'rc',w:rc.k==='s'?194:240,h:rc.k==='s'?184:180});},other:other});}
+function other(){GRDraw.open({mode:'graf',done:pic});}
+function pic(r){return submit({d64:r.url.slice(r.url.indexOf(',')+1),k:r.k},{url:r.url,k:r.k,w:r.w,h:r.h});}
+function submit(b,w){
+  return api(Object.assign({action:'meme',av:ava},b)).then(function(d){
+    if(!d.ok){toast(d.error==='fast'&&d.left?'Ещё '+Math.ceil(d.left/1000)+' с. Своё принимаем по одному в минуту.':ERR[d.error]||'Не отправилось. Попробуйте ещё раз.',5000);return false;}
+    w.id=d.id;w.av=ava;w.at=Date.now();w.w=d.w||w.w;w.h=d.h||w.h;waits.unshift(w);saveWaits();place(waitPost(w),true);marks();openTray('');toEnd(true);boom($('makeBtn'),26);toast('Ушло на проверку. Пройдёт — появится у всех.',5200);return true;
+  }).catch(function(){toast('Не отправилось. Проверьте сеть, работа никуда не делась.');return false;});
+}
+
+function boom(at,n){ // конфетти из хлопушки
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!at||!at.animate)return;var r=at.getBoundingClientRect(),c=['#e5303b','#ffd23f','#2aa7e0','#39b36b','#ff7bb0','#7a3fe0'];
+  for(var i=0;i<n;i++){(function(){var s=el('i','boom');s.style.left=r.left+r.width/2+'px';s.style.top=r.top+r.height/2+'px';s.style.background=c[i%6];document.body.appendChild(s);var a=-Math.PI*(.15+Math.random()*.9),d=60+Math.random()*(n>10?210:50),x=Math.cos(a)*d,y=Math.sin(a)*d;
+    s.animate([{transform:'none',opacity:1},{transform:'translate('+x+'px,'+y+'px) rotate('+Math.random()*700+'deg)',opacity:1,offset:.6,easing:'ease-in'},{transform:'translate('+x*1.2+'px,'+(y+120)+'px) rotate('+Math.random()*1200+'deg)',opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.15,.8,.4,1)'}).onfinish=function(){s.remove();};})();}
+}
+
+/* ---------- очередь у стены: сбоку на компьютере и в приветствии ---------- */
+function crowd(line,n){
+  var must=['goose','capy','cat','window'],rest=Object.keys(SAY).filter(function(i){return must.indexOf(i)<0;}).sort(function(){return Math.random()-.5;}).slice(0,Math.max(0,n-4));
+  must.slice(0,n).concat(rest).sort(function(){return Math.random()-.5;}).forEach(function(id){var b=el('span');b.dataset.id=id;b.innerHTML=W.body(id);b.onclick=function(){speak(line,b);};line.appendChild(b);});
+  var si=0;return setInterval(function(){if(document.hidden||!line.offsetParent)return;speak(line,line.children[(si+=1+Math.floor(Math.random()*2))%line.children.length]);},3400);
+}
+function speak(line,b){var o=line.querySelector('.say');if(o)o.remove();var s=el('span','say',SAY[b.dataset.id]||'Когда?');b.appendChild(s);b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');var r=s.getBoundingClientRect(),w=line.closest('.side,.hi-in'),c=(w||document.body).getBoundingClientRect(),m=r.left<c.left+6?c.left+6-r.left:r.right>c.right-6?c.right-6-r.right:0;if(m)s.style.marginLeft=m*2+'px';clearTimeout(line._t);line._t=setTimeout(function(){s.remove();},2600);}
+crowd($('lineup'),5);
+function hello(){
+  var ov=el('div','hi'),bx=el('div','hi-in');ov.appendChild(bx);ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Правила стены');
+  bx.innerHTML='<div class="hi-w"><div class="spray"><b>Стена</b><b>госрасстрела</b><em>Всем к&nbsp;стене!</em></div><div class="lineup"></div></div><ul><li><i>1</i><span><b>Говорим стикерами.</b> Слов писать нельзя, зато до трёх наклеек за раз.</span></li><li><i>2</i><span><b>Одна запись в 15&nbsp;секунд.</b> У всех, даже у гуся.</span></li><li><i>3</i><span><b>Нет нужного? Соберите своё.</b> После проверки его увидят все.</span></li></ul><p>Без имён и регистрации. Шутки взрослые. В своих карточках без мата. Не пройдут угрозы живым людям, чужие данные, реклама и запрещёнка.</p>';
+  var l=bx.querySelector('.lineup'),iv=crowd(l,5),go=btn('pri','К стене!','',off);bx.appendChild(go);setTimeout(function(){if(l.children[0])speak(l,l.querySelector('[data-id=goose]')||l.children[0]);},700);
+  function off(){clearInterval(iv);ls('gr-wall-hi','1');ov.classList.add('out');setTimeout(function(){ov.remove();},220);document.removeEventListener('keydown',k);boom(go,20);}function k(e){if(e.key==='Escape')off();}document.addEventListener('keydown',k);ov.onclick=function(e){if(e.target===ov)off();};document.body.appendChild(ov);go.focus({preventScroll:true});
+}
+$('rulesBtn').onclick=hello;
+$('shareBtn').onclick=function(){var u='https://gosrasstrel-queue.web.app/wall.html',t='Всем к стене! Тут говорят только стикерами:';if(navigator.share)navigator.share({title:'Стена госрасстрела',text:t,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+u).then(function(){toast('Ссылка скопирована. Зовите всех к стене.');});};
+
+/* клавиатура телефона не должна закрывать панель, а лента — прыгать при смене высоты */
+var vv=window.visualViewport;function vh(){document.documentElement.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');if(vv&&vv.offsetTop)scrollTo(0,0);}
+if(vv){vv.addEventListener('resize',vh);vv.addEventListener('scroll',vh);}addEventListener('resize',vh);vh();
+var lastH=feed.clientHeight,stick=true;feed.addEventListener('scroll',function(){stick=atEnd();},{passive:true});if(window.ResizeObserver)new ResizeObserver(function(){if(feed.clientHeight!==lastH){lastH=feed.clientHeight;if(stick)feed.scrollTop=feed.scrollHeight;downBtn();}}).observe(feed);
+
+setAva(ava);slots();skel();load().then(function(){plan(5000);});if(!ls('gr-wall-hi'))hello();if(innerWidth>=900&&innerHeight>700)openTray('pick');
+})();

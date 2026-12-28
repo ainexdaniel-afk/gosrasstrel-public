@@ -1,0 +1,356 @@
+// «Стена госрасстрела»: анонимная мемная лента. Текст писать нельзя: запись состоит из готовых стикеров, гифок и проверенных мемов посетителей.
+// GET  /api/wall[?t=1]        -> {items,total,cur}: последние записи
+// GET  /api/wall?before=<at>  -> {items}: записи старше
+// GET  /api/wall?after=<cur>  -> {items,gone,total,cur}: что изменилось (страница спрашивает раз в несколько секунд, отвечает CDN)
+// GET  /api/wall?head=1       -> {total,last,wait}: счётчик для кнопки на главной и сколько карточек ждёт проверки
+// GET  /api/wall?lib=1        -> {items}: «Народное», проверенные мемы посетителей
+// GET  /api/wall?img=<id>     -> картинка проверенного мема
+// GET  /api/wall?st=<id,id>   -> {id:'wait'|'live'|'del'}: судьба своей карточки
+// GET  /api/wall?gif=<слова>&p=1 -> поиск гифок в KLIPY (если автор сайта вставил ключ); каждая находка подписана, чтобы на стену нельзя было подсунуть чужой адрес
+// POST /api/wall {action:'post',av,it:['s1','g2','u:<id>','k:<slug>'],re}: до трёх наклеек, висит сразу
+// POST /api/wall {action:'meme',av,d64,k} или {action:'meme',av,rc}: свой мем, стикер, гифка, рисунок или карточка из конструктора (rc — рецепт: фон, персонажи, фраза); на стену попадает только после проверки
+// POST /api/wall {action:'like'|'report'}
+// POST /api/wall {action:'list'|'approve'|'remove'|'removeAll'|'unpost'|'getcfg'|'setcfg'} + Authorization: Bearer <Firebase ID token>, только автор сайта
+// Проверяющий (Claude) ходит через GitHub Actions: .github/workflows/wall-moderation.yml предъявляет одноразовый токен GitHub (OIDC), ключей нигде нет; ему доступны только list, approve и remove для очереди.
+// t=1 — тестовый сайт: отдельные коллекции wall-test*.
+// IP в базу не пишется: для ограничений частоты хранится его HMAC с солью, которая меняется каждый день.
+const crypto=require('crypto');
+const {cleanMedia}=require('./wall-media');
+const {cleanCard}=require('./wall-card');
+const ADMINS=['owner@example.com'];
+const AVATARS=new Set('goose brick penguin omsk list capy mayo pigeon printer berry banana cat router canister jacket cake airfryer plane champ cactus robot kettle alien tea mandarin frog pelmen ghost owl battery popper slipper snow tree bulb ficus tv fridge rub phone clock stamp bear fish elephant ikra bus window dog ticket'.split(' '));
+const NST=653,NGIF=285,PAGE=30,KEEP=15*60e3,TICK=5000;
+// GAP: одна запись в 15 секунд с одного устройства, MGAP: свои карточки раз в минуту, чтобы не забили очередь на проверку. По адресу предел мягче: в мобильных сетях под одним IP сидят сотни разных людей.
+const GAP=15e3,MGAP=60e3,SHARDS=10;
+const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:100,mday:2000,wait:400};
+// кому GitHub может подписать право на проверку очереди: номер репозитория, владелец, один файл процесса, ветки main и stena (вторая только для теста)
+const GH={iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',repo:'1505080437',owner:'249054812',wf:/^ainexdaniel-afk\/gosrasstrel\/\.github\/workflows\/wall-moderation\.yml@refs\/heads\/(main|stena)$/};
+const MAXIMG=900*1024,HIDE_AT=3,HIDE_AT_OK=15;
+
+module.exports=function(admin,onRequest,opt){
+  opt=opt||{};
+  const db=admin.firestore(),FV=admin.firestore.FieldValue;
+  const now=opt.now||(()=>Date.now());
+  const pre=t=>t?'wall-test':'wall';
+  const col=t=>db.collection(pre(t)),memes=t=>db.collection(pre(t)+'-memes'),imgs=t=>db.collection(pre(t)+'-img'),sys=t=>db.collection(pre(t)+'-sys');
+  const mskDay=()=>new Date(now()+3*3600e3).toISOString().slice(0,10);
+  const st={0:null,1:null};
+  const S=t=>st[t?1:0]||(st[t?1:0]={items:new Map(),gone:new Map(),at:0,scan:0,total:0,busy:null,likes:new Map(),likeAt:0,cfg:null,cfgAt:0,salt:null,lib:null,libAt:0,keys:null,keysAt:0});
+  const IDRE=/^[A-Za-z0-9]{10,40}$/,DEVRE=/^[A-Za-z0-9]{16,40}$/;
+
+  async function cfg(t,fresh){ // open=false — стена только для чтения; memes=false — свои мемы временно не принимаем
+    const s=S(t);if(!fresh&&s.cfg&&now()-s.cfgAt<10000)return s.cfg;
+    const d=await sys(t).doc('cfg').get();const x=d.exists?d.data():{};
+    s.cfg={open:x.open!==false,memes:x.memes!==false};s.cfgAt=now();return s.cfg;
+  }
+  async function salt(t){
+    const s=S(t),day=mskDay();if(s.salt&&s.salt.day===day)return s.salt.v;
+    const ref=sys(t).doc('salt');
+    const v=await db.runTransaction(async tx=>{const d=await tx.get(ref);if(d.exists&&d.data().day===day)return d.data().v;
+      const nv=crypto.randomBytes(24).toString('hex');tx.set(ref,{day,v:nv});return nv;});
+    s.salt={day,v};return v;
+  }
+  const mac=(k,s)=>crypto.createHmac('sha256',k).update(s).digest('hex').slice(0,24);
+  const pub=(id,x)=>{const o={id,n:x.n,av:x.av,at:x.pubAt,l:x.likes||0,it:x.it||[]};if(x.u)o.u=x.u;if(x.re)o.re=x.re;return o;};
+
+  /* ---------- лента в памяти: первая загрузка — последние записи, дальше только изменённые документы ---------- */
+  async function sync(t){
+    const s=S(t);if(s.at&&now()-s.at<3000)return s;if(s.busy)return s.busy;
+    s.busy=(async()=>{
+      const t0=now(),meta=sys(t).doc('meta').get();
+      if(!s.at){const snap=await col(t).orderBy('pubAt','desc').limit(120).get();snap.docs.forEach(d=>s.items.set(d.id,pub(d.id,d.data())));s.scan=t0-KEEP;}
+      const ch=await col(t).where('mod','>',s.scan-12000).get();
+      ch.docs.forEach(d=>{const x=d.data();
+        if(x.status==='live'){const o=pub(d.id,x);o.m=x.mod;s.items.set(d.id,o);s.gone.delete(d.id);}
+        else{s.items.delete(d.id);s.gone.set(d.id,x.mod);}});
+      s.scan=t0;const m=await meta;s.total=m.exists?(m.data().live||0):0;s.wait=m.exists?(m.data().wait||0):0;
+      for(const [k,v] of s.gone)if(t0-v>KEEP)s.gone.delete(k);
+      if(s.items.size>400)[...s.items.values()].sort((a,b)=>b.at-a.at).slice(300).forEach(o=>s.items.delete(o.id));
+      s.at=t0;return s;
+    })().finally(()=>{s.busy=null;});
+    return s.busy;
+  }
+  const out=o=>{const {m,...r}=o;return r;};
+  // метка для следующего запроса округлена, чтобы у всех читателей был один адрес и отвечал CDN
+  const cursor=s=>Math.floor((s.at-8000)/TICK)*TICK;
+  async function lib(t){
+    const s=S(t);if(s.lib&&now()-s.libAt<20000)return s.lib;
+    const snap=await memes(t).orderBy('liveAt','desc').limit(150).get();
+    s.lib=snap.docs.map(d=>{const x=d.data();const o={id:d.id,w:x.w,h:x.h,k:x.k,c:x.uses||0};if(x.rc)o.rc=x.rc;if(x.tag)o.g=x.tag;return o;});s.libAt=now();return s.lib;
+  }
+
+  async function keys(t,fresh){ // ключ KLIPY и секрет подписи лежат только на сервере
+    const s=S(t);if(!fresh&&s.keys&&now()-s.keysAt<60000)return s.keys;
+    const ref=sys(t).doc('keys');let x=await ref.get();x=x.exists?x.data():{};
+    if(!x.sec){x.sec=crypto.randomBytes(24).toString('hex');await ref.set({sec:x.sec},{merge:true});}
+    s.keys=x;s.keysAt=now();return x;
+  }
+  const KHOST=/^https:\/\/static\d?\.klipy\.com\/[\w\-./%]+$/,SLUG=/^[A-Za-z0-9_-]{1,140}$/;
+  async function klipy(t,req,res){
+    const k=await keys(t);if(!k.klipy){res.set('Cache-Control','public, max-age=30, s-maxage=60');res.json({items:[],off:true});return;}
+    const w=String(req.query.gif||'').replace(/[^\p{L}\p{N} \-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60),p=Math.max(1,Math.min(20,Number(req.query.p)||1));
+    if(!memLimit('k'+mac('k',ipOf(req)),40,6e4)){res.set('Cache-Control','no-store');res.status(429).json({error:'rate'});return;}
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);let d;
+    try{const r=await (opt.fetch||fetch)('https://api.klipy.com/api/v1/'+encodeURIComponent(k.klipy)+'/gifs/'+(w?'search?q='+encodeURIComponent(w)+'&':'trending?')+'page='+p+'&per_page=24&content_filter=high&locale=ru_RU&format_filter=webp,gif',{signal:ctl.signal});
+      if(!r.ok)throw new Error('klipy '+r.status);d=await r.json();}
+    catch(e){console.error('klipy',e.message);res.set('Cache-Control','public, max-age=5, s-maxage=10');res.status(502).json({error:'klipy'});return;}finally{clearTimeout(tm);}
+    const list=(d&&d.data&&Array.isArray(d.data.data))?d.data.data:[],items=[];
+    for(const x of list){const f=x.file||x.files||{},pickF=(...a)=>{for(const z of a){const o=f[z]&&(f[z].webp||f[z].gif);if(o&&KHOST.test(o.url||'')&&o.width>0&&o.height>0)return o;}return null;};
+      const b=pickF('sm','md','xs'),m=pickF('xs','sm');if(!b||!SLUG.test(String(x.slug||'')))continue;
+      const it={k:x.slug,u:b.url,w:Math.round(b.width),h:Math.round(b.height),p:(m||b).url,n:String(x.title||'').slice(0,80)};it.s=mac(k.sec,[it.k,it.u,it.w,it.h].join('|'));items.push(it);}
+    res.set('Cache-Control','public, max-age=300, s-maxage=1800');res.json({items,more:!!(d.data&&d.data.has_next)});
+  }
+
+  async function get(req,res){
+    const q=req.query,t=String(q.t)==='1';
+    if(q.img){
+      const id=String(q.img);if(!IDRE.test(id)){res.status(404).end();return;}
+      const d=await imgs(t).doc(id).get();
+      if(!d.exists||!d.data().pub){res.set('Cache-Control','public, max-age=5, s-maxage=5');res.status(404).end();return;}
+      res.set('Cache-Control','public, max-age=3600, s-maxage=600');res.set('Content-Type',d.data().mime);res.set('X-Content-Type-Options','nosniff');res.set('Content-Security-Policy',"default-src 'none'");
+      res.send(Buffer.from(d.data().b));return;
+    }
+    if(q.st){ // автор узнаёт судьбу своей карточки: ждёт, висит или не прошла
+      const l=[...new Set(String(q.st).split(',').filter(x=>IDRE.test(x)))].slice(0,8),o={};
+      await Promise.all(l.map(async id=>{const d=await memes(t).doc(id).get();o[id]=d.exists?d.data().status:'del';}));
+      res.set('Cache-Control','public, max-age=10, s-maxage=10');res.json(o);return;
+    }
+    if(q.gif!==undefined){await klipy(t,req,res);return;}
+    if(q.lib){res.set('Cache-Control','public, max-age=20, s-maxage=30');res.json({items:await lib(t)});return;}
+    if(q.before){
+      const b=Number(q.before);if(!(b>0)){res.status(400).json({error:'before'});return;}
+      const snap=await col(t).where('pubAt','<',b).orderBy('pubAt','desc').limit(PAGE).get();
+      res.set('Cache-Control','public, max-age=20, s-maxage=30');res.json({items:snap.docs.map(d=>pub(d.id,d.data())),more:snap.docs.length===PAGE});return;
+    }
+    const s=await sync(t);await likeFlush(t).catch(()=>{});
+    if(q.head){let last=0;for(const o of s.items.values())if(o.at>last)last=o.at;res.set('Cache-Control','public, max-age=20, s-maxage=30');res.json({total:s.total,last,wait:s.wait||0});return;}
+    res.set('Cache-Control','public, max-age=1, s-maxage=4');
+    if(q.after){
+      const a=Number(q.after);if(!(a>0)||s.at-a>KEEP-60000){res.json({reset:true});return;}
+      const items=[...s.items.values()].filter(o=>o.m>a).sort((x,y)=>y.at-x.at).slice(0,150).map(out);
+      res.json({items,gone:[...s.gone].filter(x=>x[1]>a).map(x=>x[0]),total:s.total,cur:cursor(s)});return;
+    }
+    const c=await cfg(t),items=[...s.items.values()].sort((x,y)=>y.at-x.at);
+    res.json({items:items.slice(0,PAGE).map(out),more:items.length>PAGE,total:s.total,cur:cursor(s),open:c.open,memes:c.memes,gifs:!!(await keys(t)).klipy});
+  }
+
+  /* ---------- «Мне нравится»: копим в памяти и пишем пачкой ---------- */
+  async function likeFlush(t){
+    const s=S(t);if(!s.likes.size||now()-s.likeAt<2000)return;s.likeAt=now();
+    const b=[...s.likes];s.likes=new Map();
+    await Promise.all(b.map(([id,n])=>n?col(t).doc(id).update({likes:FV.increment(n),mod:now()}).catch(()=>{}):null));
+  }
+  const mem=new Map();
+  function memLimit(key,max,ms){const n=now(),w=mem.get(key);if(!w||n-w.t>ms){if(mem.size>30000)mem.clear();mem.set(key,{t:n,n:1});return true;}if(w.n>=max)return false;w.n++;return true;}
+
+  /* ---------- частота: по устройству и по адресу, отдельно для записей и для своих мемов ---------- */
+  async function rate(t,ih,dh,m){
+    const p=m?'m':'',dref=sys(t).doc(p+'d-'+dh),iref=sys(t).doc(p+'i-'+ih),gref=sys(t).doc('day-'+mskDay()+(m?'':'-'+Math.floor(Math.random()*SHARDS))),bref=sys(t).doc('ban-'+dh);
+    const L=m?[LIM.mdevDay,LIM.mip10,LIM.mipDay,LIM.mday]:[LIM.devDay,LIM.ip10,LIM.ipDay,LIM.day/SHARDS];
+    return db.runTransaction(async tx=>{
+      const [d,i,g,b]=await Promise.all([tx.get(dref),tx.get(iref),tx.get(gref),tx.get(bref)]);
+      if(b.exists)return {error:'ban'};
+      const n=now(),D=d.exists?d.data():{},I=i.exists?i.data():{},G=g.exists?g.data():{},day=mskDay(),gk=m?'memes':'posts';
+      const it=(I.ts||[]).filter(x=>n-x<6e5),dn=D.day===day?D.n||0:0,inn=I.day===day?I.n||0:0,left=(D.last||0)+(m?MGAP:GAP)-n;
+      if(left>0)return {error:'fast',left};
+      if(dn>=L[0]||it.length>=L[1]||inn>=L[2])return {error:'rate'};
+      if((G[gk]||0)>=L[3])return {error:'full'};
+      it.push(n);const exp=new Date(n+2*864e5);
+      tx.set(dref,{last:n,day,n:dn+1,exp});tx.set(iref,{ts:it,day,n:inn+1,exp});tx.set(gref,{[gk]:(G[gk]||0)+1,exp},{merge:true});return null;
+    });
+  }
+  const ipOf=req=>String(req.headers['x-forwarded-for']||req.ip||'').split(',')[0].trim();
+  async function ids(t,req,b){const k=await salt(t);return {ih:mac(k,'ip:'+ipOf(req)),dh:mac(k,'d:'+b.d)};}
+  // новая запись: номер и счётчик в одной транзакции
+  async function publish(t,doc,extra){
+    if(!extra)return enqueue(t,doc);
+    const ref=col(t).doc(),mref=sys(t).doc('meta');
+    await db.runTransaction(async tx=>{const m=await tx.get(mref),M=m.exists?m.data():{},e=await extra.read(tx,M);
+      doc.n=(M.n||0)+1;const nm={n:doc.n,live:(M.live||0)+1};extra.write(tx,M,nm,ref.id,e);
+      tx.set(mref,nm,{merge:true});tx.set(ref,doc);});
+    return shown(t,ref.id,doc);
+  }
+  function shown(t,id,doc){const s=S(t);if(s.at){const o=pub(id,doc);o.m=doc.mod;s.items.set(id,o);s.total++;}return id;}
+  // толпа: записи, пришедшие одновременно, получают номера и пишутся одной пачкой, иначе все ждут один счётчик
+  const lines={};
+  function enqueue(t,doc){
+    const L=lines[t?1:0]||(lines[t?1:0]={q:[],on:false});
+    return new Promise((ok,no)=>{L.q.push({doc,ok,no,ref:col(t).doc()});if(!L.on)drain(t,L);});
+  }
+  async function drain(t,L){
+    L.on=true;
+    while(L.q.length){
+      const b=L.q.splice(0,100),mref=sys(t).doc('meta');
+      try{
+        await db.runTransaction(async tx=>{const m=await tx.get(mref),M=m.exists?m.data():{};b.forEach((x,i)=>{x.doc.n=(M.n||0)+1+i;});
+          tx.set(mref,{n:(M.n||0)+b.length,live:(M.live||0)+b.length},{merge:true});b.forEach(x=>{tx.set(x.ref,x.doc);});});
+        b.forEach(x=>x.ok(shown(t,x.ref.id,x.doc)));
+      }catch(e){b.forEach(x=>x.no(e));}
+    }
+    L.on=false;
+  }
+
+  async function post(t,req,res,b){
+    if(!DEVRE.test(String(b.d||''))){res.status(400).json({error:'d'});return;}
+    const c=await cfg(t);if(!c.open){res.status(403).json({error:'closed'});return;}
+    const it=Array.isArray(b.it)?b.it.slice(0,3).map(String):[],us=[],u={};
+    if(!it.length){res.status(400).json({error:'empty'});return;}
+    for(const x of it){
+      const m=/^([sg])(\d{1,4})$/.exec(x);if(m){const n=Number(m[2]);if(n<1||n>(m[1]==='s'?NST:NGIF)||String(n)!==m[2]){res.status(400).json({error:'it'});return;}continue;}
+      const uu=/^u:([A-Za-z0-9]{10,40})$/.exec(x);if(uu){if(!us.includes(uu[1]))us.push(uu[1]);continue;}
+      const kl=/^k:(.+)$/.exec(x),kx=kl&&(Array.isArray(b.k)?b.k:[]).find(z=>z&&z.k===kl[1]);
+      if(kx&&SLUG.test(kl[1])&&KHOST.test(String(kx.u))&&kx.s===mac((await keys(t)).sec,[kx.k,kx.u,kx.w,kx.h].join('|'))){u[x]=[kx.w,kx.h,'kl',kx.u];continue;}
+      res.status(400).json({error:'it'});return;
+    }
+    for(const id of us){const d=await memes(t).doc(id).get();if(!d.exists||d.data().status!=='live'){res.status(409).json({error:'gone'});return;}const x=d.data();u['u:'+id]=x.rc?[x.w,x.h,x.k,x.rc]:[x.w,x.h,x.k];}
+    const {ih,dh}=await ids(t,req,b),r=await rate(t,ih,dh,false);
+    if(r){res.status(r.error==='ban'?403:429).json(r);return;}
+    const n0=now(),doc={av:AVATARS.has(b.av)?b.av:'goose',status:'live',pubAt:n0,mod:n0,likes:0,it,a:dh};
+    if(Object.keys(u).length)doc.u=u;if(us.length)doc.us=us;
+    if(Number.isInteger(b.re)&&b.re>0&&b.re<1e9)doc.re=b.re;
+    const id=await publish(t,doc);
+    await Promise.all(us.map(x=>memes(t).doc(x).update({uses:FV.increment(1)}).catch(()=>{})));
+    res.json({ok:true,item:pub(id,doc),next:GAP});
+  }
+
+  async function meme(t,req,res,b){
+    if(!DEVRE.test(String(b.d||''))){res.status(400).json({error:'d'});return;}
+    const c=await cfg(t);if(!c.open||!c.memes){res.status(403).json({error:'closed'});return;}
+    let m,rc=null;
+    if(b.rc){rc=cleanCard(b.rc,AVATARS);if(!rc){res.status(400).json({error:'card'});return;}m=rc.k==='s'?{w:194,h:184}:{w:240,h:180};}
+    else{const raw=String(b.d64||'');if(raw.length>MAXIMG*1.37){res.status(413).json({error:'big'});return;}
+      // фото и гифки с телефона не принимаем: только лист рисовалки (JPEG, квадрат или два к одному)
+      m=b.k==='graf'?cleanMedia(Buffer.from(raw,'base64')):null;if(!m||m.buf.length>MAXIMG||m.mime!=='image/jpeg'||(m.w!==m.h&&Math.abs(m.w-2*m.h)>2)){res.status(400).json({error:'img'});return;}}
+    const k=rc?'rc':'graf';
+    const {ih,dh}=await ids(t,req,b),r=await rate(t,ih,dh,true);
+    if(r){res.status(r.error==='ban'?403:429).json(r);return;}
+    const ref=memes(t).doc(),mref=sys(t).doc('meta'),n0=now();
+    const ok=await db.runTransaction(async tx=>{const d=await tx.get(mref),M=d.exists?d.data():{};if((M.wait||0)>=LIM.wait)return false;
+      tx.set(mref,{wait:(M.wait||0)+1},{merge:true});const doc={k,w:m.w,h:m.h,status:'wait',at:n0,av:AVATARS.has(b.av)?b.av:'goose',uses:0,a:dh};if(rc)doc.rc=rc;
+      tx.set(ref,doc);if(!rc)tx.set(imgs(t).doc(ref.id),{b:m.buf,mime:m.mime,pub:false});return true;});
+    if(!ok){res.status(429).json({error:'full'});return;}
+    await notify(t).catch(()=>{});res.json({ok:true,id:ref.id,w:m.w,h:m.h,k,next:MGAP});
+  }
+
+  /* снять мем со стены: картинка закрывается сразу, записи с ним уходят (последние 300; в более старых картинка просто не откроется) */
+  async function hidePosts(t,id){
+    const snap=await col(t).where('us','array-contains',id).limit(300).get(),s=S(t);let n=0;
+    for(const d of snap.docs){if(d.data().status!=='live')continue;await col(t).doc(d.id).set({status:'del',mod:now(),n:d.data().n});s.items.delete(d.id);s.gone.set(d.id,now());n++;}
+    if(n)await sys(t).doc('meta').set({live:FV.increment(-n)},{merge:true});s.lib=null;return n;
+  }
+  /* ---------- жалобы на мемы посетителей: три разных человека — мем снимается и ждёт решения ---------- */
+  async function report(t,req,res,b){
+    const pid=String(b.pid||''),id=pid||String(b.id||'');if(!IDRE.test(id)){res.status(400).json({error:'id'});return;}
+    const ih=mac(await salt(t),'ip:'+ipOf(req));if(!memLimit('r'+ih,20,36e5)){res.status(429).json({error:'rate'});return;}
+    if(pid){ // запись с гифкой из поиска: после трёх жалоб уходит с ленты
+      const pr=col(t).doc(pid),mr=sys(t).doc('meta');
+      const off=await db.runTransaction(async tx=>{const [d,m]=await Promise.all([tx.get(pr),tx.get(mr)]);if(!d.exists||d.data().status!=='live'||!(d.data().it||[]).some(z=>z.startsWith('k:')))return false;
+        const x=d.data(),rep=(x.rep||[]).slice();if(rep.includes(ih))return false;rep.push(ih);if(rep.length<HIDE_AT){tx.update(pr,{rep});return false;}
+        tx.set(pr,{status:'del',mod:now(),n:x.n});tx.set(mr,{live:Math.max(0,((m.exists&&m.data().live)||0)-1)},{merge:true});return true;});
+      if(off){const s=S(t);s.items.delete(pid);s.gone.set(pid,now());}
+      res.json({ok:true});return;
+    }
+    const ref=memes(t).doc(id),mref=sys(t).doc('meta');
+    const hid=await db.runTransaction(async tx=>{
+      const [d,m]=await Promise.all([tx.get(ref),tx.get(mref)]);if(!d.exists||d.data().status!=='live')return false;
+      const x=d.data(),rep=(x.rep||[]).slice();if(rep.includes(ih)||rep.length>=40)return false;rep.push(ih);
+      if(rep.length<(x.okd?HIDE_AT_OK:HIDE_AT)){tx.update(ref,{rep});return false;}
+      tx.update(ref,{rep,status:'wait',liveAt:FV.delete()});if(!x.rc)tx.update(imgs(t).doc(id),{pub:false});tx.set(mref,{wait:((m.exists&&m.data().wait)||0)+1},{merge:true});return true;});
+    if(hid){await hidePosts(t,id);await notify(t).catch(()=>{});}
+    res.json({ok:true});
+  }
+
+  /* ---------- очередь смотрит Claude; автору пишет тот же бот, что у «Памяти», только если скопилось больше тридцати, не чаще раза в шесть часов; с тестового сайта не шлём ---------- */
+  async function notify(t){
+    if(t||opt.quiet)return;const m0=await sys(t).doc('meta').get();if(!m0.exists||(m0.data().wait||0)<=30)return;const ref=sys(t).doc('tg'),n=now();
+    const go=await db.runTransaction(async tx=>{const d=await tx.get(ref);if(d.exists&&n-(d.data().at||0)<6*36e5)return false;tx.set(ref,{at:n});return true;});
+    if(!go)return;const c=await db.collection('memory-config').doc('telegram').get(),x=c.exists?c.data():{};if(!x.token||!x.chatId)return;
+    const m=await sys(t).doc('meta').get(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),5000);
+    try{await fetch('https://api.telegram.org/bot'+x.token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+      body:JSON.stringify({chat_id:x.chatId,disable_web_page_preview:true,text:'Стена госрасстрела: мемов на проверке '+((m.exists&&m.data().wait)||1)+'.\nhttps://gosrasstrel-queue.web.app/wall-admin.html'})});}finally{clearTimeout(tm);}
+  }
+
+  async function who(req){
+    const m=/^Bearer (.+)$/.exec(req.headers.authorization||'');if(!m)return null;
+    try{const u=await admin.auth().verifyIdToken(m[1]);return (u.email_verified&&ADMINS.includes(String(u.email).toLowerCase()))?u:null;}catch(e){return null;}
+  }
+  /* проверяющий из GitHub Actions: подпись GitHub, свой адресат, тот самый репозиторий и тот самый файл процесса */
+  let jw=null,jwAt=0;
+  async function bot(req){
+    const m=/^GitHub ([\w-]+)\.([\w-]+)\.([\w-]+)$/.exec(req.headers.authorization||'');if(!m)return null;
+    try{
+      const dec=x=>JSON.parse(Buffer.from(x,'base64url').toString('utf8')),h=dec(m[1]),c=dec(m[2]);if(h.alg!=='RS256')return null;
+      if(!jw||now()-jwAt>36e5||!jw.some(k=>k.kid===h.kid)){if(jw&&now()-jwAt<6e4)return null;jwAt=now();const r=await (opt.fetch||fetch)(GH.iss+'/.well-known/jwks');jw=(await r.json()).keys||[];}
+      const k=jw.find(z=>z.kid===h.kid);if(!k||!crypto.verify('RSA-SHA256',Buffer.from(m[1]+'.'+m[2]),crypto.createPublicKey({key:k,format:'jwk'}),Buffer.from(m[3],'base64url')))return null;
+      const s=now()/1000;if(c.iss!==GH.iss||c.aud!==GH.aud||!(c.exp>s-30)||!(c.nbf<s+60)||String(c.repository_id)!==GH.repo||String(c.repository_owner_id)!==GH.owner||!GH.wf.test(String(c.job_workflow_ref)))return null;
+      return {bot:true,test:/stena$/.test(c.job_workflow_ref)};
+    }catch(e){console.error('oidc',e.message);return null;}
+  }
+  /* удалить мем насовсем: картинка стирается, записи с ним уходят */
+  async function drop(t,id){
+    const ref=memes(t).doc(id),mref=sys(t).doc('meta');
+    const was=await db.runTransaction(async tx=>{const [d,m]=await Promise.all([tx.get(ref),tx.get(mref)]);if(!d.exists||d.data().status==='del')return '';
+      const f=d.data().status;tx.set(ref,{status:'del',at:d.data().at});tx.delete(imgs(t).doc(id));if(f==='wait')tx.set(mref,{wait:Math.max(0,((m.exists&&m.data().wait)||0)-1)},{merge:true});return f;});
+    if(was)await hidePosts(t,id);return !!was;
+  }
+  async function adminDo(t,b,u,res){
+    if(u.bot){ // у проверяющего прав ровно на очередь: посмотреть, пустить, не пустить
+      if((u.test&&!t)||!['list','approve','remove'].includes(b.action)||(b.action==='list'&&b.status==='live')){res.status(403).json({error:'auth'});return;}
+      if(b.action==='remove'){const d=IDRE.test(String(b.id||''))&&await memes(t).doc(String(b.id)).get();if(!d||!d.exists||d.data().status!=='wait'){res.json({ok:false});return;}}
+    }
+    if(b.action==='getcfg'||b.action==='setcfg'){
+      if(b.action==='setcfg'){const p={};if(typeof b.open==='boolean')p.open=b.open;if(typeof b.memes==='boolean')p.memes=b.memes;await sys(t).doc('cfg').set(p,{merge:true});
+        if(typeof b.klipy==='string'){const v=b.klipy.trim();if(v&&!/^[A-Za-z0-9_-]{16,200}$/.test(v)){res.status(400).json({error:'key'});return;}await sys(t).doc('keys').set({klipy:v||FV.delete()},{merge:true});await keys(t,true);}}
+      const m=await sys(t).doc('meta').get(),M=m.exists?m.data():{};res.json(Object.assign({me:u.email,live:M.live||0,wait:M.wait||0,klipy:!!(await keys(t,true)).klipy},await cfg(t,true)));return;
+    }
+    if(b.action==='list'){
+      const snap=b.status==='live'?await memes(t).orderBy('liveAt','desc').limit(60).get():await memes(t).where('status','==','wait').limit(40).get();
+      const items=await Promise.all(snap.docs.map(async d=>{const x=d.data(),i=x.rc?{exists:false}:await imgs(t).doc(d.id).get();
+        return {id:d.id,k:x.k,rc:x.rc||null,tag:x.tag||'',w:x.w,h:x.h,at:x.at,av:x.av,status:x.status,uses:x.uses||0,rep:(x.rep||[]).length,img:i.exists?'data:'+i.data().mime+';base64,'+Buffer.from(i.data().b).toString('base64'):''};}));
+      if(b.status!=='live')items.sort((x,y)=>x.at-y.at);res.json({items});return;
+    }
+    const id=String(b.id||'');if(!IDRE.test(id)){res.status(400).json({error:'id'});return;}
+    if(b.action==='approve'){ // мем уходит в «Народное», проверяющий может дать ему слова для поиска и один раз публикуется на стене от аватарки автора
+      const ref=memes(t).doc(id),d=await ref.get();if(!d.exists||d.data().status!=='wait'){res.json({ok:false});return;}
+      const x=d.data(),n0=now(),doc={av:x.av,status:'live',pubAt:n0,mod:n0,likes:0,it:['u:'+id],u:{['u:'+id]:x.rc?[x.w,x.h,x.k,x.rc]:[x.w,x.h,x.k]},us:[id],a:x.a};
+      await publish(t,doc,{read:async tx=>{const y=await tx.get(ref);if(!y.exists||y.data().status!=='wait')throw new Error('state');},
+        write:(tx,M,nm)=>{nm.wait=Math.max(0,(M.wait||0)-1);const up={status:'live',liveAt:n0,okd:true,by:u.bot?'claude':'admin',rep:[],uses:(x.uses||0)+1},g=String(b.tag||'').replace(/[^\p{L}\p{N} \-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,120);if(g)up.tag=g;tx.update(ref,up);if(!x.rc)tx.update(imgs(t).doc(id),{pub:true});}});
+      S(t).lib=null;res.json({ok:true});return;
+    }
+    if(b.action==='remove'){res.json({ok:await drop(t,id)});return;}
+    if(b.action==='removeAll'){ // всё, что сегодня прислал тот же человек, и запрет до конца дня
+      const d=await memes(t).doc(id).get(),a=d.exists&&d.data().a;if(!a){res.json({ok:false,n:0});return;}
+      const snap=await memes(t).where('a','==',a).limit(100).get();let n=0;for(const x of snap.docs)if(await drop(t,x.id))n++;
+      await sys(t).doc('ban-'+a).set({exp:new Date(now()+2*864e5)});res.json({ok:true,n});return;
+    }
+    if(b.action==='unpost'){ // убрать одну запись с ленты
+      const d=await col(t).doc(id).get();if(!d.exists||d.data().status!=='live'){res.json({ok:false});return;}
+      await col(t).doc(id).set({status:'del',mod:now(),n:d.data().n});await sys(t).doc('meta').set({live:FV.increment(-1)},{merge:true});const s=S(t);s.items.delete(id);s.gone.set(id,now());res.json({ok:true});return;
+    }
+    res.status(400).json({error:'action'});
+  }
+
+  const handler=async(req,res)=>{
+    try{
+      res.set('X-Robots-Tag','noindex');
+      if(req.method==='GET'){await get(req,res);return;}
+      if(req.method!=='POST'){res.status(405).end();return;}
+      res.set('Cache-Control','no-store');
+      let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b);}catch(e){b={};}}b=b||{};
+      const t=Number(b.t)===1;
+      if(b.hp){res.json({ok:true});return;} // ловушка для ботов
+      if(b.action==='post'){await post(t,req,res,b);return;}
+      if(b.action==='meme'){await meme(t,req,res,b);return;}
+      if(b.action==='report'){await report(t,req,res,b);return;}
+      if(b.action==='like'){
+        const id=String(b.id||'');if(!IDRE.test(id)){res.status(400).json({error:'id'});return;}
+        const h=mac('l',ipOf(req));if(!memLimit('l'+h,200,6e5)||!memLimit('l'+h+id,12,6e5)){res.json({ok:false});return;}
+        const s=S(t),n=b.on===false?-1:1;s.likes.set(id,(s.likes.get(id)||0)+n);const o=s.items.get(id);if(o)o.l=Math.max(0,o.l+n);
+        await likeFlush(t);res.json({ok:true});return;
+      }
+      const u=await who(req)||await bot(req);if(!u){res.status(403).json({error:'auth'});return;}
+      await adminDo(t,b,u,res);
+    }catch(e){console.error('wall',e);res.status(500).json({error:'server'});}
+  };
+  return opt.raw?handler:onRequest({region:'us-central1',maxInstances:6,memory:'256MiB',cors:false},handler);
+};

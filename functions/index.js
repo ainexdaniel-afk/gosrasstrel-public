@@ -147,3 +147,5 @@ exports.grCounter=onRequest({region:'us-central1',maxInstances:10,memory:'256MiB
 
 // Раздел «Память»: присланные имена и модерация (см. memory.js)
 exports.grMemory=require('./memory')(admin,onRequest);
+// «Стена госрасстрела»: анонимная мемная лента и модерация (см. wall.js)
+exports.grWall=require('./wall')(admin,onRequest);

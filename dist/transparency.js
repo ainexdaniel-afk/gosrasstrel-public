@@ -25,10 +25,10 @@ var T={
  d3:'The «Memory» section: number of candles and published names. Published names are already visible to everyone in «Memory», so here we only show how many there are.',
  alldocs:'Every record in the database',alldocsn:'This list follows the code of the server functions in the open repository. Gosrasstrel creates no other records.',
  rh:'Who can read the database directly',
- r1:'Nobody except two server functions. The database access rules contain no permission for Gosrasstrel records, and anything not permitted is denied. A browser cannot read or change the database bypassing the site; it only sees the function responses shown above.',
+ r1:'Nobody except three server functions. The database access rules contain no permission for Gosrasstrel records, and anything not permitted is denied. A browser cannot read or change the database bypassing the site; it only sees the function responses shown above.',
  r2:'The Firebase database is shared with the author\u2019s other projects, so we don\u2019t publish its full rules here: they describe other people\u2019s apps. Instead, the button below tries right now to read Gosrasstrel records from the database without the site and shows what Google answers.',
  rbtn:'Check now',
- r3:'Code of the functions that read and write the database: <a href="https://github.com/'+REPO+'/blob/main/functions/index.js" target="_blank" rel="noopener">functions/index.js</a> and <a href="https://github.com/'+REPO+'/blob/main/functions/memory.js" target="_blank" rel="noopener">functions/memory.js</a>. The functions run on Google\u2019s servers, so they can\u2019t be checked by hash like the site files below.',
+ r3:'Code of the functions that read and write the database: <a href="https://github.com/'+REPO+'/blob/main/functions/index.js" target="_blank" rel="noopener">functions/index.js</a>, <a href="https://github.com/'+REPO+'/blob/main/functions/wall.js" target="_blank" rel="noopener">functions/wall.js</a> and <a href="https://github.com/'+REPO+'/blob/main/functions/memory.js" target="_blank" rel="noopener">functions/memory.js</a>. The functions run on Google\u2019s servers, so they can\u2019t be checked by hash like the site files below.',
  gh:'What Google Analytics collects',
  g1:'Since December 26, 2026, visits are counted by Google Analytics 4, property ID <code>G-XMKFK0GZH5</code>. Yandex Metrica is no longer on the site.',
  g2:'pages opened, where visitors came from, approximate country and city, device and browser type;',
@@ -77,10 +77,13 @@ var DOCS=[
  ['memory-stats/candles','Число зажжённых свечей.','Number of candles lit.',1,'целиком','in full'],
  ['memory-rl/…','Хеши SHA-256 от IP-адреса и случайного кода устройства с датой, чтобы не накручивали свечи и не спамили форму.','SHA-256 hashes of the IP address and a random device code with a date, to stop candle cheating and form spam.',0,'не показываем: это данные посетителей','not shown: this is visitor data'],
  ['memory-config/telegram','Настройки уведомлений модератору.','Moderator notification settings.',0,'не показываем: служебные ключи','not shown: service keys'],
- ['gosrasstrel-test, memory-test…','То же самое для тестового сайта.','The same for the test site.',0,'не показываем: тестовые нажатия','not shown: test clicks']
+ ['wall/…','Записи «Стены»: номера стикеров, аватарка, время, число сердечек и одноразовый код автора.','Posts on the Wall: sticker numbers, avatar, time, likes and the author\u2019s one-day code.',0,'на «Стене», кроме кода автора','on the Wall, except the author code'],
+ ['wall-memes, wall-img…','Карточки и рисунки, которые посетители сделали сами: сама карточка, состояние проверки, число использований.','Cards and drawings made by visitors: the card itself, review state, number of uses.',0,'проверенные в «Народном», остальные только проверяющему','approved ones on the Wall, the rest only to the reviewer'],
+ ['wall-sys/…','Счётчики «Стены» и защита от спама: коды HMAC-SHA-256 от IP-адреса и случайного кода устройства. Секрет для них меняется каждые сутки, поэтому вчерашний код с сегодняшним не связать.','Wall counters and spam protection: HMAC-SHA-256 codes of the IP address and a random device code. Their secret changes every day, so yesterday\u2019s code can\u2019t be linked to today\u2019s.',0,'не показываем: это данные посетителей и служебные ключи','not shown: visitor data and service keys'],
+ ['gosrasstrel-test, memory-test, wall-test…','То же самое для тестового сайта.','The same for the test site.',0,'не показываем: тестовые нажатия','not shown: test clicks']
 ];
 (function(){var ul=$('docs');if(!ul)return;var h='';DOCS.forEach(function(d){h+='<li><span class="k">'+esc(EN?d[0].replace('ДАТА','DATE').replace('КОД','CODE'):d[0])+'</span><span>'+esc(EN?d[2]:d[1])+'</span><span class="w '+(d[3]?'y':'n')+'">'+(d[3]?S.seen+': ':'')+esc(EN?d[5]:d[4])+'</span></li>';});
-  h+='<li><span class="k">IP</span><span>'+(EN?'For counter protection the IP address is used only in the server\u2019s memory and is not written to the database, except the «Memory» hashes above.':'Для защиты счётчиков от накрутки IP-адрес используется только в памяти сервера и в базу не пишется, кроме хешей «Памяти» выше.')+'</span><span class="w n">'+(EN?'not stored':'не хранится')+'</span></li>';ul.innerHTML=h;})();
+  h+='<li><span class="k">IP</span><span>'+(EN?'For counter protection the IP address is used only in the server\u2019s memory and is not written to the database, except the «Memory» hashes and the Wall codes above.':'Для защиты счётчиков от накрутки IP-адрес используется только в памяти сервера и в базу не пишется, кроме хешей «Памяти» и кодов «Стены» выше.')+'</span><span class="w n">'+(EN?'not stored':'не хранится')+'</span></li>';ul.innerHTML=h;})();
 
 /* ---------- живые данные ---------- */
 var q=TEST?'&t=1':'',q1=TEST?'?t=1':'';
@@ -105,7 +108,7 @@ tick();setInterval(function(){if(!document.hidden)tick();},10000);
 var FS='https://firestore.googleapis.com/v1/projects/danilbelyatskiy/databases/(default)/documents/';
 $('ruleBtn').addEventListener('click',function(){
   var b=this,res=$('ruleRes');b.disabled=true;res.textContent=S.rTry;
-  var paths=['gosrasstrel/counter','memory'];
+  var paths=['gosrasstrel/counter','memory','wall','wall-memes'];
   Promise.all(paths.map(function(p){return fetch(FS+p,{cache:'no-store',credentials:'omit'}).then(function(r){return r.text().then(function(t){return {p:p,s:r.status,t:t};});}).catch(function(){return {p:p,s:0,t:''};});}))
   .then(function(rs){var h='';rs.forEach(function(r){var status='';try{status=JSON.parse(r.t).error.status||'';}catch(e){}
       var cls=r.s===403?'ok':(r.s===200?'bad':'');var msg=r.s===403?S.rOk:(r.s===200?S.rOpen:S.rNet);

@@ -1,0 +1,115 @@
+// Проверки «Стены»: чистка картинок, набор стикеров и сама функция на базе-заглушке. Запуск: node tests/wall.test.cjs
+const assert=require('assert'),zlib=require('zlib');
+const {cleanMedia}=require('../functions/wall-media');
+
+/* ---- JPEG, PNG, GIF: служебные данные и хвост не сохраняем, лишнее не пропускаем ---- */
+const seg=(m,d)=>Buffer.concat([Buffer.from([0xFF,m]),(()=>{const l=Buffer.alloc(2);l.writeUInt16BE(d.length+2);return l;})(),d]);
+const sof=(w,h)=>{const d=Buffer.alloc(15);d[0]=8;d.writeUInt16BE(h,1);d.writeUInt16BE(w,3);d[5]=3;return seg(0xC0,d);};
+const mk=(w,h,extra)=>Buffer.concat([Buffer.from([0xFF,0xD8]),...(extra||[]),seg(0xDB,Buffer.alloc(65)),sof(w,h),seg(0xC4,Buffer.alloc(30)),seg(0xDA,Buffer.alloc(10)),Buffer.alloc(300,7),Buffer.from([0xFF,0x00,1,2,0xFF,0xD9])]);
+const dirty=Buffer.concat([mk(800,400,[seg(0xE1,Buffer.from('Exif\0\0GPS-SECRET-LOCATION')),seg(0xFE,Buffer.from('comment'))]),Buffer.from('<script>TRAILER</script>')]);
+const c=cleanMedia(dirty);assert(c&&c.w===800&&c.h===400);assert(!c.buf.includes('GPS')&&!c.buf.includes('TRAILER')&&!c.buf.includes('comment'));
+assert(!cleanMedia(mk(5000,400)));assert(!cleanMedia(Buffer.from('<svg onload=alert(1)>'.repeat(20))));
+const ch=(t,d)=>{const b=Buffer.alloc(12+d.length);b.writeUInt32BE(d.length,0);b.write(t,4,'latin1');d.copy(b,8);return b;};
+const ihdr=(w,h)=>{const d=Buffer.alloc(13);d.writeUInt32BE(w,0);d.writeUInt32BE(h,4);d[8]=8;d[9]=6;return ch('IHDR',d);};
+const PNG=Buffer.concat([Buffer.from([0x89,0x50,0x4E,0x47,13,10,26,10]),ihdr(64,64),ch('tEXt',Buffer.from('Author\0SECRET-NAME')),ch('IDAT',zlib.deflateSync(Buffer.alloc(64*257))),ch('IEND',Buffer.alloc(0)),Buffer.from('TRAILER')]);
+const pn=cleanMedia(PNG);assert(pn&&pn.mime==='image/png'&&pn.w===64&&!pn.buf.includes('SECRET')&&!pn.buf.includes('TRAILER'));assert(!cleanMedia(PNG.subarray(0,90)));
+const GIF=Buffer.concat([Buffer.from('GIF89a'),Buffer.from([64,0,64,0,0x80,0,0,0,0,0,255,255,255]),Buffer.from([0x21,0xFE,6]),Buffer.from('SECRET'),Buffer.from([0]),Buffer.from([0x21,0xF9,4,0,10,0,0,0]),Buffer.from([0x2C,0,0,0,0,64,0,64,0,0,2,2,0x4C,1,0]),Buffer.from([0x3B]),Buffer.from('TRAILER')]);
+const gi=cleanMedia(GIF);assert(gi&&gi.mime==='image/gif'&&gi.frames===1&&!gi.buf.includes('SECRET')&&!gi.buf.includes('TRAILER'));
+
+/* ---- набор: номера сервера и страницы совпадают ---- */
+require('../dist/wall-art.js');require('../dist/wall-lib.js');const W=globalThis.GRWall,SRC=require('fs').readFileSync(__dirname+'/../functions/wall.js','utf8');
+const NST=+/NST=(\d+)/.exec(SRC)[1],NGIF=+/NGIF=(\d+)/.exec(SRC)[1];assert.strictEqual(W.STICKERS.length,NST);assert.strictEqual(W.GIFS.length,NGIF);
+const AV=/new Set\('([^']*)'/.exec(SRC)[1].split(' ');assert.deepStrictEqual(AV.slice().sort(),W.CHARS.map(x=>x.id).sort());
+W.STICKERS.forEach(x=>{assert(W.CH[x.ch]&&x.text&&W.sticker(x.id).length>500,x.id);});W.GIFS.forEach(x=>assert(x.ch.split('+').every(z=>W.CH[z])&&W.gif(x.id).length>500,x.id));
+
+/* ---- база-заглушка ---- */
+const DEL={__d:1},INC=n=>({__i:n});const store=new Map();
+const snapOf=(p,id)=>({id,exists:store.has(p),data:()=>{const d=store.get(p);return d?Object.assign({},d):undefined;}});
+function apply(p,d,merge){const o=merge?Object.assign({},store.get(p)||{}):{};for(const k in d){if(d[k]&&d[k].__d)delete o[k];else if(d[k]&&d[k].__i!=null)o[k]=(o[k]||0)+d[k].__i;else o[k]=d[k];}store.set(p,o);}
+let nid=0;
+const docRef=(c,id)=>{const p=c+'/'+id;return {id,p,get:async()=>snapOf(p,id),set:async(d,o)=>apply(p,d,o&&o.merge),update:async d=>{if(!store.has(p))throw new Error('no doc');apply(p,d,true);},delete:async()=>store.delete(p)};};
+const query=(c,w,o,l)=>({where:(f,op,v)=>query(c,[...w,[f,op,v]],o,l),orderBy:(f,d)=>query(c,w,[f,d||'asc'],l),limit:n=>query(c,w,o,n),
+  get:async()=>{let r=[...store].filter(([p])=>p.startsWith(c+'/')).map(([p,d])=>({id:p.slice(c.length+1),d}));
+    w.forEach(([f,op,v])=>r=r.filter(x=>x.d[f]!==undefined&&(op==='array-contains'?x.d[f].includes(v):op==='=='?x.d[f]===v:op==='>'?x.d[f]>v:x.d[f]<v)));
+    if(o){r=r.filter(x=>x.d[o[0]]!==undefined).sort((a,b)=>o[1]==='desc'?b.d[o[0]]-a.d[o[0]]:a.d[o[0]]-b.d[o[0]]);}
+    if(l)r=r.slice(0,l);return {docs:r.map(x=>({id:x.id,data:()=>Object.assign({},x.d)}))};}});
+const col=c=>Object.assign(query(c,[],null,0),{doc:id=>docRef(c,id||'doc'+String(++nid).padStart(17,'0'))});
+const db={collection:col,runTransaction:async f=>f({get:r=>r.get(),set:(r,d,o)=>apply(r.p,d,o&&o.merge),update:(r,d)=>{if(!store.has(r.p))throw new Error('no doc '+r.p);apply(r.p,d,true);},delete:r=>store.delete(r.p)})};
+const fs=()=>db;fs.FieldValue={increment:INC,delete:()=>DEL,serverTimestamp:()=>0};
+const admin={firestore:fs,auth:()=>({verifyIdToken:async t=>t==='boss'?{email:'owner@example.com',email_verified:true}:t==='other'?{email:'x@y.z',email_verified:true}:Promise.reject(new Error('bad'))})};
+let clock=1798000000000,asked='';
+{const L=require('../functions/wall-card').LISTS,W=globalThis.GRWall||(require('../dist/wall-art.js'),globalThis.GRWall),eq=(a,b,n)=>assert.deepStrictEqual([...a].sort(),[...b].sort(),n);eq(L.PROP,W.PROPS.map(p=>p[0]),'вещи');eq(L.BG,W.BG,'фоны');eq(L.FX,W.FX,'эффекты');}
+const crypto=require('crypto');const RSA=crypto.generateKeyPairSync('rsa',{modulusLength:2048}),RSA2=crypto.generateKeyPairSync('rsa',{modulusLength:2048}),b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+const ghTok=(over,key)=>{const s=clock/1000,p=b64({alg:'RS256',kid:'k1'})+'.'+b64(Object.assign({iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',nbf:s-5,exp:s+300,repository_id:'1505080437',repository_owner_id:'249054812',job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/wall-moderation.yml@refs/heads/main'},over));return p+'.'+crypto.sign('RSA-SHA256',Buffer.from(p),(key||RSA).privateKey).toString('base64url');};
+const kfetch=async u=>{if(u.includes('jwks'))return {ok:true,json:async()=>({keys:[Object.assign(RSA.publicKey.export({format:'jwk'}),{kid:'k1',alg:'RS256'})]})};asked=u;return {ok:true,json:async()=>({result:true,data:{has_next:true,data:[
+  {slug:'bogdan-1',title:'Богдан',file:{sm:{webp:{url:'https://static.klipy.com/ii/a/b.webp',width:220,height:160}},xs:{webp:{url:'https://static.klipy.com/ii/a/x.webp',width:90,height:66}}}},
+  {slug:'evil',title:'x',file:{sm:{webp:{url:'https://evil.example/a.webp',width:220,height:160}}}}]}})};};
+const h=require('../functions/wall')(admin,null,{raw:true,quiet:true,now:()=>clock,fetch:kfetch});
+const call=(method,q,body,ip,tok)=>new Promise(r=>{const res={code:200,h:{},set(k,v){this.h[k]=v;},status(c){this.code=c;return this;},json(o){r({code:this.code,o,h:this.h});},send(b){r({code:this.code,b,h:this.h});},end(){r({code:this.code,h:this.h});}};
+  h({method,query:q||{},body,headers:Object.assign({'x-forwarded-for':ip||'1.1.1.1'},tok?{authorization:tok.includes(' ')?tok:'Bearer '+tok}:{})},res);});
+const dev=n=>('dev'+n).padEnd(20,'x');
+const post=(b,ip)=>call('POST',null,Object.assign({action:'post',t:1,av:'goose',d:dev(1)},b),ip);
+const send=(b,ip)=>call('POST',null,Object.assign({action:'meme',t:1,av:'cat',d:dev(1)},b),ip);
+const adm=(b,tok)=>call('POST',null,Object.assign({t:1},b),'9.9.9.9',tok===undefined?'boss':tok);
+const G=q=>call('GET',Object.assign({t:'1'},q||{}));
+(async()=>{
+  // только готовые наклейки, до трёх; текст сервер не хранит, даже если его прислать
+  let r=await post({it:['s1','g2','s3'],text:'t.me/spam'});assert(r.o.ok);assert.strictEqual(r.o.item.n,1);assert(!JSON.stringify([...store.values()]).includes('spam'));const first=r.o.item.id;
+  for(const bad of [[],['s0'],['s'+(NST+1)],['g'+(NGIF+1)],['s01'],['<b>'],['u:nope'],['k:evil']])assert.strictEqual((await post({it:bad,d:dev(2)})).code,400,JSON.stringify(bad));
+  // одна запись в 15 секунд с устройства; сосед по той же сети не заблокирован
+  r=await post({it:['s2']});assert.strictEqual(r.o.error,'fast');assert(r.o.left>14000&&r.o.left<=15000);
+  assert((await post({it:['s2'],d:dev(3)})).o.ok);clock+=14000;assert.strictEqual((await post({it:['s2']})).o.error,'fast');clock+=1100;assert((await post({it:['s2'],re:1})).o.ok);
+  r=await G();assert.strictEqual(r.o.items.length,3);assert.strictEqual(r.o.items[0].re,1);assert(!('a' in r.o.items[0]));const cur=r.o.cur;
+  assert(![...store.values()].some(d=>JSON.stringify(d).includes('1.1.1.1')),'адрес не должен попадать в базу');
+  // свой мем ждёт проверки, снаружи не виден и клеить его нельзя
+  for(const f of [{d64:dirty.toString('base64'),k:'pic'},{d64:dirty.toString('base64')},{d64:PNG.toString('base64'),k:'graf'},{d64:GIF.toString('base64'),k:'graf'},{d64:mk(640,480,[]).toString('base64'),k:'graf'}])assert.strictEqual((await send(f)).o.error,'img','фото и гифки с телефона не принимаем');
+  r=await send({d64:dirty.toString('base64'),k:'graf'});assert(r.o.ok);const m=r.o.id;
+  clock+=20000;r=await send({d64:dirty.toString('base64'),k:'graf'});assert(r.o.error==='fast'&&r.o.left>39000,'свои карточки раз в минуту');
+  assert.strictEqual((await G({img:m})).code,404);assert.strictEqual((await G({lib:'1'})).o.items.length,0);clock+=61000;assert.strictEqual((await post({it:['u:'+m]})).o.error,'gone');
+  assert.strictEqual((await send({d64:'PHN2Zz4=',d:dev(4)})).o.error,'img');
+  // проверка закрыта для чужих
+  assert.strictEqual((await adm({action:'list'},null)).code,403);assert.strictEqual((await adm({action:'list'},'other')).code,403);
+  r=await adm({action:'list'});assert.strictEqual(r.o.items.length,1);assert(r.o.items[0].img.startsWith('data:image/jpeg'));
+  // одобрили: мем на стене и в «Народном», его может клеить любой
+  assert((await adm({action:'approve',id:m})).o.ok);assert(!(await adm({action:'approve',id:m})).o.ok);
+  r=await G({img:m});assert.strictEqual(r.code,200);assert(!r.b.includes('GPS'));
+  clock+=5000;r=await G({after:String(cur)});assert(r.o.items.some(x=>x.it[0]==='u:'+m));assert.strictEqual((await G({lib:'1'})).o.items[0].id,m);
+  r=await post({it:['u:'+m,'s5'],d:dev(5)},'5.5.5.5');assert(r.o.ok&&r.o.item.u['u:'+m][0]===800);const reuse=r.o.item.id;
+  // «нравится»
+  await call('POST',null,{action:'like',t:1,id:first,on:true},'2.2.2.2');clock+=5000;await G();r=await G();assert.strictEqual(r.o.items.find(x=>x.id===first).l,1);
+  // жалобы: одна сеть считается один раз; одобренный автором мем просто так не снять, удаление убирает и все записи с ним
+  for(const ip of ['3.1.1.1','3.1.1.1','3.1.1.2','3.1.1.3'])await call('POST',null,{action:'report',t:1,id:m},ip);
+  clock+=4000;assert((await G()).o.items.some(x=>x.id===reuse));const tot=(await G()).o.total;
+  assert((await adm({action:'remove',id:m})).o.ok);clock+=4000;r=await G({after:String(cur)});assert(r.o.gone.includes(reuse));assert.strictEqual(r.o.total,tot-2);assert.strictEqual((await G({img:m})).code,404);assert(!store.has('wall-test-img/'+m));
+  // поиск настоящих гифок: без ключа выключен, с ключом адреса только с KLIPY и только подписанные
+  assert((await G({gif:'богдан'})).o.off);await adm({action:'setcfg',klipy:'testkey_1234567890'});
+  r=await G({gif:'богдан <b>'});assert.strictEqual(r.o.items.length,1);assert(asked.includes('content_filter=high')&&!asked.includes('%3C'));const kg=r.o.items[0];
+  clock+=61000;assert.strictEqual((await post({it:['k:'+kg.k],k:[Object.assign({},kg,{u:'https://static.klipy.com/other.webp'})]})).code,400);
+  r=await post({it:['k:'+kg.k],k:[kg]});assert(r.o.ok&&r.o.item.u['k:bogdan-1'][3]===kg.u);const kp=r.o.item.id;
+  assert(!JSON.stringify((await adm({action:'getcfg'})).o).includes('testkey'),'ключ не отдаём даже на страницу проверки');
+  for(const ip of ['4.1.1.1','4.1.1.2','4.1.1.3'])await call('POST',null,{action:'report',t:1,pid:kp},ip);clock+=4000;assert(!(await G()).o.items.some(x=>x.id===kp));
+  await call('POST',null,{action:'report',t:1,pid:first},'4.1.1.9');assert((await G()).o.items.some(x=>x.id===first),'на готовые стикеры жаловаться нельзя');
+  // карточка из конструктора: сервер хранит только рецепт из готовых частей, до проверки её никто не видит
+  clock+=61000;assert.strictEqual((await send({rc:{k:'c',b:'evil',c:[],t:[{t:'x'}]},d:dev(6)},'6.6.6.6')).o.error,'card');assert.strictEqual((await send({rc:{k:'s',c:'hacker',t:'x'},d:dev(6)},'6.6.6.6')).o.error,'card');
+  r=await send({d:dev(6),rc:{k:'c',b:'brick',f:'conf',a:'<b>',evil:1,c:[{c:'goose',e:'angry',x:9999,y:50,s:1,url:'http://x'}],t:[{t:'Когда\u202e, <img src=x>?',x:120,y:150}]}},'6.6.6.6');assert(r.o.ok&&r.o.k==='rc');const card=r.o.id;
+  const kept=store.get('wall-test-memes/'+card).rc;assert.strictEqual(kept.a,'');assert.strictEqual(kept.c[0].x,240);assert(!JSON.stringify(kept).match(/evil|http|\\u202e|\u202e/));assert(!store.has('wall-test-img/'+card));
+  assert(!JSON.stringify((await G()).o).includes(card));assert(!JSON.stringify((await G({lib:'1'})).o).includes(card));clock+=5000;assert.strictEqual((await G({head:'1'})).o.wait,1);
+  // проверяющий по токену GitHub: чужая подпись, репозиторий, процесс, адресат и просроченный токен не проходят; прав только на очередь
+  const gh=(b,o,k)=>adm(b,'GitHub '+ghTok(o,k));
+  for(const [o,k] of [[{},RSA2],[{repository_id:'1'}],[{repository_owner_id:'1'}],[{aud:'other'}],[{exp:clock/1000-90}],[{iss:'https://evil'}],[{job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/other.yml@refs/heads/main'}],[{job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/wall-moderation.yml@refs/heads/x'}]])assert.strictEqual((await gh({action:'list'},o,k)).code,403);
+  assert.strictEqual((await call('POST',null,{action:'list'},'9.9.9.9','GitHub '+ghTok({job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/wall-moderation.yml@refs/heads/stena'}))).code,403,'тестовая ветка не видит боевую очередь');
+  for(const a of ['setcfg','getcfg','unpost','removeAll'])assert.strictEqual((await gh({action:a,id:card,open:false})).code,403);assert.strictEqual((await gh({action:'list',status:'live'})).code,403);
+  r=await gh({action:'list'});assert.strictEqual(r.o.items.length,1);assert.strictEqual(r.o.items[0].rc.t[0].t,kept.t[0].t);
+  assert((await gh({action:'approve',id:card,tag:'когда <гусь>'})).o.ok);clock+=21000;r=(await G({lib:'1'})).o.items.find(x=>x.id===card);assert(r.rc&&r.g==='когда гусь');
+  assert(!(await gh({action:'remove',id:card})).o.ok,'опубликованное проверяющий не снимает');
+  r=await post({it:['u:'+card],d:dev(7)},'7.7.7.7');assert(r.o.ok&&r.o.item.u['u:'+card][3].b==='brick');await adm({action:'remove',id:card});
+  // закрытая стена, удаление записи, запрет на день, отдельная боевая лента
+  // толпа: одновременные записи получают разные номера подряд и все попадают на стену
+  clock+=61000;{const was=(await G()).o,rs=await Promise.all(Array.from({length:130},(_,i)=>post({it:['s'+(i+1)],d:dev('crowd'+i)},'10.0.'+(i%9)+'.'+i)));assert(rs.every(x=>x.o.ok));
+    const ns=rs.map(x=>x.o.item.n).sort((a,b)=>a-b);assert.strictEqual(new Set(ns).size,130);assert.strictEqual(ns[129]-ns[0],129);assert.strictEqual((await G()).o.total,was.total+130);}
+  await adm({action:'setcfg',open:false});clock+=61000;assert.strictEqual((await post({it:['s1']})).o.error,'closed');await adm({action:'setcfg',open:true});
+  assert((await adm({action:'unpost',id:first})).o.ok);
+  r=await send({d64:dirty.toString('base64'),k:'graf',d:dev(8)},'8.8.8.8');assert.strictEqual(r.o.k,'graf');r=await adm({action:'removeAll',id:r.o.id});assert.strictEqual(r.o.n,1);clock+=61000;assert.strictEqual((await send({d64:dirty.toString('base64'),k:'graf',d:dev(8)},'8.8.8.8')).o.error,'ban');
+  assert.strictEqual((await call('GET',{})).o.items.length,0);assert((await G({after:'5'})).o.reset);assert(Array.isArray((await G({before:String(clock)})).o.items));assert.strictEqual((await adm({action:'getcfg'})).o.wait,0);
+  console.log('Стена: все проверки прошли, стикеров '+NST+', гифок '+NGIF);
+})().catch(e=>{console.error(e);process.exit(1);});

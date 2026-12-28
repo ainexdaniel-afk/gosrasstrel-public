@@ -116,11 +116,11 @@ footer a{font-weight:600}
 
   <section id="rules">
     <h2 data-t="rh">Кто может читать базу напрямую</h2>
-    <p data-t="r1">Никто, кроме двух функций на сервере. В правилах доступа к базе для записей Госрасстрела нет ни одного разрешения, а всё, что не разрешено, запрещено. Браузер не может прочитать или изменить базу в обход сайта, он видит только ответы функций, показанные выше.</p>
+    <p data-t="r1">Никто, кроме трёх функций на сервере. В правилах доступа к базе для записей Госрасстрела нет ни одного разрешения, а всё, что не разрешено, запрещено. Браузер не может прочитать или изменить базу в обход сайта, он видит только ответы функций, показанные выше.</p>
     <p class="note" data-t="r2">База Firebase общая с другими проектами автора, поэтому её правила целиком здесь не публикуем: в них описаны чужие приложения. Вместо этого кнопка ниже прямо сейчас пробует прочитать записи Госрасстрела в базе без сайта и показывает, что ответит Google.</p>
     <button class="btn" type="button" id="ruleBtn" data-t="rbtn">Проверить сейчас</button>
     <div class="res" id="ruleRes"></div>
-    <p class="note" data-t="r3">Код функций, которые читают и пишут базу: <a href="https://github.com/ainexdaniel-afk/gosrasstrel-public/blob/main/functions/index.js" target="_blank" rel="noopener">functions/index.js</a> и <a href="https://github.com/ainexdaniel-afk/gosrasstrel-public/blob/main/functions/memory.js" target="_blank" rel="noopener">functions/memory.js</a>. Функции работают на сервере Google, поэтому их нельзя сверить по хешу, как файлы сайта ниже.</p>
+    <p class="note" data-t="r3">Код функций, которые читают и пишут базу: <a href="https://github.com/ainexdaniel-afk/gosrasstrel-public/blob/main/functions/index.js" target="_blank" rel="noopener">functions/index.js</a>, <a href="https://github.com/ainexdaniel-afk/gosrasstrel-public/blob/main/functions/wall.js" target="_blank" rel="noopener">functions/wall.js</a> и <a href="https://github.com/ainexdaniel-afk/gosrasstrel-public/blob/main/functions/memory.js" target="_blank" rel="noopener">functions/memory.js</a>. Функции работают на сервере Google, поэтому их нельзя сверить по хешу, как файлы сайта ниже.</p>
   </section>
 
   <section id="ga">
@@ -150,6 +150,6 @@ curl -s https://gosrasstrel-queue.web.app/app.js | sha256sum</code></pre>
 </main>
 <footer><a href="/" data-t="back">← Вернуться на Госрасстрел</a> · <span data-t="foot">Сатирический проект. Не госуслуга.</span></footer>
 <script src="ga.js?v=2"></script>
-<script src="transparency.js?v=3"></script>
+<script src="transparency.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Проверка · Стена госрасстрела</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="wall.css?v=1">
+<style>
+html,body{height:auto;overflow:auto}
+.ad{width:min(760px,100% - 24px);margin:0 auto;padding:22px 0 60px;color:#fff}
+.ad h1{font-size:27px;white-space:normal}.ad p.s{color:#bcd0ee;margin:4px 0 18px;max-width:46ch}
+.top2{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#bcd0ee;font-size:14px;margin-bottom:12px}
+.t{display:flex;gap:6px;margin-bottom:12px}.t button,.top2 button{height:42px;padding:0 16px;border-radius:13px;background:#ffffff1f;color:#fff;font-weight:700}.t .on{background:#ffd23f;color:#12284a}.t b{margin-left:5px}
+#msg{min-height:22px;color:#ffd23f;font-weight:600;margin-bottom:8px}
+#list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));min-height:0}
+.it{display:block;background:#fff;color:#17212f;border-radius:20px;overflow:hidden}.it.go{opacity:.4;pointer-events:none}
+.art{background:repeating-conic-gradient(#dfe6f0 0 25%,#eef2f7 0 50%) 0 0/24px 24px;display:grid;place-items:center;min-height:190px;padding:12px}.art svg{width:100%;max-width:280px;height:auto;border-radius:12px}.art img{max-width:100%;max-height:360px;border-radius:8px}
+.in{padding:13px 14px 14px;display:grid;gap:8px}.in small{color:#6a778a;margin-top:-6px}.in input,.set input[type=password]{height:44px;border:0;border-radius:12px;background:#eef2f7;padding:0 12px;font-size:16px;width:100%;color:#17212f}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bt button{height:50px;border-radius:14px;font-weight:700;color:#fff}.bt .ok{background:#2f8f63}.bt .no{background:#c9252c}.bt .sm{grid-column:1/-1;height:38px;color:#6a778a;font-size:13.5px}
+.ad .none{color:#bcd0ee;margin:20px 0;text-align:left;padding:0}
+.set{margin-top:26px;background:#ffffff14;border-radius:18px;padding:16px}.set summary{font-weight:700;cursor:pointer}.set label{display:flex;gap:10px;align-items:center;min-height:44px}.set input[type=checkbox]{width:22px;height:22px;accent-color:#39a06b}.set p{color:#bcd0ee;font-size:14px;margin:12px 0 8px}.set .pri{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="ad">
+  <h1>Проверка стены</h1><p class="s" id="site">Госрасстрел</p>
+  <div id="msg" role="status"></div>
+  <div id="gate"><p class="s">Очередь смотрит Claude. Эта страница на случай, если захотите решить сами. Вход только для автора сайта.</p><button class="pri" type="button" id="in">Войти через Google</button></div>
+  <div id="panel" hidden>
+    <div class="top2"><span>Вы: <b id="who"></b></span><button type="button" id="out">Выйти</button></div>
+    <div class="t"><button type="button" class="on" data-tab="wait">Ждут<b id="nWait"></b></button><button type="button" data-tab="live">Народное</button></div>
+    <div id="list"></div>
+    <details class="set"><summary>Настройки стены</summary>
+      <p>Записей на стене: <b id="nLive"></b></p>
+      <label><input type="checkbox" id="open"> Стена открыта для наклеек</label>
+      <label><input type="checkbox" id="memes"> Принимаем своё на проверку</label>
+      <p>Поиск живых гифок KLIPY: <b id="kState"></b>. Ключ хранится только на сервере, показать его обратно страница не может.</p>
+      <input type="password" id="kKey" autocomplete="off" spellcheck="false" placeholder="Ключ KLIPY">
+      <button class="pri" type="button" id="kSave">Сохранить ключ</button>
+    </details>
+  </div>
+</div>
+<script src="wall-art.js?v=1"></script>
+<script type="module" src="wall-admin.js?v=1"></script>
+</body>
+</html>

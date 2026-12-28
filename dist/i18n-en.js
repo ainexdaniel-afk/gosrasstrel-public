@@ -9,7 +9,7 @@ var D={
 'Госрасстрел, на главную':'Gosrasstrel, home',
 'Госрасстрел':'Gosrasstrel',
 'Единый портал очередей':'Unified Queue Portal',
-'Запись':'Book','Табло':'Board','Категории':'Categories','Новости':'News','Вопросы':'FAQ','Память':'Memory',
+'Запись':'Book','Табло':'Board','Категории':'Categories','Новости':'News','Вопросы':'FAQ','Стена':'The Wall','Память':'Memory',
 'Мой талон':'My ticket',
 '1 января 2027 · 00:01 МСК':'January 1, 2027 · 00:01 Moscow time',
 'Расстрел состоялся 🎉':'The execution has taken place 🎉',
