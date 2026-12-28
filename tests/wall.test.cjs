@@ -97,6 +97,8 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   // проверяющий по токену GitHub: чужая подпись, репозиторий, процесс, адресат и просроченный токен не проходят; прав только на очередь
   const gh=(b,o,k)=>adm(b,'GitHub '+ghTok(o,k));
   for(const [o,k] of [[{},RSA2],[{repository_id:'1'}],[{repository_owner_id:'1'}],[{aud:'other'}],[{exp:clock/1000-90}],[{iss:'https://evil'}],[{job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/other.yml@refs/heads/main'}],[{job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/wall-moderation.yml@refs/heads/x'}]])assert.strictEqual((await gh({action:'list'},o,k)).code,403);
+  // ветка wall-check: разрешение автора от 28.12.2026, права те же, только очередь
+  {const W={job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/wall-moderation.yml@refs/heads/wall-check'};assert.strictEqual((await gh({action:'list'},W)).code,200);for(const a of ['setcfg','removeAll','unpost'])assert.strictEqual((await gh({action:a,id:'x'},W)).code,403);}
   assert.strictEqual((await call('POST',null,{action:'list'},'9.9.9.9','GitHub '+ghTok({job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/wall-moderation.yml@refs/heads/stena'}))).code,403,'тестовая ветка не видит боевую очередь');
   for(const a of ['setcfg','getcfg','unpost','removeAll'])assert.strictEqual((await gh({action:a,id:card,open:false})).code,403);assert.strictEqual((await gh({action:'list',status:'live'})).code,403);
   r=await gh({action:'list'});assert.strictEqual(r.o.items.length,1);assert.strictEqual(r.o.items[0].rc.t[0].t,kept.t[0].t);

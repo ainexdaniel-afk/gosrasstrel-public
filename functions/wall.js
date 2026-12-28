@@ -24,7 +24,7 @@ const NST=653,NGIF=285,PAGE=30,KEEP=15*60e3,TICK=5000;
 const GAP=15e3,MGAP=60e3,SHARDS=10;
 const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:100,mday:2000,wait:400};
 // кому GitHub может подписать право на проверку очереди: номер репозитория, владелец, один файл процесса, ветки main и stena (вторая только для теста)
-const GH={iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',repo:'1505080437',owner:'249054812',wf:/^ainexdaniel-afk\/gosrasstrel\/\.github\/workflows\/wall-moderation\.yml@refs\/heads\/(main|stena)$/};
+const GH={iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',repo:'1505080437',owner:'249054812',wf:/^ainexdaniel-afk\/gosrasstrel\/\.github\/workflows\/wall-moderation\.yml@refs\/heads\/(main|stena|wall-check)$/};
 const MAXIMG=900*1024,HIDE_AT=3,HIDE_AT_OK=15;
 
 module.exports=function(admin,onRequest,opt){
