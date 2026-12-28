@@ -36,8 +36,8 @@
     'a.gru:hover .gru-cta{filter:brightness(1.1)}'+
     '@media (max-width:560px){.gru{flex-wrap:wrap;padding:14px;gap:10px 12px}.gru-logo{width:42px;height:46px}.gru-txt{flex:1 1 calc(100% - 60px)}.gru-txt b{font-size:16px}.gru-cta{flex:1 1 100%;justify-content:center;padding:11px 14px}}';
   /* 28.12 по слову автора: в самом талоне внизу маленькая подпись «При поддержке GRUVPN» (строка под штрихкодом, механизм GR_SPONSOR из ticket.js) */
-  {const im=new Image();im.onload=()=>{try{window.GRApp&&GRApp.render();}catch(e){}};im.src='partners/gruvpn-shield-160.png';
-   window.GR_SPONSOR={name:'GRUVPN',parts:[['GRU',null],['VPN','#9b3df0']],label:'При поддержке ',img:im,fit:true,inCard:true,story:false};}
+  {const im=new Image();im.onload=()=>{try{window.GRApp&&GRApp.render();}catch(e){}};im.src='partners/gruvpn-sq-160.png'; // их значок приложения (квадрат), как в ветке magic
+   window.GR_SPONSOR={name:'GRUVPN',parts:[['GRU',null],['VPN','#9b3df0']],label:'При поддержке ',img:im,inCard:true,story:false};}
   function put(){
     if(document.getElementById('gruAd'))return;
     const board=document.getElementById('tablo');if(!board||!board.parentNode)return;
