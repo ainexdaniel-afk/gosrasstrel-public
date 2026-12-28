@@ -776,8 +776,10 @@ body.res-on .cat::after{left:30px;width:40px;top:9px;height:9px;border-width:2.5
 .ghvote-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 11.5px/1.2 GRInter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f1cf72}
 .ghvote-h em{font-style:normal;font-weight:700;letter-spacing:.02em;text-transform:none;color:#f3e2b5;opacity:.85}
 .ghvote-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;margin:8px 0 7px;background:rgba(255,255,255,.12)}
-.ghvote-bar i{display:block;height:100%;transition:width .6s ease}
-#ghVoteR{background:linear-gradient(90deg,#f1cf72,#d6a842)}#ghVoteE{background:linear-gradient(90deg,#e0444b,#a3141c)}
+/* 28.12 по слову автора: полоска была «овалами» — правило .live i (пульсирующая точка) цепляло сегменты, т.к. у баннера класс live. Ровная полоса: скруглена только снаружи, сегменты встык с тонким зазором */
+.ghvote-bar{gap:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.goldhr-in .ghvote-bar i{display:block;height:100%;min-width:0;border-radius:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.28);animation:none;flex:0 1 auto;transition:width .6s ease}
+#ghVoteR{background:linear-gradient(180deg,#f7dc8c,#d6a842)}#ghVoteE{background:linear-gradient(180deg,#e9545a,#b0161e)}
 .ghvote-l{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:#fff8e6}
 .ghvote-l b{font-family:GRMono,monospace;font-weight:700;font-variant-numeric:tabular-nums;margin-left:2px}
 .goldhr-in:not(.live) .ghvote{display:none}
