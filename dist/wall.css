@@ -368,3 +368,33 @@ h1{margin:0;font:900 18px/1.1 GRDisplay,Arial Black,Arial,sans-serif;text-transf
 /* набор стикеров сворачивается до строки ввода */
 .tray.go{overflow:hidden;transition:height .24s cubic-bezier(.3,.7,.3,1),margin-top .24s,opacity .2s}.tray.shut{height:0;margin-top:0;opacity:0}
 @media (prefers-reduced-motion:reduce){.tray.go{transition:none}}
+/* партнёр Стены: тонкая плашка под шапкой и карточка в ленте */
+.pt{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 10px;background:#0e0f12;color:#fff;position:relative;z-index:4}
+.pt:after,.pc:before{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,#fff 0,#8fc7ff 25%,#3f6bff 45%,#ff6a3d 65%,#ffd9a0 82%,#fff 100%)}.pt:after{bottom:0}
+.pt a,.pc a{color:inherit;text-decoration:none}
+.pt-a{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pt-a img{flex:none;width:28px;height:28px;border-radius:9px}
+.pt-n{font:900 italic 15px/1 GRDisplay,Arial Black,Arial,sans-serif;letter-spacing:-.01em}.pt-n em{font-style:inherit}
+.pt-w{font-size:13px;font-weight:600;color:#c9ced8}
+.pt-s{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#fff}
+.pt small,.pc small{font-size:10.5px;line-height:1;color:#a2a9b6;margin-left:auto}
+.pt-b{flex:none;height:28px;padding:0 14px;border-radius:99px;background:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;position:relative}.pt .pt-b{color:#0e0f12}.pt-b:after{content:"";position:absolute;inset:-7px -8px}
+.pc{align-self:center;position:relative;overflow:hidden;width:min(430px,94%);margin:14px 0;padding:14px;border-radius:20px;background:#0e0f12;color:#fff;display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;box-shadow:0 8px 24px #0007,inset 0 0 0 1px #ffffff1f}.pc:before{top:0}
+.pc img{width:60px;height:60px;border-radius:17px;box-shadow:inset 0 0 0 1px #ffffff1a}
+.pc p{margin:0 0 6px;display:flex;align-items:center;gap:7px}.pc p i{font-style:normal;font-size:12px;font-weight:600;color:#c9ced8}
+.pc b{display:block;font:900 18px/1.15 GRDisplay,Arial Black,Arial,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.pc-t{min-width:0}.pc-t>span{display:block;margin-top:4px;font-size:13.5px;line-height:1.3;color:#c9ced8}
+.pc-k{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc-k a{height:44px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:14.5px;box-shadow:inset 0 0 0 1.5px #ffffff3d}.pc-k .pc-m{background:#fff;color:#0e0f12;box-shadow:none}
+@media (hover:hover){.pc-k a:hover{box-shadow:inset 0 0 0 1.5px #fff}.pc-k .pc-m:hover,.pt-b:hover{background:#dfe8ff}}
+@media (min-width:560px){.pt-s{display:block}.pt-w:after{content:" ·"}}
+@media (max-height:480px){.pt{height:32px}.pt-a img{width:22px;height:22px}.pt-b{height:24px}}
+/* режим 18+: переключатель в наборе и вопрос о возрасте */
+.r18{flex:none;width:48px;height:42px;border-radius:14px;background:var(--soft);color:#5b6a80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:900 13px/1 GRDisplay,Arial,sans-serif}
+.r18 i{width:26px;height:14px;border-radius:99px;background:#b4c0d0;position:relative;transition:background .16s}.r18 i:after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .16s}
+.r18.on{background:#fde5e6;color:var(--red)}.r18.on i{background:var(--red)}.r18.on i:after{transform:translateX(12px)}
+.a18{position:fixed;inset:0;z-index:75;background:#07142cd9;display:grid;place-items:center;padding:16px;animation:fade .15s}
+.a18-in{width:min(340px,100%);background:#fff;border-radius:24px;padding:22px 20px 18px;text-align:center;box-shadow:0 30px 90px #000a;animation:pk .25s cubic-bezier(.3,1.4,.5,1)}
+.a18-in em{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;border:5px solid var(--red);color:var(--red);font:900 21px/1 GRDisplay,Arial,sans-serif;margin-bottom:12px}
+.a18-in b{display:block;font:900 23px/1.15 GRDisplay,Arial,sans-serif}.a18-in>span{display:block;margin-top:6px;color:var(--muted);font-size:14.5px}
+.a18-in button{display:block;width:100%;min-height:48px;border-radius:15px;font-weight:700;margin-top:8px}.a18-in .pri{margin-top:16px}.a18-in .sec2{background:var(--soft);color:var(--navy)}
+@media (max-width:359px){.pk-h{gap:4px}.r18{width:42px}.tabs button{min-width:38px;padding:0 7px}}

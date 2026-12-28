@@ -38,7 +38,7 @@ function paint(){
   (w?items.slice(0,1):items).forEach(x=>l.append(card(x)));
 }
 const K={pic:'Картинка',stk:'Стикер из фото',gif:'Гифка',graf:'Рисунок'};
-let words=null;
+let words=null,adult=null;
 async function act(q,x,c,t){
   if(busy)return;busy=true;c.classList.add('go');$('act').classList.add('go');
   try{
@@ -48,7 +48,7 @@ async function act(q,x,c,t){
   }catch(e){c.classList.remove('go');say(e.message);}
   busy=false;$('act').classList.remove('go');
 }
-$('ok').onclick=()=>{const x=items[0];if(x)act({action:'approve',id:x.id,tag:words?words.value:''},x,$('list').firstChild,()=>'Одобрили. Карточка на стене и в «Народном».');};
+$('ok').onclick=()=>{const x=items[0];if(x)act({action:'approve',id:x.id,tag:words?words.value:'',x18:!!(adult&&adult.checked)},x,$('list').firstChild,()=>'Одобрили. Карточка на стене и в «Народном»'+(adult&&adult.checked?', видна в режиме 18+.':'.'));};
 $('no').onclick=()=>{const x=items[0];if(x)act({action:'remove',id:x.id},x,$('list').firstChild,()=>'Отклонили.');};
 function card(x){
   const c=el('article','it'),a=el('div','art'+(x.rc&&x.rc.k==='s'?' s':''));if(x.rc)a.innerHTML=W.recipe(x.rc);else if(/^data:image\//.test(x.img)){const i=el('img');i.src=x.img;i.alt='';a.append(i);}else a.textContent='Картинки нет';c.append(a);
@@ -58,15 +58,17 @@ function card(x){
   const f=el('input'),lb=el('label','','Подпись для поиска'),hs=el('div');f.placeholder='Например: котёнок';f.maxLength=120;f.value=x.tag||'';f.autocomplete='off';lb.append(f);
   const tags=()=>{hs.textContent='';const g=window.GRTags(f.value);if(g)hs.append(g);};
   if(x.tx)b.append(el('span','tx','На рисунке написано: «'+x.tx+'»'));b.append(lb,hs);
+  // метка 18+: мат в словах сервер находит сам, на рисунке без слов её ставит проверяющий
+  const ch=el('input'),cl=el('label','ch');ch.type='checkbox';ch.checked=!!x.x18;cl.append(ch,'18+ (есть мат)');b.append(cl);const auto=()=>{if(window.GRMat(f.value))ch.checked=true;};
   if(tab==='wait'){
-    words=f;if(mem.wid===x.id)f.value=mem.w;f.oninput=()=>{keep({wid:x.id,w:f.value});tags();};tags();
+    words=f;adult=ch;if(mem.wid===x.id){f.value=mem.w;if(typeof mem.x==='boolean')ch.checked=mem.x;}const sv=()=>keep({wid:x.id,w:f.value,x:ch.checked});f.oninput=()=>{auto();sv();tags();};ch.onchange=sv;tags();
     const r=el('div','two');b.append(r);
     B(r,'Позже','sm',()=>{if(busy||items.length<2)return;items.push(items.shift());paint();scrollTo(0,0);});
     B(r,'Убрать всё от автора','sm',()=>confirm('Убрать всё, что он прислал сегодня, и не принимать до завтра?')&&act({action:'removeAll',id:x.id},x,c,d=>'Убрали: '+d.n+'.'));
   }else{
     tags();const s=el('div','two');b.append(s);let sv;
-    B(s,'Сохранить','sm',async()=>{sv.disabled=true;try{const d=await api({action:'tag',id:x.id,tag:f.value});if(d.ok)x.tag=f.value=d.tag;say(d.ok?(x.tag?'Подпись сохранена: и в поиске, и под картинкой.':'Подпись убрана.'):'Карточки уже нет на стене.');tags();}catch(e){say(e.message);}sv.disabled=f.value===x.tag;});
-    sv=s.firstChild;sv.disabled=true;f.oninput=()=>{tags();sv.disabled=f.value===(x.tag||'');};
+    B(s,'Сохранить','sm',async()=>{sv.disabled=true;try{const d=await api({action:'tag',id:x.id,tag:f.value,x18:ch.checked});if(d.ok){x.tag=f.value=d.tag;x.x18=ch.checked;}say(d.ok?'Сохранили: и в поиске, и под картинкой.'+(x.x18?' Видно в режиме 18+.':''):'Карточки уже нет на стене.');tags();}catch(e){say(e.message);}same();});
+    sv=s.firstChild;const same=()=>{sv.disabled=f.value===(x.tag||'')&&ch.checked===!!x.x18;};same();f.oninput=()=>{auto();tags();same();};ch.onchange=same;
     B(s,'Снять со стены','sm rd',()=>confirm('Снять отовсюду? Картинка удалится насовсем.')&&act({action:'remove',id:x.id},x,c,()=>'Сняли.'));
   }
   return c;
@@ -76,7 +78,7 @@ const DM=[],DEMO_RC=[{k:'s',c:'goose',e:'angry',t:'Когда?'},{k:'c',b:'brick
 if(DEMO){const z=/[?&]w=(\d{3})\b/.exec(location.search);if(z)document.documentElement.style.zoom=innerWidth/z[1];} // ширина телефона в широком окне
 function demo(b){
   if(!DM.length){const v=document.createElement('canvas');v.width=v.height=480;const g=v.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,480,480);g.lineWidth=14;g.strokeStyle='#c9252c';g.beginPath();g.arc(240,240,150,0,7);g.stroke();
-    DEMO_RC.forEach((rc,i)=>DM.push({id:'d'+i,rc,k:'rc',at:Date.now()-i*9e4,uses:i,rep:0}));DM.splice(1,0,{id:'g',k:'graf',tag:'красный круг',tx:'кто последний',img:v.toDataURL('image/jpeg'),at:Date.now(),uses:0,rep:0});}
+    DEMO_RC.forEach((rc,i)=>DM.push({id:'d'+i,rc,k:'rc',at:Date.now()-i*9e4,uses:i,rep:0}));DM.push({id:'m',rc:{k:'s',c:'cat',e:'wow',t:'Охуеть'},x18:true,k:'rc',at:Date.now(),uses:0,rep:0});DM.splice(1,0,{id:'g',k:'graf',tag:'красный круг',tx:'кто последний',img:v.toDataURL('image/jpeg'),at:Date.now(),uses:0,rep:0});}
   if(b.action==='list')return {items:b.status==='wait'?DM.filter(x=>!x.done):DM.filter(x=>x.done===1)};
   if(b.action==='tag')return {ok:true,tag:b.tag.trim()};
   if(b.id)DM.find(x=>x.id===b.id).done=b.action==='approve'?1:2;

@@ -40,6 +40,11 @@ const fs=()=>db;fs.FieldValue={increment:INC,delete:()=>DEL,serverTimestamp:()=>
 const admin={firestore:fs,auth:()=>({verifyIdToken:async t=>t==='boss'?{email:'owner@example.com',email_verified:true}:t==='other'?{email:'x@y.z',email_verified:true}:Promise.reject(new Error('bad'))})};
 let clock=1798000000000,asked='';
 {const L=require('../functions/wall-card').LISTS,W=globalThis.GRWall||(require('../dist/wall-art.js'),globalThis.GRWall),eq=(a,b,n)=>assert.deepStrictEqual([...a].sort(),[...b].sort(),n);eq(L.PROP,W.PROPS.map(p=>p[0]),'вещи');eq(L.BG,W.BG,'фоны');eq(L.FX,W.FX,'эффекты');}
+// 18+: один и тот же фильтр у сервера и у страницы; у готовых стикеров матные ровно те, что в теме «Без цензуры»
+{const fs=require('fs'),mat=require('../functions/wall-mat');assert.strictEqual(fs.readFileSync(__dirname+'/../functions/wall-mat.js','utf8'),fs.readFileSync(__dirname+'/../dist/wall-mat.js','utf8'),'wall-mat.js разошлись');
+  W.STICKERS.concat(W.GIFS).forEach(x=>assert.strictEqual(mat(x.text)||mat(x.tag),x.th==='mat',x.id+' '+x.text));
+  'хуй хуй! х*й п***ц бл*ть бля нахуй похуй охуеть Охуеть! пиздец пиздатый ебать ёбаный заебись долбоёб уёбок съебись ниёбет невъебенный мудак сука суки сучка хутин пхн нахер херня xyй пидор'.split(' ').concat(['хутин пуй','х у й','#пиздец','птн пхн']).forEach(x=>assert(mat(x),x));
+  'хулиган екатеринбург себе тебе требует хлеб обед небо учёба мандарин мандат сухую плохую страхуй психую бляшка блюдо сукно мудрый херсон херувим звезда поезд рубля корабля употреблять победа дебил вебинар барсук худой хутор хобби скипидар голубь эхуе ебитда волшебник лебедь паук наука нахимов еле а.. к..? 18+ 15м² (хх) :)'.split(' ').forEach(x=>assert(!mat(x),x));}
 const crypto=require('crypto');const RSA=crypto.generateKeyPairSync('rsa',{modulusLength:2048}),RSA2=crypto.generateKeyPairSync('rsa',{modulusLength:2048}),b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const ghTok=(over,key)=>{const s=clock/1000,p=b64({alg:'RS256',kid:'k1'})+'.'+b64(Object.assign({iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',nbf:s-5,exp:s+300,repository_id:'1505080437',repository_owner_id:'249054812',job_workflow_ref:'ainexdaniel-afk/gosrasstrel/.github/workflows/wall-moderation.yml@refs/heads/main'},over));return p+'.'+crypto.sign('RSA-SHA256',Buffer.from(p),(key||RSA).privateKey).toString('base64url');};
 const kfetch=async u=>{if(u.includes('jwks'))return {ok:true,json:async()=>({keys:[Object.assign(RSA.publicKey.export({format:'jwk'}),{kid:'k1',alg:'RS256'})]})};asked=u;return {ok:true,json:async()=>({result:true,data:{has_next:true,data:[
@@ -120,6 +125,13 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   assert((await adm({action:'tag',id:kt,tag:''})).o.ok);assert.strictEqual(store.get('wall-test/'+kr).u['u:'+kt].length,3);await adm({action:'remove',id:kt});assert(!(await adm({action:'tag',id:kt,tag:'x'})).o.ok);
   // проверяющий не прислал своих слов: подпись автора остаётся
   clock+=61000;r=await send({d64:dirty.toString('base64'),k:'graf',tag:'ёжик',d:dev(22)},'20.0.0.3');const ez=r.o.id;assert((await gh({action:'approve',id:ez})).o.ok);assert.strictEqual(store.get('wall-test-memes/'+ez).tag,'ёжик');await adm({action:'remove',id:ez});
+  // 18+: мат в карточке отмечается сам, проверяющий может поставить и снять метку, живая карточка меняется и в записях
+  {const card=async(rc,tag,d,ip)=>{clock+=61000;const z=(await send({rc,tag,d:dev(d)},ip)).o;assert(z.ok,JSON.stringify(z));return z.id;},it=async id=>{clock+=61000;return (await G({lib:'1'})).o.items.find(x=>x.id===id);},pst=async id=>(await G({before:String(clock+1)})).o.items.find(x=>x.it[0]==='u:'+id).u['u:'+id];
+    const a=await card({k:'s',c:'goose',e:'angry',t:'Охуеть'},'гусь',40,'30.0.0.1');assert.strictEqual((await adm({action:'list'})).o.items.find(x=>x.id===a).x18,true);assert((await gh({action:'approve',id:a})).o.ok);assert.strictEqual((await it(a)).m,1);assert.strictEqual((await pst(a))[6],1);
+    const c=await card({k:'s',c:'goose',e:'angry',t:'Когда?'},'',41,'30.0.0.2');assert.strictEqual((await adm({action:'list'})).o.items.find(x=>x.id===c).x18,false);assert((await adm({action:'approve',id:c,tag:'',x18:false})).o.ok);assert.strictEqual((await it(c)).m,0);assert.strictEqual((await pst(c)).length,4);
+    assert((await adm({action:'tag',id:c,tag:'',x18:true})).o.x18);assert.strictEqual((await pst(c))[6],1);assert((await adm({action:'tag',id:c,tag:'гусь',x18:false})).o.ok);assert.deepStrictEqual((await pst(c)).slice(4),[0,'гусь']);
+    assert((await adm({action:'tag',id:a,tag:'гусь',x18:false})).o.ok);assert.strictEqual((await pst(a))[6],0,'метку сняли вручную');
+    for(const x of [a,c])await adm({action:'remove',id:x});}
   // закрытая стена, удаление записи, запрет на день, отдельная боевая лента
   // толпа: одновременные записи получают разные номера подряд и все попадают на стену
   clock+=61000;{const was=(await G()).o,rs=await Promise.all(Array.from({length:130},(_,i)=>post({it:['s'+(i+1)],d:dev('crowd'+i)},'10.0.'+(i%9)+'.'+i)));assert(rs.every(x=>x.o.ok));
@@ -129,5 +141,13 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   r=await send({d64:dirty.toString('base64'),k:'graf',d:dev(8)},'8.8.8.8');assert.strictEqual(r.o.k,'graf');r=await adm({action:'removeAll',id:r.o.id});assert.strictEqual(r.o.n,1);clock+=61000;assert.strictEqual((await send({d64:dirty.toString('base64'),k:'graf',d:dev(8)},'8.8.8.8')).o.error,'ban');
   assert.strictEqual((await call('GET',{})).o.items.length,0);assert((await G({after:'5'})).o.reset);assert(Array.isArray((await G({before:String(clock)})).o.items));assert.strictEqual((await adm({action:'getcfg'})).o.wait,0);
   assert((await post({it:['c1','c'+NCITY],d:dev(77)},'7.7.7.7')).o.ok); // города
+  // партнёр: между карточками не меньше 30 записей и 15 минут, рядом с объявлением портала не встаёт, место одно у всех
+  for(const [step,cnt,min,max] of [[12e3,900,10,13],[60e3,200,5,7],[6e5,120,3,4]]){ // пять записей в минуту, одна в минуту, одна в десять минут
+    clock+=36e5;const ads=[];let lastN=0,lastAt=0,l;
+    for(let i=0;i<cnt;i++){clock+=step;l=(await post({it:['s1'],d:dev(1000+i%60)},'6.6.'+(i%250)+'.6')).o.item;assert(l,'запись '+i);if(l.ad){ads.push(l);}}
+    ads.forEach((x,i)=>{assert(x.n%12>=3&&x.n%12<=9);if(i){assert(x.n-ads[i-1].n>=30,'записи');assert(x.at-ads[i-1].at>=9e5,'время');assert.strictEqual(x.ad,ads[i-1].ad+1);}});
+    assert(ads.length>=min&&ads.length<=max,step+': '+ads.length);
+    clock+=60e3;const f=(await G({before:String(ads[ads.length-1].at+1)})).o.items;assert.strictEqual(f.find(x=>x.id===ads[ads.length-1].id).ad,ads[ads.length-1].ad);}
+  {clock+=36e5;const rs=await Promise.all(Array.from({length:200},(_,i)=>post({it:['s1'],d:dev(3000+i)},'5.5.'+(i%200)+'.5')));assert.strictEqual(rs.filter(x=>x.o.item&&x.o.item.ad).length,1,'залп: одна карточка');}
   console.log('Стена: все проверки прошли, стикеров '+NST+', гифок '+NGIF);
 })().catch(e=>{console.error(e);process.exit(1);});

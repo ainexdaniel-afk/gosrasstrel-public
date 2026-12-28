@@ -17,6 +17,7 @@
 const crypto=require('crypto');
 const {cleanMedia}=require('./wall-media');
 const {cleanCard}=require('./wall-card');
+const mat=require('./wall-mat');
 const ADMINS=['owner@example.com'];
 const AVATARS=new Set('goose brick penguin omsk list capy mayo pigeon printer berry banana cat router canister jacket cake airfryer plane champ cactus robot kettle alien tea mandarin frog pelmen ghost owl battery popper slipper snow tree bulb ficus tv fridge rub phone clock stamp bear fish elephant ikra bus window dog ticket znak'.split(' '));
 const NST=654,NGIF=285,NCITY=129,PAGE=30,KEEP=15*60e3,TICK=5000;
@@ -25,7 +26,16 @@ const GAP=15e3,MGAP=60e3,SHARDS=10;
 const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:100,mday:2000,wait:400};
 // кому GitHub может подписать право на проверку очереди: номер репозитория, владелец, один файл процесса, ветки main и stena (вторая только для теста)
 const GH={iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',repo:'1505080437',owner:'249054812',wf:/^ainexdaniel-afk\/gosrasstrel\/\.github\/workflows\/wall-moderation\.yml@refs\/heads\/(main|stena|wall-check)$/};
+const PXN='qKSenXm2X3fbfYZLIuYR'; // рисунок «птн пхн», одобренный до появления метки 18+
 const MAXIMG=900*1024,HIDE_AT=3,HIDE_AT_OK=15;
+
+// карточка партнёра в ленте: между двумя не меньше ADN записей и не меньше ADT времени сразу; не ближе трёх записей к объявлению портала (они через 12)
+const ADN=30,ADT=15*60e3;
+/* номер карточки пишется в саму запись, поэтому у всех она стоит на одном месте и не прыгает; M — счётчики до этой записи, ответ дописывается к ним */
+function advert(M,doc){
+  const z=doc.n%12;if(z<3||z>9||doc.n-(M.adN||0)<ADN||doc.pubAt-(M.adAt||0)<ADT)return null;
+  doc.ad=(M.adK||0)+1;return {adN:doc.n,adAt:doc.pubAt,adK:doc.ad};
+}
 
 module.exports=function(admin,onRequest,opt){
   opt=opt||{};
@@ -51,7 +61,7 @@ module.exports=function(admin,onRequest,opt){
     s.salt={day,v};return v;
   }
   const mac=(k,s)=>crypto.createHmac('sha256',k).update(s).digest('hex').slice(0,24);
-  const pub=(id,x)=>{const o={id,n:x.n,av:x.av,at:x.pubAt,l:x.likes||0,it:x.it||[]};if(x.u)o.u=x.u;if(x.re)o.re=x.re;return o;};
+  const pub=(id,x)=>{const o={id,n:x.n,av:x.av,at:x.pubAt,l:x.likes||0,it:x.it||[]};if(x.u)o.u=x.u;if(x.re)o.re=x.re;if(x.ad)o.ad=x.ad;return o;};
 
   /* ---------- лента в памяти: первая загрузка — последние записи, дальше только изменённые документы ---------- */
   async function sync(t){
@@ -74,9 +84,9 @@ module.exports=function(admin,onRequest,opt){
   // метка для следующего запроса округлена, чтобы у всех читателей был один адрес и отвечал CDN
   const cursor=s=>Math.floor((s.at-8000)/TICK)*TICK;
   async function lib(t){
-    const s=S(t);if(s.lib&&now()-s.libAt<20000)return s.lib;
-    const snap=await memes(t).orderBy('liveAt','desc').limit(150).get();
-    s.lib=snap.docs.map(d=>{const x=d.data();const o={id:d.id,w:x.w,h:x.h,k:x.k,c:x.uses||0};if(x.rc)o.rc=x.rc;if(x.tag)o.g=x.tag;if(x.tx)o.t=x.tx;return o;});s.libAt=now();return s.lib;
+    const s=S(t);if(s.lib&&now()-s.libAt<60000)return s.lib;
+    const snap=await memes(t).orderBy('liveAt','desc').limit(400).get();
+    s.lib=snap.docs.map(d=>{const x=d.data();const o={id:d.id,w:x.w,h:x.h,k:x.k,c:x.uses||0};if(x.rc)o.rc=x.rc;if(x.tag)o.g=x.tag;if(x.tx)o.t=x.tx;if(typeof x.x18==='boolean')o.m=x.x18?1:0;return o;});s.libAt=now();return s.lib;
   }
 
   async function keys(t,fresh){ // ключ KLIPY и секрет подписи лежат только на сервере
@@ -120,7 +130,7 @@ module.exports=function(admin,onRequest,opt){
       res.set('Cache-Control','public, max-age=10, s-maxage=10');res.json(o);return;
     }
     if(q.gif!==undefined){await klipy(t,req,res);return;}
-    if(q.lib){res.set('Cache-Control','public, max-age=20, s-maxage=30');res.json({items:await lib(t)});return;}
+    if(q.lib){res.set('Cache-Control','public, max-age=20, s-maxage=60');res.json({items:await lib(t)});return;}
     if(q.before){
       const b=Number(q.before);if(!(b>0)){res.status(400).json({error:'before'});return;}
       const snap=await col(t).where('pubAt','<',b).orderBy('pubAt','desc').limit(PAGE).get();
@@ -172,7 +182,7 @@ module.exports=function(admin,onRequest,opt){
     if(!extra)return enqueue(t,doc);
     const ref=col(t).doc(),mref=sys(t).doc('meta');
     await db.runTransaction(async tx=>{const m=await tx.get(mref),M=m.exists?m.data():{},e=await extra.read(tx,M);
-      doc.n=(M.n||0)+1;const nm={n:doc.n,live:(M.live||0)+1};extra.write(tx,M,nm,ref.id,e);
+      delete doc.ad;doc.n=(M.n||0)+1;const nm=Object.assign({n:doc.n,live:(M.live||0)+1},advert(M,doc));extra.write(tx,M,nm,ref.id,e);
       tx.set(mref,nm,{merge:true});tx.set(ref,doc);});
     return shown(t,ref.id,doc);
   }
@@ -188,8 +198,8 @@ module.exports=function(admin,onRequest,opt){
     while(L.q.length){
       const b=L.q.splice(0,100),mref=sys(t).doc('meta');
       try{
-        await db.runTransaction(async tx=>{const m=await tx.get(mref),M=m.exists?m.data():{};b.forEach((x,i)=>{x.doc.n=(M.n||0)+1+i;});
-          tx.set(mref,{n:(M.n||0)+b.length,live:(M.live||0)+b.length},{merge:true});b.forEach(x=>{tx.set(x.ref,x.doc);});});
+        await db.runTransaction(async tx=>{const m=await tx.get(mref),M=m.exists?m.data():{},A={};b.forEach((x,i)=>{delete x.doc.ad;x.doc.n=(M.n||0)+1+i;Object.assign(A,advert(Object.assign({},M,A),x.doc));});
+          tx.set(mref,Object.assign({n:(M.n||0)+b.length,live:(M.live||0)+b.length},A),{merge:true});b.forEach(x=>{tx.set(x.ref,x.doc);});});
         b.forEach(x=>x.ok(shown(t,x.ref.id,x.doc)));
       }catch(e){b.forEach(x=>x.no(e));}
     }
@@ -221,8 +231,10 @@ module.exports=function(admin,onRequest,opt){
 
   /* подпись для поиска: только слова; ссылки, ники и длинные номера выбрасываем, решётки ставит страница */
   const words=(v,n)=>String(v||'').slice(0,400).replace(/\S*[@\/\\]\S*|[^\s.]+\.(?:[a-z]{2,}|рф|рус)(?![\p{L}])\S*/giu,' ').replace(/[^\p{L}\p{N} \-]/gu,' ').replace(/\d[\d \-]{5,}\d/g,' ').replace(/\s+/g,' ').trim().slice(0,n).trim();
-  /* описание карточки в записи: ширина, высота, вид, рецепт, запас под адрес у автора, подпись */
-  const desc=(x,g)=>g?[x.w,x.h,x.k,x.rc||0,0,g]:x.rc?[x.w,x.h,x.k,x.rc]:[x.w,x.h,x.k];
+  /* описание карточки в записи: ширина, высота, вид, рецепт, запас под адрес у автора, подпись, метка 18+ (1 — с матом, 0 — проверяющий снял метку; нет её — страница смотрит по словам) */
+  const desc=(x,g)=>x.x18||x.x18===false&&matIn(x,g)?[x.w,x.h,x.k,x.rc||0,0,g||'',x.x18?1:0]:g?[x.w,x.h,x.k,x.rc||0,0,g]:x.rc?[x.w,x.h,x.k,x.rc]:[x.w,x.h,x.k];
+  /* есть ли мат: в подписи, на карточке из редактора или в надписи на рисунке */
+  const matIn=(x,g)=>mat([g,x.tx].concat(x.rc?(x.rc.k==='s'?x.rc.t:x.rc.t.map(z=>z.t)):[]).filter(Boolean).join(' . '));
 
   async function meme(t,req,res,b){
     if(!DEVRE.test(String(b.d||''))){res.status(400).json({error:'d'});return;}
@@ -317,22 +329,22 @@ module.exports=function(admin,onRequest,opt){
     if(b.action==='list'){
       const snap=b.status==='live'?await memes(t).orderBy('liveAt','desc').limit(60).get():await memes(t).where('status','==','wait').limit(40).get();
       const items=await Promise.all(snap.docs.map(async d=>{const x=d.data(),i=x.rc?{exists:false}:await imgs(t).doc(d.id).get();
-        return {id:d.id,k:x.k,rc:x.rc||null,tag:x.tag||'',tx:x.tx||'',w:x.w,h:x.h,at:x.at,av:x.av,status:x.status,uses:x.uses||0,rep:(x.rep||[]).length,img:i.exists?'data:'+i.data().mime+';base64,'+Buffer.from(i.data().b).toString('base64'):''};}));
+        return {id:d.id,k:x.k,rc:x.rc||null,tag:x.tag||'',tx:x.tx||'',x18:typeof x.x18==='boolean'?x.x18:matIn(x,x.tag)||d.id===PXN,w:x.w,h:x.h,at:x.at,av:x.av,status:x.status,uses:x.uses||0,rep:(x.rep||[]).length,img:i.exists?'data:'+i.data().mime+';base64,'+Buffer.from(i.data().b).toString('base64'):''};}));
       if(b.status!=='live')items.sort((x,y)=>x.at-y.at);res.json({items});return;
     }
     const id=String(b.id||'');if(!IDRE.test(id)){res.status(400).json({error:'id'});return;}
     if(b.action==='approve'){ // мем уходит в «Народное», проверяющий может дать ему слова для поиска и один раз публикуется на стене от аватарки автора
       const ref=memes(t).doc(id),d=await ref.get();if(!d.exists||d.data().status!=='wait'){res.json({ok:false});return;}
-      const x=d.data(),n0=now(),g=typeof b.tag==='string'?words(b.tag,120):x.tag||'',doc={av:x.av,status:'live',pubAt:n0,mod:n0,likes:0,it:['u:'+id],u:{['u:'+id]:desc(x,g)},us:[id],a:x.a};
+      const x=d.data(),n0=now(),g=typeof b.tag==='string'?words(b.tag,120):x.tag||'';x.x18=typeof b.x18==='boolean'?b.x18:matIn(x,g);const doc={av:x.av,status:'live',pubAt:n0,mod:n0,likes:0,it:['u:'+id],u:{['u:'+id]:desc(x,g)},us:[id],a:x.a};
       await publish(t,doc,{read:async tx=>{const y=await tx.get(ref);if(!y.exists||y.data().status!=='wait')throw new Error('state');},
-        write:(tx,M,nm)=>{nm.wait=Math.max(0,(M.wait||0)-1);const up={status:'live',liveAt:n0,okd:true,by:u.bot?'claude':'admin',rep:[],uses:(x.uses||0)+1,tag:g};tx.update(ref,up);if(!x.rc)tx.update(imgs(t).doc(id),{pub:true});}});
+        write:(tx,M,nm)=>{nm.wait=Math.max(0,(M.wait||0)-1);const up={status:'live',liveAt:n0,okd:true,by:u.bot?'claude':'admin',rep:[],uses:(x.uses||0)+1,tag:g,x18:x.x18};tx.update(ref,up);if(!x.rc)tx.update(imgs(t).doc(id),{pub:true});}});
       S(t).lib=null;res.json({ok:true});return;
     }
     if(b.action==='tag'){ // поправить подпись у карточки, которая уже на стене: меняется и в поиске, и под картинкой в последних записях
       const ref=memes(t).doc(id),d=await ref.get(),g=words(b.tag,120);if(!d.exists||d.data().status!=='live'){res.json({ok:false});return;}
-      const x=d.data();await ref.update({tag:g});const snap=await col(t).where('us','array-contains',id).limit(300).get();
+      const x=d.data();if(typeof b.x18==='boolean')x.x18=b.x18;else if(matIn(x,g))x.x18=true;await ref.update(Object.assign({tag:g},typeof x.x18==='boolean'?{x18:x.x18}:{}));const snap=await col(t).where('us','array-contains',id).limit(300).get();
       for(const p of snap.docs){const y=p.data();if(y.status==='live')await col(t).doc(p.id).update({u:Object.assign({},y.u,{['u:'+id]:desc(x,g)}),mod:now()});}
-      S(t).lib=null;res.json({ok:true,tag:g});return;
+      S(t).lib=null;res.json({ok:true,tag:g,x18:!!x.x18});return;
     }
     if(b.action==='remove'){res.json({ok:await drop(t,id)});return;}
     if(b.action==='removeAll'){ // всё, что сегодня прислал тот же человек, и запрет до конца дня
