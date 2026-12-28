@@ -4,6 +4,9 @@
    Обычный сайт не меняется: тема только подменяет тексты и добавляет стиль, реклама и спонсоры не трогаются. */
 (function(){
 'use strict';
+/* 28.12 по слову автора: «Платформа 9¾» в архиве (ветка archive/platforma-9-34). Режим выключен: ни кнопки, ни совы, ни ?magic=1. Голоса и счётчики на сервере остаются. Чтобы вернуть, убрать этот блок и вернуть подключение в index.html. */
+try{localStorage.removeItem('gr-magic');sessionStorage.removeItem('gr-magic-anim');}catch(e){}
+window.GR_MAGIC=false;document.documentElement.classList.remove('magic','mg-cover');return;
 var q=new URLSearchParams(location.search).get('magic');
 var TEST=/gosrasstrel-test|localhost|127\.0\.0\.1/.test(location.hostname);
 function lsg(k){try{return localStorage.getItem(k);}catch(e){return null;}}
