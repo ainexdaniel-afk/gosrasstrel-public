@@ -18,9 +18,13 @@ const gi=cleanMedia(GIF);assert(gi&&gi.mime==='image/gif'&&gi.frames===1&&!gi.bu
 
 /* ---- набор: номера сервера и страницы совпадают ---- */
 require('../dist/wall-art.js');require('../dist/wall-lib.js');const W=globalThis.GRWall,SRC=require('fs').readFileSync(__dirname+'/../functions/wall.js','utf8');
-const NST=+/NST=(\d+)/.exec(SRC)[1],NGIF=+/NGIF=(\d+)/.exec(SRC)[1];assert.strictEqual(W.STICKERS.length,NST);assert.strictEqual(W.GIFS.length,NGIF);
+const NST=+/NST=(\d+)/.exec(SRC)[1],NGIF=+/NGIF=(\d+)/.exec(SRC)[1];assert.strictEqual(W.STICKERS.length,NST);
 const AV=/new Set\('([^']*)'/.exec(SRC)[1].split(' ');assert.deepStrictEqual(AV.slice().sort(),W.CHARS.map(x=>x.id).sort());
 require('../dist/wall-cities.js');const NCITY=+/NCITY=(\d+)/.exec(SRC)[1];assert.strictEqual(W.CITIES.length,NCITY);assert.strictEqual(new Set(W.CITIES.map(x=>x.text)).size,NCITY);assert.strictEqual(W.STICKERS.length,NST+NCITY);
+/* слова и новые гифки: номера подряд, подписи не повторяются, у каждого слова своя картинка */
+require('../dist/wall-words.js');const NWORD=+/NWORD=(\d+)/.exec(SRC)[1],WW=W.WORDS.concat(W.EXTRA);assert.strictEqual(WW.length,NWORD);WW.forEach((x,i)=>assert.strictEqual(x.id,'w'+(i+1)));assert.strictEqual(W.GIFS.length,NGIF);W.GIFS.forEach((x,i)=>assert.strictEqual(x.id,'g'+(i+1)));
+assert.strictEqual(new Set(W.WORDS.map(x=>x.text)).size,W.WORDS.length);assert.strictEqual(new Set(W.WORDS.map(x=>x.ch+x.ex)).size,W.WORDS.length);
+W.SECT.forEach(s=>s.l.forEach(x=>assert(x&&W.ST[x.id]===x&&x.th!=='mat',s.n)));W.STICKERS.filter(x=>x.th==='slo').forEach(x=>assert(W.SECT.some(s=>s.l.includes(x)),'слово без раздела: '+x.text));
 W.STICKERS.forEach(x=>{assert(W.CH[x.ch]&&x.text&&W.sticker(x.id).length>500,x.id);});W.GIFS.forEach(x=>assert(x.ch.split('+').every(z=>W.CH[z])&&W.gif(x.id).length>500,x.id));
 
 /* ---- база-заглушка ---- */

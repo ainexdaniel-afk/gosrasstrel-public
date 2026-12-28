@@ -205,7 +205,7 @@ function gif(id){
   var chars=cs.map(function(c,i){var x=120-60*sz+(i-(n-1)/2)*gap,y=(n===1?18:n===2?34:52);return '<g transform="translate('+x.toFixed(1)+' '+y+') scale('+sz+')"><g class="an-'+g.an+(n>1?' d'+i:'')+'">'+B[CH[c]?c:'brick'](es[i]||es[0])+'</g></g>';}).join('');
   var L=split(g.text,17),m=Math.max.apply(null,L.map(function(x){return x.length;})),fs=Math.min(24,226/(m*.745));
   var cap=L.map(function(t,i){return '<text x="120" y="'+(172-(L.length-1-i)*fs*1.02).toFixed(1)+'" text-anchor="middle" font-family="GRDisplay,Impact,Arial,sans-serif" font-weight="900" font-size="'+fs.toFixed(1)+'" fill="#fff" stroke="#0b1220" stroke-width="6" stroke-linejoin="round" paint-order="stroke">'+esc(t)+'</text>';}).join('');
-  var back=g.fx==='load'||g.fx==='stampx'||g.fx==='oks'||g.fx==='rain'||g.fx==='snow'||g.fx==='zzz'||g.fx==='fire';
+  var back=g.fx==='load'||g.fx==='stampx'||g.fx==='oks'||g.fx==='rain'||g.fx==='snow'||g.fx==='zzz'||g.fx==='fire'||(FX[g.fx]||0).top;
   var fx=g.fx&&FX[g.fx]?FX[g.fx]():'';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" class="gif" role="img" aria-label="Гифка: '+esc(g.text.toLowerCase()).replace(/"/g,'')+'">'+(BG[g.bg]||BG.sun)()+(back?'':fx)+chars+(back?fx:'')+cap+'</svg>';
 }
@@ -270,5 +270,5 @@ function recipe(r){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" class="gif" role="img" aria-label="Карточка: '+esc((r.t||[]).map(function(o){return o.t;}).join(' ').toLowerCase()).replace(/"/g,'')+'">'+(BG[r.b]||BG.sun)()+(top?'':fx)+ch+(top?fx:'')+tx+'</svg>';
 }
 var INK=['#ffffff','#ffd23f','#ff5a5f','#7fe08a','#6fd0ff','#ff9dc2','#ff9a3c','#c9a6ff','#d8e2f0','#0b1220'];
-root.GRWall={kit:{B:B,K:K,el:el,rc:rc,pa:pa,ln:ln,face:face,blush:blush},recipe:recipe,phraseSize:phraseSize,PROPS:PROPS,prop:prop,PAL:PAL,INK:INK,CHARS:ORDER.map(function(r){return CH[r[0]];}),CH:CH,ST:{},GF:{},BG:BK,FX:Object.keys(FX),avatar:avatar,body:body,sticker:sticker,gif:gif};
+root.GRWall={kit:{B:B,K:K,el:el,rc:rc,pa:pa,ln:ln,face:face,blush:blush,BG:BG,FX:FX},recipe:recipe,phraseSize:phraseSize,PROPS:PROPS,prop:prop,PAL:PAL,INK:INK,CHARS:ORDER.map(function(r){return CH[r[0]];}),CH:CH,ST:{},GF:{},BG:BK,FX:Object.keys(FX),avatar:avatar,body:body,sticker:sticker,gif:gif};
 })(typeof window!=='undefined'?window:globalThis);

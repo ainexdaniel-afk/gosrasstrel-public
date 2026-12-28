@@ -368,6 +368,7 @@ html,body{max-width:100%;overflow-x:hidden}
 /* вкладки категорий и справка поверх */
 .ptabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 12px;padding:2px}
 .ptabs::-webkit-scrollbar{display:none}
+@media (hover:hover) and (pointer:fine){.ptabs{flex-wrap:wrap}} /* мышью вбок не листается, поэтому на компьютере все вкладки видны сразу */
 .ptab{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;font:700 14px GRInter,Arial,sans-serif;cursor:pointer;white-space:nowrap}
 .ptab em{font-style:normal;font-size:12px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#eef1f6;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
 .ptab.has em{background:#e3f4ea;color:#1a8a4a}

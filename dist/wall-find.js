@@ -29,8 +29,9 @@ function word(q,qs,w,ws){
   var m=q.length>=8?2:q.length>=4?1:0;if(m){var d=dist(q,w,m);if(d<=m)return 5-d*1.5;if(w.length>q.length+1&&q.length>=5&&dist(q,w.slice(0,q.length),1)<=1)return 3;}
   return 0;
 }
+var low=function(t){return String(t||'').toLowerCase().trim();};
 function index(list){
-  var docs=list.map(function(x){var c=norm(x.text),t=norm([x.tag,x.names].join(' '));function pack(s){return s?s.split(' ').map(function(w){return [w,stem(w)];}):[];}return {x:x,c:c,cap:pack(c),tag:pack(t)};});
+  var docs=list.map(function(x){var c=norm(x.text),t=norm([x.tag,x.names].join(' '));function pack(s){return s?s.split(' ').map(function(w){return [w,stem(w)];}):[];}return {x:x,c:c,low:low(x.text),city:/^c\d/.test(x.id||x.x),cap:pack(c),tag:pack(t)};});
   function one(q){
     var ws=norm(q).split(' ').filter(Boolean);if(!ws.length)return [];var full=ws.join(' '),k=ws.filter(function(w){return !STOP[w];});if(k.length)ws=k;
     var qs=ws.map(function(w){return [w,stem(w)];}),r=[];
@@ -41,7 +42,7 @@ function index(list){
         for(j=0;j<d.tag.length;j++){v=word(p[0],p[1],d.tag[j][0],d.tag[j][1])*.72;if(v>b)b=v;}
         if(b<2.2&&syn[p[1]]){var s=syn[p[1]];for(j=0;j<s.length&&b<2;j++){if(d.cap.some(function(z){return z[1]===s[j];}))b=2;else if(d.tag.some(function(z){return z[1]===s[j];}))b=Math.max(b,1.6);}}
         if(b){hit++;sum+=b;if(b>best)best=b;}});
-      if(!hit)return;if(d.c===full)sum+=14;else if(d.c.indexOf(full)===0)sum+=4;
+      if(!hit)return;if(d.c===full)sum+=d.low===low(q)?14.5:14;else if(d.c.indexOf(full)===0)sum+=d.city?5:4;
       r.push([hit/qs.length,sum-d.cap.length*.12,i,d.x,best]);});
     var all=r.filter(function(z){return z[0]===1;});if(!all.length)all=r.filter(function(z){return z[4]>=4;});
     return all.sort(function(a,b){return b[0]-a[0]||b[1]-a[1]||a[2]-b[2];});
@@ -52,7 +53,24 @@ function index(list){
     return r.map(function(z){return z[3];});
   };
 }
+/* фраза целиком: «я говорю правду» раскладывается на стикеры-слова. Сначала самые длинные подписи, потом слово в любой форме.
+   phrase(список) -> f(запрос) -> {l:[элементы по порядку], miss:[слова, для которых стикера нет]}. Слова из набора «Слова» важнее одинаковых в других темах */
+function phrase(list){
+  var by={},one=[];list.forEach(function(x){var c=norm(x.text);if(!c||x.g||x.n)return;var o={x:x,w:/^w\d/.test(x.id||x.x)||x.th==='slo'?1:0,q:/\?/.test(x.text)?1:0,l:low(x.text)};(by[c]=by[c]||[]).push(o);if(c.indexOf(' ')<0)one.push([c,stem(c),o]);});
+  return function(q){
+    var ask=/\?\s*$/.test(q),raw=low(q).split(/[^0-9a-zа-яё]+/).filter(Boolean),ws=raw.map(function(w){return norm(w);}),l=[],miss=[],i=0;
+    function fit(o,t){return o.w*2+(o.l.replace(/[^0-9a-zа-яё ]/g,'')===t?1:0)+(o.q&&!ask?-1.5:0);}
+    while(i<ws.length){
+      var n=Math.min(4,ws.length-i),hit=null;
+      for(;n>0&&!hit;n--){var a=by[ws.slice(i,i+n).join(' ')],t=raw.slice(i,i+n).join(' ');if(a)hit=a.slice().sort(function(u,v){return fit(v,t)-fit(u,t);})[0];if(hit)break;}
+      if(hit){l.push(hit.x);i+=n;continue;}
+      var b=0,bx=null,s=stem(ws[i]);if(ws[i].length>3)one.forEach(function(o){var v=word(ws[i],s,o[0],o[1]);if(v<8)return;v+=o[2].w*.5-(o[2].q&&!ask?.4:0);if(v>b){b=v;bx=o[2].x;}});
+      if(bx)l.push(bx);else miss.push(raw[i]);i++;
+    }
+    return {l:l,miss:miss};
+  };
+}
 /* хэштеги под картинкой: до трёх слов подписи, вместе не длиннее строки */
 function tags(t,max,len){var r=[],n=0;String(t||'').toLowerCase().split(/[^0-9a-zа-яё]+/).forEach(function(w){if(w.length<2||STOP[w]||r.indexOf(w)>=0||r.length>=(max||3)||(r.length&&n+w.length>(len||24)))return;r.push(w);n+=w.length+2;});return r;}
-root.GRFind={index:index,norm:norm,stem:stem,tags:tags};
+root.GRFind={index:index,phrase:phrase,norm:norm,stem:stem,tags:tags};
 })(typeof window!=='undefined'?window:globalThis);

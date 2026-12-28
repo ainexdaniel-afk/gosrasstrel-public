@@ -53,7 +53,7 @@ function open(o){
   var stage=$('div','dr-stage');box.appendChild(stage);var cv=$('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label','Лист для рисования');stage.appendChild(cv);var g=cv.getContext('2d');
   var layer=document.createElement('canvas'),lg;
   var pan=$('div','dr-panel');box.appendChild(pan);
-  var tools=$('div','dr-tools'),opt=$('div'),cols=$('div','dr-cols'),sl=$('div','dr-sl');pan.appendChild(tools);pan.appendChild(opt);pan.appendChild(cols);pan.appendChild(sl);
+  var tools=$('div','dr-tools'),opt=$('div'),cols=$('div','dr-cols'),sl=$('div','dr-sl');pan.appendChild(GRRow(tools));pan.appendChild(GRRow(opt));pan.appendChild(GRRow(cols));pan.appendChild(sl);
   var TB={};
   [['cut','Вырезать','<path d="M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.2 15.8M14.5 14.5 20 20M8.2 8.2 12 12"/>'],['pen','Кисть','<path d="M20 4c-6 2-9 6-10.5 9.5l2.5 2.5C15.5 14.5 18.5 11 20 4zM8 14c-3 0-2 4-5 5 3 1.5 8 1 7.5-3"/>'],['era','Ластик','<path d="m4 15 9-9 6 6-7 7H8zM9 10l6 6M4 21h16"/>'],['txt','Текст','<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],['stk','Стикер','<path d="M20 12V8a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h4zM12 20c0-5 3-8 8-8"/>'],['bg','Фон','<path d="m5 12 7-8 7 8-7 7zM5 12h14M20 16c2 3 1 4 0 4s-2-1 0-4z"/>']].forEach(function(r){
     if(r[0]==='bg'&&(base||SM))return;if(r[0]==='cut'&&!(SM&&base))return;TB[r[0]]=B('',I(r[2])+r[1],'',function(){tool=r[0];if(tool!=='txt'&&tool!=='stk')sel=-1;ui();draw();if(tool==='txt'&&sel<0){var f=opt.querySelector('input');if(f)f.focus();}});tools.appendChild(TB[r[0]]);});
