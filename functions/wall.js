@@ -28,7 +28,7 @@ const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:
 const GH={iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',repo:'1505080437',owner:'249054812',wf:/^ainexdaniel-afk\/gosrasstrel\/\.github\/workflows\/wall-moderation\.yml@refs\/heads\/(main|stena|wall-check)$/};
 const PXN='qKSenXm2X3fbfYZLIuYR'; // рисунок «птн пхн», одобренный до появления метки 18+
 /* скрытые по слову автора карточки: ни в «Народном», ни в поиске, ни в ленте, картинка не открывается. Из базы ничего не стёрто: убрать номер отсюда, и карточка вернётся вместе со всеми записями */
-const OFF=['qjiM2KaFHPQht5aBiGI9','ZGC4uYQwI88DPT4NKwug']; // 28.12: новогодняя виселица; 29.12: призыв расстреливать людей
+const OFF=['qjiM2KaFHPQht5aBiGI9','ZGC4uYQwI88DPT4NKwug','Pg0XgxF4laI3XOnYRrZJ','QLbApon2LfIQq0fRBlEJ']; // 28.12: новогодняя виселица; 29.12: призыв расстреливать людей и две карточки про расстрел живых политиков
 const MAXIMG=900*1024,HIDE_AT=3,HIDE_AT_OK=15;
 
 // карточка партнёра в ленте: между двумя не меньше ADN записей и не меньше ADT времени сразу; не ближе трёх записей к объявлению портала (они через 12)
