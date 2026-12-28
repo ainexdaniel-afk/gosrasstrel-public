@@ -1,4 +1,4 @@
-/* ---------- реклама GRUVPN под табло (28.12 по слову автора; сначала стояла над табло, на месте «Платформы 9¾») ----------
+/* ---------- реклама GRUVPN над табло (28.12 по слову автора, на месте «Платформы 9¾») ----------
    Логотип и факты с баннеров рекламодателя: обход белых списков, адаптация к новым блокировкам,
    1 подписка — 10 устройств, высокая скорость, сервера под YouTube без рекламы, нейросети, торренты и РФ,
    на рынке с 2023 года, поддержка 24/7, попробовать за 10 ₽. Тексты шуток свои.
@@ -48,7 +48,7 @@
       '<img class="gru-logo" src="partners/gruvpn-shield-160.png" alt="" width="52" height="56">'+
       '<span class="gru-txt"><span class="gru-brand">GRU<em>VPN</em></span><small>'+v[0]+'</small><b>'+v[1]+'</b><span class="d">'+v[2]+'</span></span>'+
       '<span class="gru-cta">'+(en?'Try for 10 ₽':'Попробовать за 10 ₽')+' <span aria-hidden="true">→</span></span>';
-    col.appendChild(board);col.appendChild(a);
+    col.appendChild(a);col.appendChild(board);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();
 })();
