@@ -42,7 +42,7 @@
     board.parentNode.insertBefore(col,board);
     const en=EN(),v=(en?ENV:RU)[n];
     const a=document.createElement(U?'a':'div');a.className='gru';a.id='gruAd';a.setAttribute('data-noi18n','');
-    if(U){a.href=U;a.target='_blank';a.rel='sponsored noopener';a.addEventListener('click',function(){try{window.ym&&ym(115237480,'reachGoal','promo_gruvpn');}catch(e){}});}
+    if(U){a.href=U;a.target='_blank';a.rel='sponsored noopener';const goal=()=>{try{window.ym&&ym(115237480,'reachGoal','promo_gruvpn',{variant:String(n+1),lang:EN()?'en':'ru',transport_type:'beacon'});}catch(e){}};a.addEventListener('click',goal);a.addEventListener('auxclick',e=>{if(e.button===1)goal();});try{let seen=false;const io=new IntersectionObserver(es=>{if(!seen&&es.some(x=>x.isIntersecting)){seen=true;io.disconnect();try{window.ym&&ym(115237480,'reachGoal','promo_gruvpn_view',{variant:String(n+1)});}catch(e){}}},{threshold:.5});io.observe(a);}catch(e){}}
     a.setAttribute('aria-label',(en?'Ad':'Реклама')+': GRUVPN');
     a.innerHTML='<span class="gru-tag">'+(en?'Ad':'Реклама')+'</span>'+
       '<img class="gru-logo" src="partners/gruvpn-shield-160.png" alt="" width="52" height="56">'+
