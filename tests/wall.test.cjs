@@ -132,6 +132,14 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
     assert((await adm({action:'tag',id:c,tag:'',x18:true})).o.x18);assert.strictEqual((await pst(c))[6],1);assert((await adm({action:'tag',id:c,tag:'гусь',x18:false})).o.ok);assert.deepStrictEqual((await pst(c)).slice(4),[0,'гусь']);
     assert((await adm({action:'tag',id:a,tag:'гусь',x18:false})).o.ok);assert.strictEqual((await pst(a))[6],0,'метку сняли вручную');
     for(const x of [a,c])await adm({action:'remove',id:x});}
+  // скрытая по слову автора карточка: пропадает из набора, ленты, старых записей и счётчика, клеить её нельзя, в базе всё остаётся и возвращается
+  {clock+=61000;const z=(await send({d64:dirty.toString('base64'),k:'graf',tag:'ёлка',d:dev(50)},'31.0.0.1')).o.id;assert((await gh({action:'approve',id:z})).o.ok);const p1=(await post({it:['u:'+z,'s3'],d:dev(51)},'31.0.0.2')).o.item.id;clock+=61000;
+    const w=(await G()).o,snap=JSON.stringify([...store].filter(([k])=>k.startsWith('wall-test')&&!k.includes('-sys')));assert(w.items.some(x=>x.id===p1));
+    const h2=require('../functions/wall')(admin,null,{raw:true,quiet:true,now:()=>clock,fetch:kfetch,off:[z]}),c2=(m,q,b,tok)=>new Promise(r=>{const res={code:200,set(){},status(c){this.code=c;return this;},json(o){r({code:this.code,o});},send(b){r({code:this.code,b});},end(){r({code:this.code});}};h2({method:m,query:q||{},body:b,headers:Object.assign({'x-forwarded-for':'31.0.0.9'},tok?{authorization:'Bearer '+tok}:{})},res);});
+    const v=(await c2('GET',{t:'1'})).o,has=o=>JSON.stringify(o).includes(z);assert(!has(v)&&v.items.length);assert.strictEqual(v.total,w.total-2);assert(!has((await c2('GET',{t:'1',lib:'1'})).o));assert(!has((await c2('GET',{t:'1',before:String(clock+1)})).o));assert.strictEqual((await c2('GET',{t:'1',img:z})).code,404);
+    assert((await c2('GET',{t:'1',after:String(w.cur),p:'1'})).o.gone.includes(p1),'открытая страница убирает запись сама');
+    assert.strictEqual((await c2('POST',null,{action:'post',t:1,av:'goose',d:dev(52),it:['u:'+z]})).o.error,'gone');assert(!has((await c2('POST',null,{action:'list',status:'live',t:1},'boss')).o));
+    assert.strictEqual(JSON.stringify([...store].filter(([k])=>k.startsWith('wall-test')&&!k.includes('-sys'))),snap,'в базе ничего не изменилось');assert((await G()).o.items.some(x=>x.id===p1));await adm({action:'remove',id:z});}
   // закрытая стена, удаление записи, запрет на день, отдельная боевая лента
   // толпа: одновременные записи получают разные номера подряд и все попадают на стену
   clock+=61000;{const was=(await G()).o,rs=await Promise.all(Array.from({length:130},(_,i)=>post({it:['s'+(i+1)],d:dev('crowd'+i)},'10.0.'+(i%9)+'.'+i)));assert(rs.every(x=>x.o.ok));
