@@ -183,6 +183,21 @@ pg_tree(){bg('#e7e2d6','#cbbfa6');R(0,74,100,26,'#f4f7fb');R(56,24,40,50,'#d8dfe
   tomb(28,80,1.2);g.save();g.translate(46,86);E(0,0,6,4,'#3a3a3a');C(-5,-4,3,'#3a3a3a');P([[-7,-6],[-6,-9],[-4,-6]],'#3a3a3a');P([[-4,-6],[-3,-9],[-2,-6]],'#3a3a3a');L([[6,0],[10,-4]],'#3a3a3a',1.4);g.restore();},
 pg_archive(){bg('#d6cdb8','#b3a582');for(let k=0;k<3;k++){R(10,22+k*24,80,3,'#7a6a4a');for(let i=0;i<7;i++)R(14+i*11,6+k*24,9,16,['#e8d9b0','#d9c69a','#f2e6c6'][(i+k)%3],1);}
   R(40,54,20,16,'#c8102e',1);TF('РАЗНОЕ',50,62,4.2,'#ffffff',18);tomb(78,86,1.1);T('3-я полка',22,90,4.6,'#4a3a1a',800);},
+pg_mfc(){bg('#e9edf3','#cfd6e0');R(0,66,100,34,'#b9c2cf');R(14,46,72,24,'#2f4a7a',2);R(14,46,72,4,'#22385f');
+  R(26,16,48,12,'#ffffff',2);TF('ИНФОРМАЦИЯ',50,22.4,5.2,'#2f4a7a',44);R(40,32,20,8,'#c8102e',2);TF('НЕТ',50,36.4,5,'#ffffff',18);
+  C(30,56,2,'#ffcf6e');C(70,56,2,'#ffcf6e');tomb(84,84,1.25);},
+pg_family(){bg('#dfe6ee','#b7c4d4');R(0,70,100,30,'#8fae7a');for(let i=0;i<9;i++)R(6+i*11,60,2,14,'#4a3a2a');R(6,62,90,2,'#4a3a2a');
+  tomb(34,74,1.5);tomb(64,74,1.5);C(84,22,7,'#fff3c6');for(let i=0;i<3;i++)E(30+i*20,30,8,3,'#ffffffcc');},
+pg_seed(){bg('#e8f4ff','#cfe6c6');R(0,74,100,26,'#7a9a5a');E(50,76,26,6,'#6b4a2a');R(48,46,4,30,'#6b4a2a',1);
+  C(50,40,16,'#3f8f4a');C(38,46,10,'#4fa35a');C(62,46,10,'#4fa35a');C(50,30,10,'#5ab868');C(86,18,6,'#ffe08a');},
+pg_sea(){bg('#ffd7a8','#ff9a7a');C(50,56,14,'#ffe9b0');R(0,58,100,42,'#3a6fa8');for(let i=0;i<5;i++)L([[8+i*18,68+i%2*8],[18+i*18,68+i%2*8]],'#ffffff99',1.2);
+  const r=rnd(9);for(let i=0;i<24;i++)C(30+r()*40,30+r()*20,.6,'#ffffffcc');},
+pg_mountain(){bg('#cfe3ff','#eef5ff');P([[0,84],[30,30],[52,64],[70,22],[100,84]],'#7a8aa8');P([[30,30],[24,42],[36,42]],'#ffffff');P([[70,22],[62,36],[78,36]],'#ffffff');
+  R(0,84,100,16,'#a7b8cc');tomb(50,82,1.1);},
+pg_science(){bg('#eef2f7','#cfd8e3');R(18,70,64,6,'#3a4456',2);R(28,30,10,40,'#5b6577',2);R(26,26,14,6,'#3a4456',2);E(58,60,16,10,'#9cc7ff');E(58,58,14,7,'#d7ecff');
+  L([[38,40],[52,52]],'#5b6577',3);C(70,24,8,'#ffffff');T('+',70,24,9,'#c8102e',900);},
+pg_candle(){bg('#1d2433','#0e121b');const gl=g.createRadialGradient(50,40,2,50,40,40);gl.addColorStop(0,'rgba(255,214,120,.55)');gl.addColorStop(1,'rgba(255,214,120,0)');R(0,0,100,100,gl);
+  R(42,46,16,36,'#f4efe6',2);L([[50,46],[50,41]],'#2a2a2a',1);E(50,34,4,8,'#ffb43c');E(50,36,2,4,'#fff3c6');R(30,82,40,4,'#3a4456',2);},
 /* ---------- тир: куда попали ---------- */
 pa_tree(){bg('#16305a','#0e2140');P([[50,10],[68,40],[60,40],[76,64],[66,64],[82,88],[18,88],[34,64],[24,64],[40,40],[32,40]],'#2f7a4a');R(46,88,8,8,'#6b4a2a');
   for(let i=0;i<6;i++)C(36+(i%3)*14,48+Math.floor(i/3)*18,2.2,['#ff5a5a','#ffd34d','#5ad1ff'][i%3]);splat(56,42,36,3);P(star(50,10,5),'#ffd34d');},
@@ -199,7 +214,7 @@ pa_sock(){bg('#c8102e','#7a0a1c');for(let i=0;i<20;i++)C((i*37)%100,(i*53)%100,.
 pa_miss(){bg('#efe7da','#d9cdb8');R(0,72,100,28,'#a77a4c');R(56,44,26,12,'#2f8f4a',3);R(48,48,10,4,'#5b6577',1);R(62,56,8,14,'#2f8f4a',2);
   splat(26,36,30,27);T('МИМО',26,64,8,'#c8102e',900);T('сосед доволен',70,86,5,'#3a2414',800);},
 };
-const OVER={pg_olivie:['kitchen',72,82],pg_sofa:['sofa',80,84],pg_pvz:['pvz',84,86],pg_baikal:['m_baikal',68,84],pg_backrooms:['backrooms',70,86],pg_fruit:['m_fruit',22,86]};
+const OVER={pg_olivie:['kitchen',72,82],pg_sofa:['sofa',80,84],pg_pvz:['pvz',84,86],pg_baikal:['m_baikal',68,84],pg_backrooms:['backrooms',70,86],pg_fruit:['m_fruit',22,86],pg_kremlin:['kremlin',84,84],pg_tram:['tram',84,84],pg_rink:['rink',84,84],pg_bags:['w_bagofbags',84,84],pg_shuba:['w_shuba',84,84],pg_sack:['w_sack',84,84],pg_holodets:['w_holodets',84,84],pg_tangerine:['w_tangerine',84,84],pg_ornament:['w_ornament',84,84],pg_tinsel:['w_tinsel',84,84],pg_chimes:['w_chimes',84,84],pg_salute:['w_salute',84,84],pg_bill:['w_bill',84,84],pg_printer:['w_printer',84,84],pg_voice:['w_voice',84,84],pg_update:['w_update',84,84],pg_drill:['w_drill',84,84],pg_slipper:['w_slipper',84,84],pg_pan:['w_pan',84,84],pg_refused:['w_refused',84,84],pg_spravka:['w_spravka',84,84],pg_bahily:['w_bahily',84,84],pg_kassa:['kassa',84,84],pg_captcha:['w_captcha',84,84],pg_penguin:['m_penguin',84,84],pg_puffer:['m_puhovik',84,84],pg_67:['m_67',84,84],pg_airfryer:['m_airfryer',84,84],pg_2016:['m_2016',84,84],pg_air:['m_air',84,84],pg_mozhno:['m_mozhno',84,84],pg_puh:['m_puh',84,84],pg_cake:['m_cake',84,84],pg_spb:['spb',84,84],pg_pskov:['pskov',84,84],pg_ekb:['ekb',84,84],pg_nsk:['nsk',84,84],pg_kazan:['kazan',84,84],pg_sochi:['sochi',84,84],pg_kaliningrad:['kaliningrad',84,84],pg_vladivostok:['vladivostok',84,84],pg_tbilisi:['tbilisi',84,84],pg_yerevan:['yerevan',84,84],pg_belgrade:['belgrade',84,84],pg_almaty:['almaty',84,84],pg_astana:['astana',84,84],pg_berlin:['berlin',84,84],pg_dubai:['dubai',84,84],pg_barcelona:['barcelona',84,84],pg_paris:['paris',84,84],pg_nyc:['nyc',84,84]};
 function draw(canvas,id,meta){const c=canvas.getContext('2d');const s=canvas.width/100;g=c;CL=!!(meta&&meta.clean);c.save();c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,100,100);
   try{ART[id](meta);}catch(e){R(0,0,100,100,'#e8edf5');}c.restore();g=null;}
 const base=root.GR_PLACE_ART;

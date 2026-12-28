@@ -124,7 +124,7 @@ const STEPS=[
   ['💿','Мирные огоньки 2026','Новогодний концерт: Zdob și Zdub, АлоэВера, Би-2 и другие.',null,{a:'pm_rec26',b:'АЛЬБОМ',mu:'mo26'}],
   ['💿','Наш плейлист','Песни про Госрасстрел и протестная классика: ГрОб, Кино, ДДТ, Noize MC.',null,{a:'pm_recgr',b:'ПЛЕЙЛИСТ',mu:'gr'}],
   ['💿','Мирные огоньки 2027','Буду ждать новый новогодний концерт. Покажут в ночь с 31 декабря на 1 января.',null,{a:'pm_rec27',b:'ЖДУ КОНЦЕРТ',mu:'mo27'}]],slide:true},
- {id:'grave',day:'2026-12-28',title:'Где похоронят',q:'Место вечного покоя',opts:[
+ {id:'grave',day:'2026-12-28',title:'Место после',q:'Место вечного покоя',opts:[
   ['🥗','В тазике оливье','Мягко, сытно, до 7 января.'],
   ['🎄','Под ёлкой у МФЦ','Рядом с котом. Он не против.'],
   ['🛋️','В диване','Там уже пульт и 300 рублей.'],
@@ -276,6 +276,114 @@ const STEPS=[
   put('dish',['w_olivier','w_tangerine','w_holodets','pd_caviar','pd_pelmeni','pd_doshirak','pd_kompot','pd_bread','w_shuba','m_cake','m_airfryer','pd_leftovers','pd_meatballs','pd_burger','pd_latte','pd_parmesan','pd_jamon','pd_salmon','pd_caprese']);
   put('outfit',['po_sweater','po_ded','po_treniki','po_halat','w_bahily','po_puhovik','m_2016','po_garland','po_naked','po_balenciaga','po_dress','po_shaman','m_puhovik','po_mail','po_kitten','po_boots','w_filyay','po_ushanka','po_snowflake','po_tag','po_courier','po_uniqlo','po_zara','po_hm','po_briefs']);
   put('grave',['pg_olivie','pg_tree','pg_sofa','pg_pvz','pg_archive','pg_baikal','pg_backrooms','pg_fruit'],'МОГИЛА');
+})();
+/* 28.12 по слову автора: «Место после» с большим выбором и разделами, как у «Места» и «Орудия».
+   Первые 8 вариантов на старых местах, новые только в конец. Рисунки: сцены из places/weapons-art с надгробием (OVER в prep-art.js) и свои pg_*. */
+(function(){const st=STEPS.find(x=>x.id==='grave');if(!st)return;const pl=STEPS.find(x=>x.id==='place');
+  const note=a=>{const o=pl&&pl.opts.find(x=>x[4]&&x[4].a===a);return o?o[3]:null;};
+  const lab=['КЛАССИКА','КЛАССИКА','КЛАССИКА','КЛАССИКА','МФЦ','МЕМ 2026','МЕМ 2026','МЕМ 2026'];
+  st.opts.forEach((o,i)=>{if(i<8&&o[4])o[4].b=lab[i];});
+  const add=(b,list)=>{const s0=st.opts.length;list.forEach(([e,n,j,a,nt])=>st.opts.push([e,n,j,nt||null,{a,b}]));const r=[];for(let i=s0;i<st.opts.length;i++)r.push(i);return r;};
+  const cls=add('КЛАССИКА',[
+   ['🧱','У Кремлёвской стены','Мест нет с 1985-го. Вы в листе ожидания.','pg_kremlin'],
+   ['🚋','На конечной трамвая','Дальше трамвай не идёт. Вы тоже.','pg_tram'],
+   ['⛸️','Под катком у ёлки','Лёд заливают каждый вечер. Покой гарантирован.','pg_rink'],
+   ['🛍️','В пакете с пакетами','Есть в каждой семье. Теперь там и вы.','pg_bags']]);
+  const ny=add('НОВЫЙ ГОД',[
+   ['🐟','Под селёдкой под шубой','Шуба тёплая. Перезимуете.','pg_shuba'],
+   ['🎁','В мешке Деда Мороза','Рядом с носками. Опять носки.','pg_sack'],
+   ['🍮','В холодце','Застынете красиво. Хрен по вкусу.','pg_holodets'],
+   ['🍊','В горе мандариновых корок','Найдут к 8 января по запаху.','pg_tangerine'],
+   ['🔴','В коробке от ёлочных игрушек','Вата, шарики и тишина до следующего декабря.','pg_ornament'],
+   ['⭐','Под мишурой','Блестит до марта. Пылесос не берёт.','pg_tinsel'],
+   ['🕛','Под бой курантов','Двенадцать ударов. Минута молчания не поместилась.','pg_chimes'],
+   ['🎆','Во дворе, где запускают салют','Салют не кончается. Выспаться не дадут.','pg_salute']]);
+  const home=add('ДОМА',[
+   ['🧾','Под квитанцией за ЖКХ','Пени начисляются и после.','pg_bill'],
+   ['🖨️','В принтере «Нет бумаги»','Бумаги нет. Места тоже, но вас впихнули.','pg_printer'],
+   ['🎙️','В голосовом на 7 минут','Положат на слове «короче». Дослушают не все.','pg_voice'],
+   ['🔄','В обновлении Windows','Установка 3 из 147. Не выключайте компьютер.','pg_update'],
+   ['🔨','За стеной у соседа с перфоратором','Покоя не будет. Суббота, 07:01.','pg_drill'],
+   ['🩴','Под тапком из кухни','Тапок самонаводящийся. Найдёт и там.','pg_slipper'],
+   ['🍳','В бабушкиной сковородке','Чугун вечный. Вы теперь тоже.','pg_pan']]);
+  const mfc=add('МФЦ',[
+   ['🏢','За стойкой «Информация»','Информации нет. Вас тоже.','pg_mfc'],
+   ['🗂️','Под печатью «ОТКАЗАНО»','В месте отказано. Положили всё равно.','pg_refused'],
+   ['📄','По справке из МФЦ','Справка действует 10 минут. Успели.','pg_spravka'],
+   ['🧦','В бахилах','Обязательны даже там.','pg_bahily'],
+   ['💳','За кассой «Не работает»','Касса закрыта с 2019-го. Тихо и спокойно.','pg_kassa'],
+   ['🚦','За капчей «Найдите все светофоры»','Вход только для людей. Вы уже не уверены.','pg_captcha']]);
+  const meme=add('МЕМ 2026',[
+   ['🐧','В горах, куда ушёл пингвин','Пингвин не оглянулся. Вы тоже.','pg_penguin',note('m_penguin')],
+   ['🧥','В самонадувном пуховике','Раздулся до размеров склепа.','pg_puffer',note('m_puhovik')],
+   ['🚐','В маршрутке № 67','Сикс-севен. Конечная.','pg_67',note('m_67')],
+   ['💃','В танцующем аэрогриле','Прожарка средняя, танцы до утра.','pg_airfryer',note('m_airfryer')],
+   ['📸','В 2016 году','Верните 2016. Хотя бы туда.','pg_2016',note('m_2016')],
+   ['☁️','В воздушном замке воздухана','Обещали склеп. Построили воздух.','pg_air',note('m_air')],
+   ['🚗','В автосалоне «Можно. А зачем?»','Положить можно. А зачем?','pg_mozhno',note('m_mozhno')],
+   ['🌬️','В тополином пуху','Пухосос откопает к июню.','pg_puh',note('m_puh')],
+   ['🎂','В тортике. В разрезе.','Слои: бисквит, крем, вы.','pg_cake',note('m_cake')]]);
+  const ru=add('РОССИЯ',[
+   ['🌉','В Петербурге','На болоте, как положено. Белые ночи спать не дадут.','pg_spb'],
+   ['🏰','В Пскове','Тихо, древне, с видом на кремль.','pg_pskov'],
+   ['🏭','В Екатеринбурге','Ровно на границе Европы и Азии. Пусть спорят.','pg_ekb'],
+   ['🌲','В Новосибирске','Под снегом до мая. Самая сохранная могила.','pg_nsk'],
+   ['🕌','В Казани','Рядом с кремлём, чак-чак на поминки.','pg_kazan'],
+   ['🏖️','В Сочи','У моря, в бархатный сезон. Место дорогое.','pg_sochi'],
+   ['⚓','В Калининграде','Почти в Европе. Почти.','pg_kaliningrad'],
+   ['🌅','Во Владивостоке','Первым встретите Новый год. И последним уйдёте.','pg_vladivostok']]);
+  const away=add('ПЕРЕЕХАЛИ',[
+   ['🥟','В Тбилиси','Рядом с хинкальной. Хвостики сложат на могилу.','pg_tbilisi'],
+   ['⛰️','В Ереване','С видом на Арарат. Арарат не против.','pg_yerevan'],
+   ['☕','В Белграде','Вид на Дунай, кофе в девять утра.','pg_belgrade'],
+   ['🍎','В Алматы','Под яблоней, с видом на горы.','pg_almaty'],
+   ['🌬️','В Астане','Ветер такой, что памятник держат вчетвером.','pg_astana'],
+   ['🥨','В Берлине','Порядок и тишина. После 22:00 не шуметь.','pg_berlin'],
+   ['🏙️','В Дубае','Дорого, жарко, зато с видом.','pg_dubai'],
+   ['⛪','В Барселоне','Рядом с собором, который ещё строят. Вы успели раньше.','pg_barcelona'],
+   ['🥐','В Париже','Рядом с поэтами. Стихи читать шёпотом.','pg_paris'],
+   ['🗽','В Нью-Йорке','Место нашлось только в аренду.','pg_nyc']]);
+  const real=add('ВСЕРЬЁЗ',[
+   ['🏡','Рядом с родными','На старом кладбище, где лежат бабушка и дедушка.','pg_family'],
+   ['🌳','Под деревом','Без камня. Друзья посадят дерево и будут к нему приходить.','pg_seed'],
+   ['🌊','Над морем','Развеять прах над водой. Память останется в людях.','pg_sea'],
+   ['🏔️','В горах','Высоко, тихо и далеко от всех очередей.','pg_mountain'],
+   ['🔬','Отдать науке','Пусть на мне учатся будущие врачи.','pg_science'],
+   ['🕯️','Без могилы','Просто пусть помнят и иногда зажигают свечу.','pg_candle']]);
+  st.groups=[['Классика',[0,1,2,3].concat(cls)],['Новый год',ny],['Дома',home],['В МФЦ',[4].concat(mfc)],['Мемы 2026',[5,6,7].concat(meme)],['Россия',ru,'place'],['Куда все переехали',away,'place'],['Всерьёз',real]];
+  st.slide=true;
+  if(window.GR_MAGIC)st.groups=[['Классика',[0,1,2,3,4,5,6,7]]];
+  if(window.GRI&&GRI.lang==='en'&&GRI.add)GRI.add({'Всерьёз':'Seriously','Куда все переехали':'Where everyone moved','КЛАССИКА':'CLASSIC','НОВЫЙ ГОД':'NEW YEAR','ДОМА':'AT HOME','МФЦ':'SERVICE CENTER','РОССИЯ':'RUSSIA','ПЕРЕЕХАЛИ':'MOVED ABROAD','ВСЕРЬЁЗ':'SERIOUSLY',
+   'У Кремлёвской стены':'By the Kremlin Wall','Мест нет с 1985-го. Вы в листе ожидания.':'Full since 1985. You’re on the waiting list.','На конечной трамвая':'At the tram terminus','Дальше трамвай не идёт. Вы тоже.':'The tram goes no further. Neither do you.',
+   'Под катком у ёлки':'Under the rink by the tree','Лёд заливают каждый вечер. Покой гарантирован.':'They resurface the ice every night. Peace guaranteed.','В пакете с пакетами':'In the bag of bags','Есть в каждой семье. Теперь там и вы.':'Every family has one. Now you’re in it.',
+   'Под селёдкой под шубой':'Under the herring under a fur coat','Шуба тёплая. Перезимуете.':'The fur coat is warm. You’ll make it through winter.','В мешке Деда Мороза':'In Ded Moroz’s sack','Рядом с носками. Опять носки.':'Next to the socks. Socks again.',
+   'В холодце':'In the aspic','Застынете красиво. Хрен по вкусу.':'You’ll set beautifully. Horseradish to taste.','В горе мандариновых корок':'In a pile of tangerine peel','Найдут к 8 января по запаху.':'They’ll find you by smell by January 8.',
+   'В коробке от ёлочных игрушек':'In the Christmas ornament box','Вата, шарики и тишина до следующего декабря.':'Cotton wool, baubles and silence until next December.','Под мишурой':'Under the tinsel','Блестит до марта. Пылесос не берёт.':'Sparkles until March. The vacuum can’t handle it.',
+   'Под бой курантов':'To the chimes','Двенадцать ударов. Минута молчания не поместилась.':'Twelve strokes. No room left for a minute of silence.','Во дворе, где запускают салют':'In the yard where they launch fireworks','Салют не кончается. Выспаться не дадут.':'The fireworks never stop. No rest for you.',
+   'Под квитанцией за ЖКХ':'Under the utility bill','Пени начисляются и после.':'Late fees keep coming even then.','В принтере «Нет бумаги»':'In the “Out of paper” printer','Бумаги нет. Места тоже, но вас впихнули.':'No paper. No room either, but they squeezed you in.',
+   'В голосовом на 7 минут':'In a 7-minute voice message','Положат на слове «короче». Дослушают не все.':'Laid to rest at the words “so basically”. Not everyone will listen to the end.','В обновлении Windows':'In a Windows update','Установка 3 из 147. Не выключайте компьютер.':'Installing 3 of 147. Do not turn off your computer.',
+   'За стеной у соседа с перфоратором':'Behind the wall of the neighbour with a hammer drill','Покоя не будет. Суббота, 07:01.':'No rest. Saturday, 07:01.','Под тапком из кухни':'Under the slipper from the kitchen','Тапок самонаводящийся. Найдёт и там.':'The slipper is self-guided. It will find you there too.',
+   'В бабушкиной сковородке':'In grandma’s frying pan','Чугун вечный. Вы теперь тоже.':'Cast iron is forever. Now so are you.',
+   'За стойкой «Информация»':'Behind the “Information” desk','Информации нет. Вас тоже.':'No information. No you either.','Под печатью «ОТКАЗАНО»':'Under the “DENIED” stamp','В месте отказано. Положили всё равно.':'Place denied. Laid to rest anyway.',
+   'По справке из МФЦ':'With a Service Center certificate','Справка действует 10 минут. Успели.':'The certificate is valid for 10 minutes. You made it.','В бахилах':'In shoe covers','Обязательны даже там.':'Mandatory even there.',
+   'За кассой «Не работает»':'Behind the “Closed” till','Касса закрыта с 2019-го. Тихо и спокойно.':'The till has been closed since 2019. Quiet and peaceful.','За капчей «Найдите все светофоры»':'Behind a “Select all traffic lights” captcha','Вход только для людей. Вы уже не уверены.':'Humans only. You’re no longer sure.',
+   'В горах, куда ушёл пингвин':'In the mountains the penguin walked off to','Пингвин не оглянулся. Вы тоже.':'The penguin didn’t look back. Neither do you.','В самонадувном пуховике':'In the self-inflating puffer','Раздулся до размеров склепа.':'It puffed up to the size of a crypt.',
+   'В маршрутке № 67':'In minibus No. 67','Сикс-севен. Конечная.':'Six-seven. Last stop.','В танцующем аэрогриле':'In the dancing air fryer','Прожарка средняя, танцы до утра.':'Medium done, dancing till morning.',
+   'В 2016 году':'In 2016','Верните 2016. Хотя бы туда.':'Bring back 2016. At least there.','В воздушном замке воздухана':'In the air-seller’s castle in the air','Обещали склеп. Построили воздух.':'They promised a crypt. They built air.',
+   'В автосалоне «Можно. А зачем?»':'At the “We could. But why?” car dealer','Положить можно. А зачем?':'We could lay you here. But why?','В тополином пуху':'In poplar fluff','Пухосос откопает к июню.':'The fluff vacuum will dig you out by June.',
+   'В тортике. В разрезе.':'In the cake. Cross-section.','Слои: бисквит, крем, вы.':'Layers: sponge, cream, you.',
+   'В Петербурге':'In Saint Petersburg','На болоте, как положено. Белые ночи спать не дадут.':'In the swamp, as tradition demands. The white nights won’t let you sleep.','В Пскове':'In Pskov','Тихо, древне, с видом на кремль.':'Quiet, ancient, with a view of the kremlin.',
+   'В Екатеринбурге':'In Yekaterinburg','Ровно на границе Европы и Азии. Пусть спорят.':'Right on the border of Europe and Asia. Let them argue.','В Новосибирске':'In Novosibirsk','Под снегом до мая. Самая сохранная могила.':'Under snow until May. The best-preserved grave.',
+   'В Казани':'In Kazan','Рядом с кремлём, чак-чак на поминки.':'Next to the kremlin, chak-chak at the wake.','В Сочи':'In Sochi','У моря, в бархатный сезон. Место дорогое.':'By the sea, in the velvet season. Pricey plot.',
+   'В Калининграде':'In Kaliningrad','Почти в Европе. Почти.':'Almost in Europe. Almost.','Во Владивостоке':'In Vladivostok','Первым встретите Новый год. И последним уйдёте.':'First to see in the New Year. And the last to leave.',
+   'В Тбилиси':'In Tbilisi','Рядом с хинкальной. Хвостики сложат на могилу.':'Next to a khinkali place. They’ll stack the tails on your grave.','В Ереване':'In Yerevan','С видом на Арарат. Арарат не против.':'With a view of Ararat. Ararat doesn’t mind.',
+   'В Белграде':'In Belgrade','Вид на Дунай, кофе в девять утра.':'A view of the Danube, coffee at nine.','В Алматы':'In Almaty','Под яблоней, с видом на горы.':'Under an apple tree, with a view of the mountains.',
+   'В Астане':'In Astana','Ветер такой, что памятник держат вчетвером.':'So windy it takes four people to hold the headstone.','В Берлине':'In Berlin','Порядок и тишина. После 22:00 не шуметь.':'Order and quiet. No noise after 10 pm.',
+   'В Дубае':'In Dubai','Дорого, жарко, зато с видом.':'Pricey and hot, but with a view.','В Барселоне':'In Barcelona','Рядом с собором, который ещё строят. Вы успели раньше.':'Next to the cathedral they’re still building. You finished first.',
+   'В Париже':'In Paris','Рядом с поэтами. Стихи читать шёпотом.':'Next to the poets. Read poems in a whisper.','В Нью-Йорке':'In New York','Место нашлось только в аренду.':'The only plot available was a rental.',
+   'Рядом с родными':'Next to family','На старом кладбище, где лежат бабушка и дедушка.':'In the old cemetery where grandma and grandpa lie.','Под деревом':'Under a tree','Без камня. Друзья посадят дерево и будут к нему приходить.':'No stone. Friends will plant a tree and come to visit it.',
+   'Над морем':'Over the sea','Развеять прах над водой. Память останется в людях.':'Scatter the ashes over the water. The memory stays with people.','В горах':'In the mountains','Высоко, тихо и далеко от всех очередей.':'High up, quiet and far from every queue.',
+   'Отдать науке':'Donate to science','Пусть на мне учатся будущие врачи.':'Let future doctors learn on me.','Без могилы':'No grave','Просто пусть помнят и иногда зажигают свечу.':'Just remember me and light a candle sometimes.'});
 })();
 /* 25.12: магический день (magic.js). Только когда тема включена; обычный сайт не меняется. Рисунки в magic-art.js. */
 (function(){if(!window.GR_MAGIC)return;
@@ -747,7 +855,7 @@ function row(g,y,label,o){g.textAlign='left';g.fillStyle=GR.C.gray;g.font=GR.F.t
 function passLine(){const p=pass();return p&&p.number?'Приложение к талону '+p.number:'Приложение к талону (талон ещё не взят)';}
 function protocolCanvas(){
   const {c,g}=paper('Протокол подготовки',passLine());
-  const L=[['Последнее блюдо','dish'],['Наряд','outfit'],['Место','place'],['Орудие','weapon'],['Попадание','aim'],['Альбом','album'],['Где похоронят','grave'],['Надпись на надгробии','epitaph']];
+  const L=[['Последнее блюдо','dish'],['Наряд','outfit'],['Место','place'],['Орудие','weapon'],['Попадание','aim'],['Альбом','album'],['Место после','grave'],['Надпись на надгробии','epitaph']];
   const TW=424,TH=176,GX=24,GY=12,X0=104,Y0=372,AS=148;
   L.forEach(([lab,id],i)=>{const x=X0+(i%2)*(TW+GX),y=Y0+Math.floor(i/2)*(TH+GY);const ch=choiceOf(id);
     g.fillStyle='#ffffff';g.beginPath();g.roundRect(x,y,TW,TH,18);g.fill();g.strokeStyle=GR.C.line;g.lineWidth=2;g.stroke();
