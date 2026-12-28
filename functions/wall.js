@@ -19,7 +19,7 @@ const {cleanMedia}=require('./wall-media');
 const {cleanCard}=require('./wall-card');
 const ADMINS=['owner@example.com'];
 const AVATARS=new Set('goose brick penguin omsk list capy mayo pigeon printer berry banana cat router canister jacket cake airfryer plane champ cactus robot kettle alien tea mandarin frog pelmen ghost owl battery popper slipper snow tree bulb ficus tv fridge rub phone clock stamp bear fish elephant ikra bus window dog ticket znak'.split(' '));
-const NST=653,NGIF=285,NCITY=129,PAGE=30,KEEP=15*60e3,TICK=5000;
+const NST=654,NGIF=285,NCITY=129,PAGE=30,KEEP=15*60e3,TICK=5000;
 // GAP: одна запись в 15 секунд с одного устройства, MGAP: свои карточки раз в минуту, чтобы не забили очередь на проверку. По адресу предел мягче: в мобильных сетях под одним IP сидят сотни разных людей.
 const GAP=15e3,MGAP=60e3,SHARDS=10;
 const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:100,mday:2000,wait:400};

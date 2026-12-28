@@ -211,7 +211,7 @@ function send(){
   sending=true;state();var b={action:'post',av:ava,it:sel.map(function(o){return o.x;})},k=sel.filter(function(o){return o.k;}).map(function(o){return o.k;});if(k.length)b.k=k;if(re)b.re=re.n;
   api(b).then(function(d){
     if(!d.ok){if(d.error==='fast'&&d.left)setNext(d.left);toast(ERR[d.error]||'Стена не приняла. Попробуйте ещё раз.',5000);return;}
-    own(d.item.id);setNext(d.next||GAP);setTotal(total+1);place(d.item,true);marks();sel=[];re=null;ansBar();slots();if(innerWidth<900)openTray('');toEnd(true);boom($('send'),26);toast(pick(DONE));goal('wall_post');
+    own(d.item.id);setNext(d.next||GAP);setTotal(total+1);place(d.item,true);marks();sel=[];re=null;ansBar();slots();openTray('');toEnd(true);boom($('send'),26);toast(pick(DONE));goal('wall_post');
   }).catch(function(){toast('Не отправилось. Проверьте сеть, стикеры никуда не делись.');}).finally(function(){sending=false;state();});
 }
 $('send').onclick=send;
@@ -225,15 +225,28 @@ function finder(){
     NAR.items.forEach(function(n){var x='u:'+n.id;all.push({x:x,n:1,text:n.rc?(n.rc.k==='s'?n.rc.t:n.rc.t.map(function(z){return z.t;}).join(' ')):[n.g||OLD[n.id],n.t].filter(Boolean).join(' '),tag:(n.rc&&n.g||'')+' народное'});});find=window.GRFind.index(all);}
   return find;
 }
-function narod(){if(NAR.busy||Date.now()-NAR.at<25000)return Promise.resolve();NAR.busy=true;return jget('lib=1').then(function(d){NAR.items=d.items;NAR.u={};d.items.forEach(function(n){NAR.u['u:'+n.id]=n.g?[n.w,n.h,n.k,n.rc||0,0,n.g]:n.rc?[n.w,n.h,'rc',n.rc]:[n.w,n.h,n.k];});NAR.at=Date.now();find=null;if(trayK==='pick'&&(pk.tab==='nar'||pk.q))grid();}).catch(function(){}).finally(function(){NAR.busy=false;});}
+function narod(){if(NAR.busy||Date.now()-NAR.at<25000)return Promise.resolve();NAR.busy=true;return jget('lib=1').then(function(d){NAR.items=d.items;NAR.u={};d.items.forEach(function(n){NAR.u['u:'+n.id]=n.g?[n.w,n.h,n.k,n.rc||0,0,n.g]:n.rc?[n.w,n.h,'rc',n.rc]:[n.w,n.h,n.k];});NAR.at=Date.now();find=null;if(trayK==='pick'&&(pk.tab==='nar'||pk.q)){var y=gridBox.scrollTop;grid();gridBox.scrollTop=y;}}).catch(function(){}).finally(function(){NAR.busy=false;});}
 var cio=null;
 function cells(box,ids,U){ // ячейки рисуем, только когда они рядом с экраном: в наборе почти тысяча картинок
   ids.forEach(function(x){var u=U||NAR.u,k=kind(x,u);if(!k)return;var b=btn('c '+k,'',name(x,u).toLowerCase(),function(){add(x,u);});b.removeAttribute('title');var g=isUser(x)&&window.GRFind.tags(tagOf(x,u),2,14);if(g&&g.length)b.classList.add('sgn');b._d=function(){b.innerHTML=art(x,u);if(g&&g.length)b.appendChild(el('span','ct','#'+g.join(' #')));};box.appendChild(b);cio.observe(b);});
 }
+/* набор ходит туда-сюда: открылся по нажатию, свернулся, когда человек вернулся к ленте. Вкладка, поиск, место в списке и выбранные стикеры не теряются */
+var trayT=0,hold=false,SLOW=matchMedia('(prefers-reduced-motion:reduce)').matches?0:260;
 function openTray(k,keep){
-  if(trayK===k&&!keep)k='';var end=atEnd();trayK=k;tray.hidden=!k;$('openBtn').setAttribute('aria-expanded',String(k==='pick'));if(cio){cio.disconnect();cio=null;}tray.innerHTML='';
-  if(k==='ava')avas();else if(k==='pick')picker();if(end)toEnd();
+  if(trayK===k&&!keep)k='';var was=trayK,end=atEnd();if(!k&&!was)return;clearTimeout(trayT);hold=false;
+  if(was==='pick'&&gridBox)pk.sc={k:pk.tab+pk.th+pk.q,y:gridBox.scrollTop};
+  trayK=k;$('openBtn').setAttribute('aria-expanded',String(k==='pick'));if(cio){cio.disconnect();cio=null;}
+  if(!k){ // сначала доезжаем, потом убираем содержимое
+    if(tray.contains(document.activeElement))document.activeElement.blur();
+    tray.classList.add('go','shut');trayT=setTimeout(function(){tray.hidden=true;tray.innerHTML='';tray.classList.remove('go');hold=false;stick=atEnd();downBtn();},SLOW);return;
+  }
+  if(!was){tray.hidden=false;tray.classList.add('go','shut');void tray.offsetHeight;}
+  tray.innerHTML='';tray.classList.remove('shut');trayT=setTimeout(function(){tray.classList.remove('go');},SLOW);
+  if(k==='ava')avas();else picker();
+  if(end)toEnd();
 }
+/* человек листает ленту сам: набор уезжает, лента при этом не дёргается к концу */
+function backToFeed(){if(!trayK)return;openTray('');hold=true;}
 function avas(){
   var h=el('div','th1'),s=el('span');h.appendChild(s);h.appendChild(btn('mini','Наугад','',function(){setAva(pick(W.CHARS).id);mark(true);}));tray.appendChild(h);var g=el('div','avs');tray.appendChild(g);
   function mark(scr){s.innerHTML='';s.appendChild(document.createTextNode('Вы на стене: '));s.appendChild(el('b','',W.CH[ava].name));g.querySelectorAll('button').forEach(function(b){var on=b.dataset.id===ava;b.setAttribute('aria-pressed',String(on));if(on&&scr)b.scrollIntoView({block:'nearest'});});}
@@ -246,7 +259,7 @@ function picker(){
   var t=el('div','tabs');[['stk','Стикеры'],['gif','Гифки'],['nar','Народное']].forEach(function(r){var b=btn('',svg(IC[r[0]])+'<span>'+r[1]+'</span>',r[1],function(){pk.tab=r[0];pk.th=r[0]==='nar'?'new':'hot';pk.q='';i.value='';grid();});b.dataset.t=r[0];t.appendChild(b);});h.appendChild(t);tray.appendChild(h);
   chipBox=el('div','chips');tray.appendChild(chipBox);gridBox=el('div','grid');tray.appendChild(gridBox);
   cio=new IntersectionObserver(function(es){es.forEach(function(e){var b=e.target;if(e.isIntersecting){if(!b.firstChild)b._d();}else if(b.firstChild&&!b.querySelector('img'))b.innerHTML='';});},{root:gridBox,rootMargin:'160px 0px'});
-  grid();narod();
+  grid();if(pk.sc&&pk.sc.k===pk.tab+pk.th+pk.q)gridBox.scrollTop=pk.sc.y;narod();
 }
 function sect(t,n){var e=el('div','sec');e.appendChild(el('b','',t));if(n)e.appendChild(el('span','',n));gridBox.appendChild(e);}
 function box(c){var b=el('div','g '+c);gridBox.appendChild(b);return b;}
@@ -276,8 +289,16 @@ function live(q){ // настоящие гифки, если автор сайт
   var id=kq,s=el('div','sec');s.appendChild(el('b','','Живые гифки'));s.appendChild(el('span','','Powered by KLIPY'));var b=el('div','g gg');gridBox.appendChild(s);gridBox.appendChild(b);
   jget('gif='+encodeURIComponent(q)).then(function(d){if(id!==kq)return;if(!d.items.length){s.remove();return;}var U={};d.items.forEach(function(k){var m=[k.w,k.h,'kl',k.u];m.sig={k:k.k,u:k.u,w:k.w,h:k.h,s:k.s};U['k:'+k.k]=m;});cells(b,Object.keys(U),U);}).catch(function(){s.remove();});
 }
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&trayK&&!document.querySelector('.mk,.dr,.peek'))openTray('');});
-feed.addEventListener('pointerdown',function(){if(trayK&&innerWidth<900)openTray('');});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&trayK&&!document.querySelector('[role=dialog]')){openTray('');$('openBtn').focus({preventScroll:true});}});
+/* «Ответить» и хэштеги сами открывают набор, остальные нажатия в ленте его сворачивают */
+feed.addEventListener('click',function(e){if(trayK&&!e.target.closest('.rp,.tg,.empty'))openTray('');});
+var grab=false,ty=0;
+feed.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>3)backToFeed();},{passive:true});
+feed.addEventListener('touchstart',function(e){ty=e.touches[0].clientY;},{passive:true});
+feed.addEventListener('touchmove',function(e){if(Math.abs(e.touches[0].clientY-ty)>14)backToFeed();},{passive:true});
+feed.addEventListener('pointerdown',function(e){grab=e.pointerType==='mouse';});addEventListener('pointerup',function(){grab=false;});
+feed.addEventListener('scroll',function(){if(grab)backToFeed();},{passive:true});
+feed.addEventListener('keydown',function(e){if(/^(Page|Arrow)(Up|Down)$|^(Home|End)$/.test(e.key))backToFeed();});
 
 /* ---------- «Своё»: конструктор и рисовалка. Фото и гифки с телефона не принимаем ---------- */
 function make(mode,text,ch){if(!takeMemes||!openWall){toast(openWall?'Своё пока не принимаем, вахтёр разбирает завал.':ERR.closed);return;}goal('wall_make');signed='';GRMake.open({mode:mode,text:text,ch:ch,done:function(rc){return sign({html:W.recipe(rc),stk:rc.k==='s',words:rc.k==='s'?rc.t:rc.t.map(function(z){return z.t;}).join(' ')},function(g){return submit({rc:rc,tag:g},{rc:rc,k:'rc',w:rc.k==='s'?194:240,h:rc.k==='s'?184:180});});},other:other});}
@@ -319,7 +340,7 @@ $('shareBtn').onclick=function(){var u='https://gosrasstrel-queue.web.app/wall.h
 /* клавиатура телефона не должна закрывать панель, а лента — прыгать при смене высоты */
 var vv=window.visualViewport;function vh(){document.documentElement.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');if(vv&&vv.offsetTop)scrollTo(0,0);}
 if(vv){vv.addEventListener('resize',vh);vv.addEventListener('scroll',vh);}addEventListener('resize',vh);vh();
-var lastH=feed.clientHeight,stick=true;feed.addEventListener('scroll',function(){stick=atEnd();},{passive:true});if(window.ResizeObserver)new ResizeObserver(function(){if(feed.clientHeight!==lastH){lastH=feed.clientHeight;if(stick)feed.scrollTop=feed.scrollHeight;downBtn();}}).observe(feed);
+var lastH=feed.clientHeight,stick=true;feed.addEventListener('scroll',function(){if(!hold&&feed.clientHeight===lastH)stick=atEnd();},{passive:true});if(window.ResizeObserver)new ResizeObserver(function(){if(feed.clientHeight!==lastH){lastH=feed.clientHeight;if(stick&&!hold)feed.scrollTop=feed.scrollHeight;downBtn();}}).observe(feed);
 
-setAva(ava);slots();skel();load().then(function(){plan(5000);});if(!ls('gr-wall-hi'))hello();if(innerWidth>=900&&innerHeight>700)openTray('pick');
+setAva(ava);slots();skel();load().then(function(){plan(5000);});if(!ls('gr-wall-hi'))hello();
 })();
