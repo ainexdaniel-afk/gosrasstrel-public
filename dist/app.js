@@ -363,12 +363,7 @@ function visitsSet(n){if(typeof n!=='number'||!isFinite(n)||n<=0)return;const el
   const step=now=>{const k=Math.min(1,(now-t0)/900);el.textContent=GR.spaced(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 function visitsInit(){
   try{const c=Number(localStorage.getItem('gr-visits-all'));if(c>0){visShown=c;$('todayCount').textContent=GR.spaced(c);}}catch(e){}
-  if(/gosrasstrel-test/.test(location.hostname))return; // тест не накручивает основной счётчик
-  let last=null;try{last=JSON.parse(localStorage.getItem('gr-visit')||'null');}catch(e){}
-  const now=Date.now(),fresh=last&&last.d===mskDay()&&now-last.t<30*60e3; // как визит в Метрике: новый заход после 30 минут тишины
-  try{localStorage.setItem('gr-visit',JSON.stringify({d:mskDay(),t:now}));}catch(e){}
-  if(fresh)return;
-  fetch('/api/count',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"visit":1}'}).then(r=>r.ok?r.json():null).then(j=>{if(j)visitsSet(j.total);}).catch(()=>{});}
+  if(window.GRVisit)GRVisit(j=>visitsSet(j.total));} // правило захода в visit.js, оно общее для всех страниц
 /* Причины обращения: стартовые доли (как вес 20 талонов на процент) + реальные причины из выданных талонов */
 var BAR_LI={};
 function barsSet(real){const bars=$('bars');if(!bars||!real||typeof real!=='object')return;

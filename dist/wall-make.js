@@ -28,7 +28,7 @@ function open(o){
   top.appendChild(B('ic',ic('<path d="M6 6l12 12M18 6 6 18"/>'),'Закрыть',function(){if(!dirty||confirm('Выйти и бросить карточку?'))close();}));
   var seg=el('div','seg');seg.setAttribute('role','tablist');top.appendChild(seg);var SB={};
   [['s','Стикер'],['c','Карточка']].forEach(function(r){SB[r[0]]=B('',r[1],'',function(){if(mode===r[0])return;if(r[0]==='c'&&!dirty){C.c[0].c=S.c;C.c[0].e=S.e;C.t[0].t=S.t;}mode=r[0];sel=null;hist=[];ui();});SB[r[0]].setAttribute('role','tab');seg.appendChild(SB[r[0]]);});
-  var ok=B('ok','На проверку','',finish);top.appendChild(ok);
+  var ok=B('ok','Готово','',finish);top.appendChild(ok);
   var st=el('div','mk-stage');box.appendChild(st);var pv=el('div','mk-pv');st.appendChild(pv);
   var fr=el('div','mk-fr','<i class="h" title="Тяните: размер и поворот"></i>');fr.hidden=true;pv.appendChild(fr);var gx=el('i','mk-gx'),gy=el('i','mk-gy');gx.hidden=gy.hidden=true;pv.appendChild(gx);pv.appendChild(gy);var art=el('div','mk-art');pv.insertBefore(art,fr);
   var und=B('ic und',ic(UN),'Отменить',function(){if(!hist.length)return;var h=JSON.parse(hist.pop());if(mode==='s')S=h;else C=h;sel=null;ui();});st.appendChild(und);
@@ -126,7 +126,7 @@ function open(o){
     var r=JSON.parse(JSON.stringify(R()));
     if(mode==='s'&&!r.t.trim()){window.GRToast&&GRToast('Без фразы это просто гусь. Впишите что-нибудь.');return;}
     if(mode==='c'){r.t=r.t.filter(function(x){return x.t.trim();});if(!r.c.length&&!r.t.length){window.GRToast&&GRToast('Карточка пустая. Поставьте хоть кого-нибудь.');return;}}
-    ok.disabled=true;ok.textContent='Отправляем…';Promise.resolve(o.done(r)).then(function(y){ok.disabled=false;ok.textContent='На проверку';if(y!==false)close();});
+    ok.disabled=true;ok.textContent='Отправляем…';Promise.resolve(o.done(r)).then(function(y){ok.disabled=false;ok.textContent='Готово';if(y!==false)close();});
   }
   document.body.appendChild(ov);document.addEventListener('keydown',key,true);addEventListener('resize',frame);ui();if(document.fonts)document.fonts.load('900 20px GRDisplay','Когда?').then(draw,draw);
   if(txt0){dirty=false;}SB[mode].focus({preventScroll:true});

@@ -1237,3 +1237,38 @@ html.magic .gdn-btn b,html.magic .gdn-btn .gdn-go{color:#c8102e}
 .mus-now a:hover{text-decoration:underline}
 @media (max-width:400px){.mus-meta small{letter-spacing:.04em;font-size:10px}.mus-meta b{font-size:14px}.mus-eye{letter-spacing:.08em;font-size:11px}}
 .plisten{margin:2px 0 14px;display:inline-flex}
+
+/* 29.12: «Надпись на памятнике»: крупный памятник, надписи с поиском и темами, выбор вида */
+.tomb2{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:22px}
+.tomb2 [hidden]{display:none!important}
+.tomb-view{display:flex;flex-direction:column;gap:10px}
+.tomb-stage{position:relative}
+.tomb2 .tomb-stage canvas{width:100%;aspect-ratio:1/1;border-radius:18px;display:block;touch-action:pan-y;box-shadow:0 10px 30px #12284a33}
+.tomb-ar{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#ffffffe6;color:var(--navy);font:700 28px/1 GRInter,Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 0 4px;cursor:pointer;box-shadow:0 3px 12px #0d1f3c55}
+.tomb-ar.prev{left:8px}.tomb-ar.next{right:8px}.tomb-ar:active{transform:translateY(-50%) scale(.93)}
+.tomb-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tomb-tools .btn{padding:11px 8px;white-space:normal;line-height:1.2}
+.tomb-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e9edf4;border-radius:14px;padding:4px}
+.tomb-seg button{border:0;background:none;border-radius:11px;padding:10px;font:800 15px GRInter,Inter,Arial,sans-serif;color:var(--muted);cursor:pointer}
+.tomb-seg button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px #12284a22}
+.tomb-words,.tomb-look{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tomb-words .psearch{margin:0;max-width:none}.tomb-words .ptabs{margin:0;flex-wrap:nowrap;scrollbar-width:none}
+.tomb-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;padding:2px 6px 2px 2px;scrollbar-width:thin;scrollbar-color:#b9c4d6 transparent}
+.tomb-list .popt-w{flex:none}.tomb-list .tw{flex:none;padding:11px 12px;border-radius:12px;width:100%;transition:none}
+.tomb-list .popt-w>.tw{padding-right:92px}.tomb-list .tw b{font-size:15px}
+.tomb-list .tw.on{background:var(--red);border-color:var(--red)}.tomb-list .tw.on b{color:#fff}
+.tomb-list .pq{top:50%;transform:translateY(-50%)}
+.tl-h{display:flex;gap:8px;align-items:baseline;font-size:14px;margin-bottom:5px}.tl-h b{color:var(--navy)}.tl-h span{color:var(--muted)}
+.tl-items{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:none}.tl-items::-webkit-scrollbar{display:none}
+.tl-i{flex:none;width:62px;height:62px;padding:0;border:1.5px solid var(--line);border-radius:14px;background:#f7f8fb;cursor:pointer;overflow:hidden}
+.tomb2 .tl-i canvas{width:100%;height:100%;aspect-ratio:1/1;border-radius:0;display:block}
+.tl-c{width:44px;height:44px;border-radius:50%}
+.tl-i.on{border-color:#fff;box-shadow:0 0 0 3px var(--red)}
+.tomb2 .tomb-btns .btn{flex:1 1 190px}
+@media (hover:hover) and (pointer:fine){.tl-items{flex-wrap:wrap}.tomb-words .ptabs{flex-wrap:wrap}.tl-i:hover{border-color:#8fa3c4}}
+@media (max-width:760px){.tomb2{grid-template-columns:minmax(0,1fr);gap:12px}.tomb-list{max-height:284px}}
+/* 30.12: «Последнее слово» */
+.lw-reels{display:flex;flex-direction:column;gap:8px}
+.lw-r{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:stretch;background:#f7f8fb;border:1.5px solid var(--line);border-radius:14px;padding:5px}
+.lw-a{border:0;border-radius:10px;background:#fff;color:var(--navy);font:700 26px/1 GRInter,Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 1px 4px #12284a1f}
+.lw-b{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:52px}.lw-b small{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.lw-t{border:0;background:none;font:800 15px/1.2 GRInter,Inter,Arial,sans-serif;color:var(--navy);cursor:pointer;padding:3px 2px;overflow-wrap:anywhere}

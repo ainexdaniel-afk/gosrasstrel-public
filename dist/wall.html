@@ -24,15 +24,10 @@
 <meta name="apple-mobile-web-app-title" content="Стена">
 <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-display-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="wall.css?v=12">
+<link rel="stylesheet" href="wall.css?v=23">
 <script src="ga.js?v=2"></script>
 </head>
 <body>
-<aside class="side" aria-hidden="true">
-  <div class="ruler"><i data-h="200"></i><i data-h="180"></i><i data-h="160"></i><i data-h="140"></i></div>
-  <div class="spray"><b>Стена</b><b>госрас&shy;стрела</b><em>Всем к&nbsp;стене!</em></div>
-  <div class="lineup" id="lineup"></div>
-</aside>
 <div class="app" id="app">
   <header class="bar">
     <a class="back" href="./" aria-label="На главную Госрасстрела"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
@@ -44,15 +39,20 @@
     <a class="pt-a" data-pt="site" href="https://opsvpn.com" target="_blank" rel="sponsored noopener"><img src="partners/ops-144.webp" alt="" width="28" height="28"><span class="pt-n">Ops<em>VPN</em></span><span class="pt-w">партнёр Стены</span><span class="pt-s">Всех к&nbsp;стене, а&nbsp;вас за&nbsp;стену</span><small>реклама</small></a>
     <a class="pt-b" data-pt="bot" href="https://t.me/opsvpnbot" target="_blank" rel="sponsored noopener">Бот</a>
   </aside>
+  <div class="lf" id="lf">
+    <nav class="vws" id="vws" aria-label="Что показывать на стене"></nav>
+    <div class="lf-x" id="lfx" hidden></div>
+  </div>
   <div class="feedwrap">
     <div class="feed" id="feed" role="log" aria-label="Лента стены" aria-busy="true" tabindex="-1">
       <div class="more" id="more" hidden><i></i></div>
       <div class="top" id="topNote" hidden><b>Стена госрасстрела</b><span>Отсюда всё началось. Выше только крыша.</span></div>
       <div id="list"></div>
     </div>
+    <div class="feed vw" id="vw" hidden tabindex="-1"></div>
     <button class="down" id="down" type="button" aria-label="К новым" hidden><b id="downN" hidden></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg></button>
   </div>
-  <section class="dock" id="dock" aria-label="Приклеить на стену">
+  <section class="dock shut" id="dock" aria-label="Приклеить на стену">
     <div class="ans" id="ans" hidden></div>
     <div class="line">
       <button class="me" id="meBtn" type="button" aria-label="Выбрать аватарку"></button>
@@ -60,7 +60,7 @@
       <button class="mk-b" id="makeBtn" type="button" aria-label="Собрать свой стикер или мем"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Своё</span></button>
       <button class="send" id="send" type="button" aria-label="Приклеить"><svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23.5"/></svg><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4.5 16-4-6.5z"/><path d="M11.5 13.5 20 4"/></svg><b id="cd"></b></button>
     </div>
-    <div class="tray" id="tray" hidden></div>
+    <div class="tray" id="tray" aria-hidden="true"></div>
   </section>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -68,13 +68,16 @@
 <script src="wall-art.js?v=4"></script>
 <script src="wall-lib.js?v=3"></script>
 <script src="wall-cities.js?v=1"></script>
-<script src="wall-words.js?v=3"></script>
-<script src="wall-find.js?v=3"></script>
+<script src="wall-words.js?v=5"></script>
+<script src="wall-next.js?v=2"></script>
+<script src="wall-day.js?v=1"></script>
+<script src="wall-find.js?v=5"></script>
 <script src="wall-mat.js?v=1"></script>
 <script src="wall-rows.js?v=1"></script>
-<script src="wall-make.js?v=5"></script>
+<script src="wall-make.js?v=6"></script>
 <script src="wall-draw.js?v=5"></script>
 <script src="wall-sign.js?v=2"></script>
-<script src="wall.js?v=22"></script>
+<script src="visit.js?v=1"></script>
+<script src="wall.js?v=33"></script>
 </body>
 </html>

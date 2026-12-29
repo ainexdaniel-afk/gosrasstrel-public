@@ -109,7 +109,22 @@ var O={
  moroz:function(e){return pa('M34 62L60 116L86 62z','#e8b06f')+ln('M46 86L70 66M52 98L78 72',3,'#b87a3c')+pa('M22 58Q18 14 60 12T98 58Q92 72 80 64Q70 76 60 66Q48 76 40 64Q28 72 22 58z','#ffb3d1')+face(60,42,1.04,e,15);},
  kart:function(e){return pa('M18 66Q12 24 52 18Q100 10 106 58Q110 102 66 106Q24 108 18 66z','#d9a066')+rep([[34,36],[92,42],[90,86],[32,86],[62,100]],function(p){return el(p[0],p[1],3,2.4,'#a87a4b',0);})+blush(36,88,74,'#e8815a')+face(62,58,1.12,e,16);},
  syr:function(e){return pa('M6 60L88 18Q112 32 114 60V104H6z','#ffd23f')+pa('M6 60H114','none')+el(24,92,8,7,'#e8b120')+el(98,74,7,7,'#e8b120')+el(92,96,5,5,'#e8b120')+face(58,80,1,e,15);},
- burger:function(e){return pa('M10 48Q12 12 60 12T110 48z','#d98a3a')+rep([[36,28],[58,22],[82,28]],function(p){return el(p[0],p[1],3,2,'#fff3c4',0);})+pa('M6 50Q16 42 28 50T50 50T72 50T94 50T114 50V62H6z','#57c072')+rc(10,60,100,16,6,'#7c3f1f')+rc(12,74,96,30,12,'#d98a3a')+face(60,42,.8,e,15);}
+ burger:function(e){return pa('M10 48Q12 12 60 12T110 48z','#d98a3a')+rep([[36,28],[58,22],[82,28]],function(p){return el(p[0],p[1],3,2,'#fff3c4',0);})+pa('M6 50Q16 42 28 50T50 50T72 50T94 50T114 50V62H6z','#57c072')+rc(10,60,100,16,6,'#7c3f1f')+rc(12,74,96,30,12,'#d98a3a')+face(60,42,.8,e,15);},
+/* касатки, белый медведь, печенеги и остальные из мемов про речи президента (источники в docs/wall-slova.md); самого его и живых людей не рисуем */
+ kos:function(e){return at(4.8,9,.92,pa('M54 18Q56 -4 82 -6Q70 8 74 22z','#1f2a3a')+pa('M14 78Q-6 86 0 108Q18 108 26 94zM106 78Q126 86 120 108Q102 108 94 94z','#1f2a3a')+pa('M60 12Q110 14 110 68Q108 112 60 112T10 68Q10 14 60 12z','#2b394d')+pa('M30 84Q60 66 90 84Q92 110 60 111T30 84z','#ffffff',0)+pa('M22 58Q18 38 38 34Q54 36 54 52Q50 70 36 70Q26 68 22 58zM98 58Q102 38 82 34Q66 36 66 52Q70 70 84 70Q94 68 98 58z','#ffffff',0)+face(60,56,1.12,e,18)+ln('M20 34Q26 24 36 20',4,'#5c708c'));},
+ umka:function(e){return el(28,28,15,15,'#f1f6fb')+el(92,28,15,15,'#f1f6fb')+el(28,28,7,7,'#b9cfe2',0)+el(92,28,7,7,'#b9cfe2',0)+el(60,62,49,46,'#f7fafd')+pa('M16 78Q30 106 60 107T104 78Q92 98 60 99T16 78z','#cfdfec',0)+el(60,62,49,46,'none')+el(60,80,24,18,'#ffffff')+el(60,71,8,5.500,K)+(e==='laugh'?pa('M49 81h22q-2 12-11 12t-11-12z','#7c1f2b'):e==='wow'?el(60,87,5,6,'#7c1f2b'):e==='cry'||e==='angry'?ln('M51 90Q60 82 69 90',3.6):ln('M51 84Q60 92 69 84',3.6))+face(60,50,1.08,e,18,0);},
+ pech:function(e){return at(4.8,9,.92,pa('M18 66Q18 108 60 112T102 66z','#7a4a26')+el(60,64,40,38,'#f2c79c')+pa('M24 74Q30 112 60 112T96 74Q88 88 60 88T24 74z','#5b3519')+pa('M18 46Q24 20 60 -4Q96 20 102 46z','#c9252c')+ln('M60 0V32M38 18L44 36M82 18L76 36',4,'#ffd23f')+rc(10,36,100,20,10,'#8a5a34')+ln('M22 42v8M36 41v10M50 42v9M66 41v10M80 42v9M96 41v9',3,'#6b4324')+face(60,68,.96,e,15)+pa('M58 80Q46 74 36 84Q30 94 24 92Q28 102 40 98Q52 94 58 84zM62 80Q74 74 84 84Q90 94 96 92Q92 102 80 98Q68 94 62 84z','#3d2210'));},
+ polov:function(e){return at(4.8,9,.92,pa('M22 54Q12 84 20 112H38L40 60zM98 54Q108 84 100 112H82L80 60z','#f0b94a')+ln('M21 78L38 86M20 94L38 102M99 78L82 86M100 94L82 102',3.4,'#b57c1c')+el(60,66,38,37,'#f6d2ac')+pa('M34 84Q44 96 60 94T86 84Q84 114 60 116T34 84z','#f0b94a')+pa('M20 54Q22 24 60 12Q98 24 100 54z','#b9c6d8')+ln('M60 14V50M40 24Q34 36 34 52M80 24Q86 36 86 52',3.4,'#7f90ab')+pa('M56 14Q48 -4 66 -8Q84 -8 92 6Q74 2 64 14z','#2f6fb3')+rc(16,46,88,13,6,'#7f90ab')+face(60,72,.96,e,14));},
+ galera:function(e){return ln('M60 8V60',6,'#8a5a34')+pa('M60 8Q94 16 92 48H60zM60 12Q34 18 32 48H60z','#fff3e0')+ln('M64 28H88M36 30H56',5,'#e5303b')+ln('M34 86L14 116M54 90L38 118M74 90L62 118M94 86L88 118',9)+ln('M34 86L14 116M54 90L38 118M74 90L62 118M94 86L88 118',4,'#e0b078')+pa('M2 52Q14 50 18 58H104Q108 44 118 40Q120 80 100 98H28Q6 84 2 52z','#a5673b')+ln('M10 70H112',3.500,'#7a4522')+face(60,76,.94,e,16);},
+ osel:function(e){return at(4.8,9,.92,pa('M34 44Q8 34 12 -4Q42 2 50 36zM86 44Q112 34 108 -4Q78 2 70 36z','#8d99ab')+pa('M34 34Q20 26 20 8Q36 14 42 32zM86 34Q100 26 100 8Q84 14 78 32z','#f0c4c9',0)+pa('M28 52Q30 26 60 26T92 52Q94 74 86 88Q82 114 60 114T34 88Q26 74 28 52z','#a7b3c4')+pa('M50 30Q52 10 62 12Q74 12 70 32Q60 44 50 30z','#46536b')+pa('M34 84Q40 74 60 74T86 84Q84 114 60 114T34 84z','#e8edf3')+el(50,86,3,4,K,0)+el(70,86,3,4,K,0)+(e==='laugh'?pa('M46 95h28q-3 14-14 14t-14-14z','#7c1f2b'):e==='wow'?el(60,101,6,6,'#7c1f2b'):e==='cry'||e==='angry'?ln('M48 104Q60 94 72 104',3.6):ln('M48 98Q60 106 72 98',3.6))+face(60,56,1,e,16,0));},
+ shuka:function(e){return pa('M92 58L118 36Q110 60 118 86z','#5a7d34')+pa('M62 32Q78 14 92 26L88 40zM60 86Q74 106 88 96L84 82z','#d9843a')+pa('M2 66Q18 58 30 42Q60 24 98 54Q102 60 98 66Q64 96 30 84Q12 80 2 74z','#7ea044')+pa('M8 74Q34 72 52 78Q76 82 96 66Q64 96 30 84Q14 80 8 74z','#eaf0c8',0)+pa('M2 70H40L36 75L31 70L26 76L21 70L16 75L12 70z','#ffffff')+[[66,46],[78,54],[66,64],[84,64],[54,40]].map(function(p){return el(p[0],p[1],4,3,'#c9da7c',0);}).join('')+face(46,54,.86,e,12,0)+pa('M58 92L74 86L108 98L102 118L66 108z','#fffdf3')+'<g transform="rotate(15 84 103)">'+TX(85,108,14,'21 кг','#c9252c')+'</g>';},
+ amf:function(e){return pa('M42 22Q12 22 18 54Q22 66 32 64M78 22Q108 22 102 54Q98 66 88 64','none')+ln('M42 24Q16 26 21 52Q25 62 32 62M78 24Q104 26 99 52Q95 62 88 62',5,'#c0662c')+pa('M44 12H76L72 30Q96 42 94 66Q92 92 70 104L76 114H44L50 104Q28 92 26 66Q24 42 48 30z','#d9803e')+rc(38,4,44,11,5,'#a24b17')+ln('M32 48h8v-6h8v6h8v-6h8v6h8v-6h8v6h8',3.600,'#7a3510')+face(60,68,1.02,e,15)+ln('M34 94Q60 102 86 94',4,'#7a3510')+pa('M88 88l4 7 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z','#ffd23f')+ln('M18 116Q8 104 18 94T14 74',5,'#3f9e63');},
+ sterh:function(e){return pa('M66 60Q100 54 116 74Q104 78 110 90Q98 90 98 102Q84 98 72 106z','#1b2436')+pa('M40 34Q58 74 40 84Q30 112 62 112Q98 110 90 78Q84 62 64 66Q66 50 62 34z','#ffffff')+el(48,32,27,25,'#ffffff')+pa('M22 34Q20 10 46 8Q68 8 72 26Q48 18 22 34z','#e5303b')+pa('M26 38L-4 50L28 50z','#e8a33a')+face(48,33,.86,e,12,0)+ln('M54 112V120M70 111V120',4.500,'#e5303b')+ln('M58 82Q72 74 84 84',3.600,'#b8c3d6');},
+ par:function(e){return ln('M8 56L52 102M36 62L56 102M84 62L64 102M112 56L68 102',3.400)+pa('M6 56Q8 6 60 4T114 56Q104 46 92 56Q76 46 60 56Q44 46 28 56Q16 46 6 56z','#ff8a3c')+pa('M36 52Q36 12 60 4Q84 12 84 52Q72 48 60 56Q48 48 36 52z','#fff3e0')+face(60,32,.92,e,13)+rc(46,96,28,22,5,'#8a5a34')+ln('M46 106H74M60 96V118',3.400,'#ffd23f');},
+ ruchka:function(e){return pa('M46 88L60 118L74 88z','#fff3e0')+pa('M56 108L60 118L64 108z',K)+rc(38,26,44,66,8,'#2f6fb3')+rc(40,2,40,32,8,'#1d4e8c')+ln('M88 8V44',9)+ln('M80 10H88V44',5,'#ffd23f')+rc(36,84,48,10,4,'#ffd23f')+face(60,54,.9,e,12)+ln('M4 112Q14 98 22 110T40 112',4,'#2f6fb3');},
+ dvor:function(e){return at(4.8,9,.92,rc(10,48,100,62,3,'#ffe6b8')+pa('M4 50L60 14L116 50z','#f2b84b')+ln('M60 14V-4',4)+pa('M60 -4L80 2L60 9z','#e5303b')+el(60,36,7,7,'#fff6e2')+rep([14,30,80,96],function(x){return rc(x,56,11,46,2,'#ffffff')+rc(x-2,52,15,7,2,'#f2b84b');})+rc(4,102,112,12,3,'#d99a35')+face(60,72,.86,e,12));},
+ zmeya:function(e){return el(60,98,52,17,'#4f9d57')+el(60,86,40,14,'#63b56b')+pa('M44 84Q30 66 38 46Q30 10 60 8T82 46Q90 66 76 86z','#77c97e')+pa('M50 82Q44 64 52 56H68Q76 64 70 82z','#e9f5c9',0)+ln('M52 64H68M50 73H70',3,'#a9cf86')+[[16,97],[34,106],[60,108],[86,106],[104,97]].map(function(p){return el(p[0],p[1],7,4,'#2f6f3a',0);}).join('')+face(60,34,1.02,e,14)+(e==='love'||e==='cool'?ln('M60 54V66M60 66L55 72M60 66L65 72',3,'#e5303b'):'');},
+ kosest:function(e){return '<g class="an-kbear"><g transform="translate(26 12) scale(.56)">'+O.umka('wow')+'</g></g><g class="an-kfloe">'+pa('M8 84Q28 73 60 75T112 84L100 98H22z','#eaf6ff')+'</g><g class="an-korca">'+pa('M8 134Q2 78 24 44Q30 34 42 40L60 62L78 40Q90 34 96 44Q118 78 112 134z','#2b394d')+pa('M34 134Q24 92 34 58L60 84L86 58Q96 92 86 134z','#7c1f2b')+pa('M34 58L42 74L46 66L52 82L60 84L68 82L74 66L78 74L86 58L60 68z','#ffffff')+el(22,72,8,11,'#ffffff')+el(98,72,8,11,'#ffffff')+el(23,74,4,5,K,0)+el(97,74,4,5,K,0)+'</g>';}
 };
 /* Словарь. #код|Раздел открывает раздел; «=СЛОВО» ставит в раздел стикер, который уже есть; остальное рисунок|выражение|ПОДПИСЬ|слова для поиска.
    Номера w1… идут по порядку, на них держатся сообщения в базе: когда набор вышел на сайт, новые строки только в конец, раздел указать первым полем #код. */
@@ -707,8 +722,41 @@ mem|enot|cry|НУ СКОЛЬКО МОЖНО!|сколько можно надо�
 mem|meshok|side|СОВЕРШЕННЫЕ КОПЕЙКИ!|копейки деньги мало дешево тиньков тинькофф
 mem|enot|ok|НАДО ВЕСЕЛО ЖИТЬ|весело жить жизнь тиньков тинькофф
 mat|enot|flat|МНЕ ПОХУЙ, Я ТАК ЧУВСТВУЮ|похуй все равно чувствую тиньков тинькофф
-mat|enot|wow|ЭТО БЫЛО ПИЗДЕЦ КАК СМЕЛО|смело пиздец тиньков тинькофф`;
-W.EXTRA=M.split('\n').map(function(l){var r=l.split('|'),k='w-'+r[1],s={id:'w'+(++n),th:r[0],ch:k,ex:r[2],text:r[3],tag:r[4]};if(!B[k]){B[k]=O[r[1]];W.CH[k]={id:k,name:'',bg:'#dff0ff'};}W.ST[s.id]=s;return s;});
+mat|enot|wow|ЭТО БЫЛО ПИЗДЕЦ КАК СМЕЛО|смело пиздец тиньков тинькофф
+kos|kos|cool|КОСАТКИ ЕДЯТ МЕДВЕДЕЙ|касатка косатка медведь путин
+kos|kos|laugh|КАК МЕЛЮЗГУ|касатка косатка мелюзга медведь путин
+kos|kos|wink|МЫ СТАЕЙ|касатка косатка стая путин
+kos|kos|flat|СЪЕЛИ|касатка косатка съели медведь путин
+kos|umka|wow|А Я ТУТ ПРИ ЧЁМ?|белый медведь касатка косатка причем путин
+kos|umka|angry|Я ВАМ НЕ МЕЛЮЗГА|белый медведь касатка косатка путин
+kos|umka|cry|МЕНЯ СЪЕЛИ КОСАТКИ|белый медведь касатка путин
+kos|umka|side|В ВОДУ НЕ ПОЙДУ|белый медведь касатка косатка море путин
+kos|pech|angry|И ПОЛОВЦЫ, И ПЕЧЕНЕГИ|печенег половец терзали путин
+kos|pech|laugh|КАК ВАМ ТАКОЕ, ПЕЧЕНЕГИ?|печенег путин
+kos|pech|cry|ОПЯТЬ МЫ ВИНОВАТЫ|печенег виноваты путин
+kos|pech|side|ПЕЧЕНЕГИ НА СВЯЗИ|печенег путин
+kos|polov|cool|ТЕРЗАЕМ ПОНЕМНОГУ|половец половцы терзали путин
+kos|polov|wow|ТЫСЯЧА ЛЕТ ПРОШЛА!|половец половцы история путин
+kos|polov|wink|ПОЛОВЦЫ ТОЖЕ ЖДУТ|половец путин
+kos|galera|cry|ПАШУ КАК РАБ НА ГАЛЕРАХ|галера раб работа путин
+kos|osel|side|ОТ МЁРТВОГО ОСЛА УШИ|осел уши ничего не получите путин
+kos|shuka|love|21 КИЛОГРАММ!|щука рыба рыбалка путин
+kos|shuka|side|САМА ПОЙМАЛАСЬ|щука рыба рыбалка путин
+kos|amf|cool|СЛУЧАЙНО НАШЛИ НА ДНЕ|амфора море находка путин
+kos|sterh|cool|ЗА ВОЖАКОМ!|стерх журавль полет вожак путин
+kos|sterh|flat|ВОЖАК НЕ ТУДА ЛЕТИТ|стерх журавль полет вожак путин
+kos|par|wow|ДАЛИ КОЛЕНКОЙ ПОД ЗАД|парашют прыжок коленка путин
+kos|ruchka|angry|РУЧКУ ВЕРНИТЕ|ручка пикалево путин
+kos|dvor|side|У НАС НЕТ ДВОРЦОВ|дворец переворот путин
+kos|zmeya|love|ИДИТЕ КО МНЕ, БАНДЕРЛОГИ|бандерлоги удав змея путин
+kos|pivo|wink|КВАСКУ МАХНУЛИ?|квас кружка путин
+kos|mash|laugh|ДУРАКОВ СТАЛО ПОМЕНЬШЕ|дороги дураки машина путин
+kos|girl|side|СПАСИБО, ВОВА|маша вова путин
+kos|=goose|laugh|КТО КАК ОБЗЫВАЕТСЯ|обзывается называется гусь путин
+kos|=cat|angry|НРАВИТСЯ, НЕ НРАВИТСЯ|красавица кот путин
+kos|=ghost|flat|НЕ ДОЖДЁТЕСЬ|здоровье призрак путин
+kos|=omsk|love|ИДЕЯ НЕПЛОХАЯ|омск столица путин`;
+W.EXTRA=M.split('\n').map(function(l){var r=l.split('|'),k=r[1][0]==='='?r[1].slice(1):'w-'+r[1],s={id:'w'+(++n),th:r[0],ch:k,ex:r[2],text:r[3],tag:r[4]};if(!B[k]){B[k]=O[r[1]];W.CH[k]={id:k,name:'',bg:'#dff0ff'};}W.ST[s.id]=s;return s;});
 /* ---------- новые гифки: места и эффекты ---------- */
 var BG=k.BG,FX=k.FX,fr=function(n,f){var o='';for(var i=0;i<n;i++)o+=f(i);return o;},dl=function(i,n,d){return ' style="animation-delay:-'+(i*d/n).toFixed(2)+'s"';};
 var bld=function(x,w,h,c,g){return '<rect x="'+x+'" y="'+(146-h)+'" width="'+w+'" height="'+(h+34)+'" fill="'+c+'"/>'+fr(Math.floor(h/18),function(j){return fr(Math.floor(w/14),function(i){return '<rect x="'+(x+5+i*14)+'" y="'+(154-h+j*18)+'" width="7" height="9" fill="'+((i*3+j*5+x)%4?g:'#ffe27a')+'"/>';});});};
@@ -719,6 +767,9 @@ BG.beach=function(){return '<rect width="240" height="180" fill="#aee6fb"/><circ
 BG.space=function(){return '<rect width="240" height="180" fill="#15123a"/>'+fr(22,function(i){return '<circle class="an-tw"'+dl(i%5,5,1.4)+' cx="'+(i*53%236+2)+'" cy="'+(i*37%170+5)+'" r="'+(1.2+i%3*.7)+'" fill="#fff"/>';})+'<circle cx="34" cy="40" r="19" fill="#ff9f6b"/><ellipse cx="34" cy="40" rx="32" ry="7" fill="none" stroke="#ffd9a8" stroke-width="4" transform="rotate(-18 34 40)"/><path d="M0 162Q120 122 240 162V180H0z" fill="#4a3f8f"/><circle cx="60" cy="160" r="6" fill="#3a3075"/><circle cx="180" cy="158" r="8" fill="#3a3075"/>';};
 BG.room=function(){return '<rect width="240" height="180" fill="#ffe3cf"/>'+fr(10,function(i){return '<path d="M'+(i*26+6)+' 0V134" stroke="#ffd3b4" stroke-width="7"/>';})+'<rect x="14" y="16" width="52" height="58" rx="4" fill="#7fc6ee" stroke="#a5673b" stroke-width="5"/><path d="M40 16V74M14 45H66" stroke="#a5673b" stroke-width="4"/><path d="M196 134V66" stroke="#8a5a34" stroke-width="5"/><path d="M180 70L188 40H206L214 70z" fill="#ffc93c" stroke="#a5673b" stroke-width="4"/><rect y="134" width="240" height="46" fill="#b57a4c"/><ellipse cx="120" cy="156" rx="86" ry="15" fill="#e5606a"/>';};
 BG.studio=function(){return '<rect width="240" height="180" fill="#3d2f4f"/><rect x="16" y="14" width="208" height="104" rx="8" fill="#55436d"/><circle cx="44" cy="40" r="13" fill="#ffb52e" opacity=".85"/><path d="M206 134V78" stroke="#1b2436" stroke-width="6"/><rect x="196" y="50" width="20" height="34" rx="10" fill="#c6d1e0" stroke="#1b2436" stroke-width="4"/><path d="M197 62h18M197 70h18" stroke="#6b7896" stroke-width="2.5"/><rect y="132" width="240" height="48" fill="#8a5a34"/><rect y="132" width="240" height="6" fill="#a87a4b"/>';};
+BG.ice=function(){return '<rect width="240" height="180" fill="#bfe3f7"/><path d="M-6 104L30 58L52 84L74 66L104 104zM150 104L186 48L206 78L222 62L250 104z" fill="#eef8ff"/><path d="M30 58L42 72L34 104H60L52 84zM186 48L198 66L188 104H226L206 78z" fill="#cfe6f4"/><rect y="98" width="240" height="82" fill="#2f86bf"/><path class="an-wave" d="M-60 108q15-9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V180H-60z" fill="#49a3d9"/>';};
+BG.led=function(){return BG.ice()+'<path d="M20 128Q60 116 120 118T222 130L206 146H36z" fill="#f4fbff"/><path d="M36 146H206L196 154H48z" fill="#a9d3ec"/>';};
+BG.step=function(){return '<rect width="240" height="180" fill="#ffd98f"/><circle cx="196" cy="36" r="19" fill="#ff8a3c"/><path d="M0 104Q60 78 120 98T240 88V180H0z" fill="#d9b25a"/><path d="M12 104Q12 76 40 74T68 104z" fill="#fff3e0" stroke="#8a5a34" stroke-width="4"/><path d="M12 92H68" stroke="#c9252c" stroke-width="5"/><path d="M34 104V88H46V104z" fill="#8a5a34"/><path d="M0 132Q80 112 160 126T240 120V180H0z" fill="#c2963e"/>'+fr(9,function(i){return '<path d="M'+(i*28+8)+' '+(150+i%3*9)+'l-4-12M'+(i*28+10)+' '+(150+i%3*9)+'v-14M'+(i*28+12)+' '+(150+i%3*9)+'l4-12" stroke="#8a6a22" stroke-width="3" stroke-linecap="round"/>';});};
 BG.dawn=function(){return '<rect width="240" height="180" fill="#ffb36b"/><rect width="240" height="60" fill="#ff8f6b"/><rect y="60" width="240" height="36" fill="#ffa268"/><path d="M0 128Q50 96 110 126T240 112V180H0z" fill="#4f9d69"/><path d="M0 150Q70 122 140 148T240 140V180H0z" fill="#3f8557"/>';};
 /* эффекты; top: рисуется поверх героя */
 var LET=function(x,y,s,t,f,st,c,i,n,d){return '<text class="'+c+'"'+dl(i,n,d)+' x="'+x+'" y="'+y+'" font-family="GRDisplay,Arial,sans-serif" font-weight="900" font-size="'+s+'" fill="'+f+'" stroke="'+st+'" stroke-width="4" paint-order="stroke">'+t+'</text>';};
@@ -790,10 +841,26 @@ mem|w-enot+w-meshok|side+cry|nod|studio|coins|КОПЕЙКИ, СОВЕРШЕНН
 mem|w-enot|wink|zoom|studio||ЭТО БЫЛ ВЕЛИКИЙ САРКАЗМ|сарказм шутка тиньков тинькофф
 mem|w-enot|angry|shake|brick|bang|КАТЕГОРИЧЕСКИ НЕ СОГЛАСЕН|не согласен против тиньков тинькофф
 mat|w-enot|flat|breathe|studio||МНЕ ПОХУЙ, Я ТАК ЧУВСТВУЮ|похуй все равно тиньков тинькофф
-mat|w-enot|wow|zoom|sun|bang|ЭТО БЫЛО ПИЗДЕЦ КАК СМЕЛО|смело пиздец тиньков тинькофф`;
+mat|w-enot|wow|zoom|sun|bang|ЭТО БЫЛО ПИЗДЕЦ КАК СМЕЛО|смело пиздец тиньков тинькофф
+kos|w-kosest|wow|still|ice||КОСАТКИ ЕДЯТ МЕДВЕДЕЙ|касатка косатка медведь съела путин
+kos|w-kos+w-kos+w-kos|cool+laugh+cool|bounce|led||НАС СТАЯ. ОН ОДИН|касатка косатка стая медведь путин
+kos|w-umka|cry|shake|led|snow|КАК МЕЛЮЗГУ…|белый медведь касатка косатка путин
+kos|w-umka|side|peek|led||ОНИ УПЛЫЛИ?|белый медведь касатка косатка путин
+kos|w-umka+w-kos|love+laugh|part|led|heart|ДАВАЙ ПРОСТО ДРУЖИТЬ|белый медведь касатка косатка дружба путин
+kos|w-polov+w-pech|angry+angry|stomp|step|bang|И ПОЛОВЦЫ, И ПЕЧЕНЕГИ|печенег половец терзали путин
+kos|w-pech|wow|zoom|step|quest|ОПЯТЬ Я ВИНОВАТ?|печенег виноват путин
+kos|w-pech+w-polov|laugh+cool|dance|step|notes|ТЫСЯЧУ ЛЕТ НЕ ТЕРЗАЛИ|печенег половец путин
+kos|w-galera|cry|drive|water||ПАШУ КАК РАБ НА ГАЛЕРАХ|галера раб работа путин
+kos|w-sterh+w-sterh+w-sterh|cool+laugh+side|fly|dawn||ЛЕТИМ ЗА ВОЖАКОМ|стерх журавль вожак путин
+kos|w-shuka|wow|shake|water||21 КИЛОГРАММ. ЧЕСТНО|щука рыба рыбалка путин
+kos|w-amf|cool|peek|water||ЛЕЖАЛА ТУТ СЛУЧАЙНО|амфора море путин
+kos|w-par|wow|land|mount||ДАЛИ КОЛЕНКОЙ И ПОЛЕТЕЛ|парашют прыжок путин
+kos|goose+cat|angry+angry|nod|room||КТО КАК ОБЗЫВАЕТСЯ, ТОТ ТАК И НАЗЫВАЕТСЯ|обзывается дразнилка путин
+kos|w-zmeya|love|sway|disco||ИДИТЕ КО МНЕ, БАНДЕРЛОГИ|бандерлоги удав змея путин`;
 var g0=W.GIFS.length;
 W.GIFS2=G2.split('\n').map(function(l,i){var r=l.split('|');r[1].split('+').forEach(function(c){var o=c.slice(2);if(c.slice(0,2)==='w-'&&!B[c]){B[c]=O[o];W.CH[c]={id:c,name:'',bg:'#dff0ff'};}});var g={id:'g'+(g0+i+1),th:r[0],ch:r[1],ex:r[2],an:r[3],bg:r[4],fx:r[5],text:r[6],tag:r[7]};W.GF[g.id]=g;return g;});
 W.GIFS=W.GIFS.concat(W.GIFS2);
 W.STICKERS=W.STICKERS.concat(W.WORDS,W.EXTRA);if(W.HOT)W.HOT.splice(5,0,W.EXTRA[0],W.GIFS2[50]);W.SECT=SEC;
+if(W.THEMES)W.THEMES.splice(W.THEMES.map(function(t){return t[0];}).indexOf('mem')+1,0,['kos','Печенеги']);
 if(W.THEMES)W.THEMES.sort(function(a,b){var o=function(t){return t[0]==='hit'?0:t[0]==='slo'?1:2;};return o(a)-o(b);}); // «Слова» сразу за хитами
 })(typeof window!=='undefined'?window:globalThis);

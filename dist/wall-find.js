@@ -30,8 +30,12 @@ function word(q,qs,w,ws){
   return 0;
 }
 var low=function(t){return String(t||'').toLowerCase().trim();};
+/* разбор одной подписи запоминаем: его считают заранее по кусочкам, чтобы страница не задумывалась */
+var memo={};
+function pack(s){return s?s.split(' ').map(function(w){return [w,stem(w)];}):[];}
+function doc(x){var k=[x.id||x.x,x.text,x.tag,x.names].join('|');if(memo[k])return memo[k];var c=norm(x.text);return memo[k]={c:c,low:low(x.text),city:/^c\d/.test(x.id||x.x),cap:pack(c),tag:pack(norm([x.tag,x.names].join(' ')))};}
 function index(list){
-  var docs=list.map(function(x){var c=norm(x.text),t=norm([x.tag,x.names].join(' '));function pack(s){return s?s.split(' ').map(function(w){return [w,stem(w)];}):[];}return {x:x,c:c,low:low(x.text),city:/^c\d/.test(x.id||x.x),cap:pack(c),tag:pack(t)};});
+  var docs=list.map(function(x){var d=doc(x);return {x:x,c:d.c,low:d.low,city:d.city,cap:d.cap,tag:d.tag};});
   function one(q){
     var ws=norm(q).split(' ').filter(Boolean);if(!ws.length)return [];var full=ws.join(' '),k=ws.filter(function(w){return !STOP[w];});if(k.length)ws=k;
     var qs=ws.map(function(w){return [w,stem(w)];}),r=[];
@@ -72,5 +76,5 @@ function phrase(list){
 }
 /* хэштеги под картинкой: до трёх слов подписи, вместе не длиннее строки */
 function tags(t,max,len){var r=[],n=0;String(t||'').toLowerCase().split(/[^0-9a-zа-яё]+/).forEach(function(w){if(w.length<2||STOP[w]||r.indexOf(w)>=0||r.length>=(max||3)||(r.length&&n+w.length>(len||24)))return;r.push(w);n+=w.length+2;});return r;}
-root.GRFind={index:index,phrase:phrase,norm:norm,stem:stem,tags:tags};
+root.GRFind={index:index,doc:doc,phrase:phrase,norm:norm,stem:stem,tags:tags};
 })(typeof window!=='undefined'?window:globalThis);

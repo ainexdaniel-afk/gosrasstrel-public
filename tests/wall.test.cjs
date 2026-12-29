@@ -27,6 +27,11 @@ assert.strictEqual(new Set(W.WORDS.map(x=>x.text)).size,W.WORDS.length);assert.s
 W.SECT.forEach(s=>s.l.forEach(x=>assert(x&&W.ST[x.id]===x&&x.th!=='mat',s.n)));W.STICKERS.filter(x=>x.th==='slo').forEach(x=>assert(W.SECT.some(s=>s.l.includes(x)),'слово без раздела: '+x.text));
 W.STICKERS.forEach(x=>{assert(W.CH[x.ch]&&x.text&&W.sticker(x.id).length>500,x.id);});W.GIFS.forEach(x=>assert(x.ch.split('+').every(z=>W.CH[z])&&W.gif(x.id).length>500,x.id));
 
+/* подсказка слова, вопросы дня и темы: у каждой надписи есть стикер без мата, таблица тем свежая */
+require('../dist/wall-next.js');require('../dist/wall-day.js');{const T=new Set(W.STICKERS.filter(x=>x.th!=='mat').map(x=>x.text));
+  for(const k in W.NEXT)W.NEXT[k].forEach(x=>assert(T.has(x.toUpperCase()),'подсказка без стикера: '+k+' > '+x));assert(W.next(['Я']).includes('хочу')&&W.next(['Я','ХОЧУ'])[0]==='домой'&&!W.next(['Я','НЕ']).includes('не'));
+  [...Object.values(W.DAYS),...W.RING].forEach(r=>{assert(r[0].length<48,r[0]);r[1].split('|').forEach(x=>assert(T.has(x),'вопрос дня, нет стикера: '+x));});assert(W.dayQ('2027-03-01').q&&W.dayQ('2026-12-29').h.length===7);}
+
 /* ---- база-заглушка ---- */
 const DEL={__d:1},INC=n=>({__i:n});const store=new Map();
 const snapOf=(p,id)=>({id,exists:store.has(p),data:()=>{const d=store.get(p);return d?Object.assign({},d):undefined;}});
@@ -54,7 +59,7 @@ const ghTok=(over,key)=>{const s=clock/1000,p=b64({alg:'RS256',kid:'k1'})+'.'+b6
 const kfetch=async u=>{if(u.includes('jwks'))return {ok:true,json:async()=>({keys:[Object.assign(RSA.publicKey.export({format:'jwk'}),{kid:'k1',alg:'RS256'})]})};asked=u;return {ok:true,json:async()=>({result:true,data:{has_next:true,data:[
   {slug:'bogdan-1',title:'Богдан',file:{sm:{webp:{url:'https://static.klipy.com/ii/a/b.webp',width:220,height:160}},xs:{webp:{url:'https://static.klipy.com/ii/a/x.webp',width:90,height:66}}}},
   {slug:'evil',title:'x',file:{sm:{webp:{url:'https://evil.example/a.webp',width:220,height:160}}}}]}})};};
-const h=require('../functions/wall')(admin,null,{raw:true,quiet:true,now:()=>clock,fetch:kfetch});
+const h=require('../functions/wall')(admin,null,{raw:true,quiet:true,now:()=>clock,fetch:kfetch,libn:400});
 const call=(method,q,body,ip,tok)=>new Promise(r=>{const res={code:200,h:{},set(k,v){this.h[k]=v;},status(c){this.code=c;return this;},json(o){r({code:this.code,o,h:this.h});},send(b){r({code:this.code,b,h:this.h});},end(){r({code:this.code,h:this.h});}};
   h({method,query:q||{},body,headers:Object.assign({'x-forwarded-for':ip||'1.1.1.1'},tok?{authorization:tok.includes(' ')?tok:'Bearer '+tok}:{})},res);});
 const dev=n=>('dev'+n).padEnd(20,'x');
@@ -62,7 +67,10 @@ const post=(b,ip)=>call('POST',null,Object.assign({action:'post',t:1,av:'goose',
 const send=(b,ip)=>call('POST',null,Object.assign({action:'meme',t:1,av:'cat',d:dev(1)},b),ip);
 const adm=(b,tok)=>call('POST',null,Object.assign({t:1},b),'9.9.9.9',tok===undefined?'boss':tok);
 const G=q=>call('GET',Object.assign({t:'1'},q||{}));
+/* поиск у сервера и у страницы один и тот же */
+const fsx=require('fs');assert.strictEqual(fsx.readFileSync(__dirname+'/../functions/wall-find.js','utf8'),fsx.readFileSync(__dirname+'/../dist/wall-find.js','utf8'),'wall-find.js разошлись');
 (async()=>{
+  store.set('wall-test-sys/cfg',{auto:false}); // старые проверки идут с выключенным автопуском
   // только готовые наклейки, до трёх; текст сервер не хранит, даже если его прислать
   let r=await post({it:['s1','g2','s3'],text:'t.me/spam'});assert(r.o.ok);assert.strictEqual(r.o.item.n,1);assert(!JSON.stringify([...store.values()]).includes('spam'));const first=r.o.item.id;
   for(const bad of [[],['s0'],['s'+(NST+1)],['g'+(NGIF+1)],['c0'],['c'+(NCITY+1)],['s01'],['<b>'],['u:nope'],['k:evil']])assert.strictEqual((await post({it:bad,d:dev(2)})).code,400,JSON.stringify(bad));
@@ -88,7 +96,27 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   clock+=5000;r=await G({after:String(cur)});assert(r.o.items.some(x=>x.it[0]==='u:'+m));assert.strictEqual((await G({lib:'1'})).o.items[0].id,m);
   r=await post({it:['u:'+m,'s5'],d:dev(5)},'5.5.5.5');assert(r.o.ok&&r.o.item.u['u:'+m][0]===800);const reuse=r.o.item.id;
   // «нравится»
-  await call('POST',null,{action:'like',t:1,id:first,on:true},'2.2.2.2');clock+=5000;await G();r=await G();assert.strictEqual(r.o.items.find(x=>x.id===first).l,1);
+  const like=(id,n,ip,on)=>call('POST',null,{action:'like',t:1,id,on:on!==false,d:dev(n)},ip);
+  assert.strictEqual((await call('POST',null,{action:'like',t:1,id:first,on:true},'2.2.2.2')).code,400,'без метки устройства не считаем');
+  await like(first,900,'2.2.2.2');clock+=5000;await G();r=await G();assert.strictEqual(r.o.items.find(x=>x.id===first).l,1);
+  // накрутка: второй раз с того же устройства, шестое с одного адреса и сердечко самому себе не засчитываются; снять можно только своё
+  {const cnt=async()=>{clock+=5000;await G();clock+=4000;return (await G()).o.items.find(x=>x.id===first).l;},own=store.get('wall-test/'+first).a;
+  assert.strictEqual((await like(first,900,'2.2.2.2')).o.n,0);await like(first,901,'2.2.2.3',false);assert.strictEqual(await cnt(),1);
+  for(let i=0;i<9;i++)await like(first,910+i,'2.2.2.9');assert.strictEqual(await cnt(),6);
+  await like(first,910,'2.2.2.9',false);assert.strictEqual(await cnt(),5);await like(first,919,'2.2.2.9');assert.strictEqual(await cnt(),6);
+  store.get('wall-test/'+reuse).l;assert.strictEqual((await like(reuse,5,'5.5.5.5')).o.n,0,'себе нельзя');assert(own);
+  const L=store.get('wall-test-likes/'+first);assert(!JSON.stringify(L).includes('2.2.2')&&!JSON.stringify(L).includes('dev9'),'адреса и устройства в базу не пишутся');
+  // топ за сутки: по сердечкам, без пустых; через двое суток туда попадает только новое
+  clock+=61000;r=await G({vw:'top'});assert.strictEqual(r.o.items[0].id,first);assert(r.o.items.every(x=>x.l>0));assert(/s-maxage=60/.test(r.h['Cache-Control']));}
+  // темы, города и вопрос дня: стена та же, записи отбираются
+  {const {pol,lov}=require('../functions/wall-temy'),one=k=>k.split(' ')[0],msk=()=>new Date(clock+108e5).toISOString().slice(0,10);
+  const P=(await post({it:[one(pol)],d:dev(301)},'9.1.1.1')).o.item.id,Lv=(await post({it:[one(lov)],d:dev(302)},'9.1.1.2')).o.item.id,C=(await post({it:['c12'],d:dev(303)},'9.1.1.3')).o.item.id;
+  const Q=(await post({it:['s1'],q:msk(),d:dev(304)},'9.1.1.4')).o.item;assert.strictEqual(Q.q,msk());assert.strictEqual((await post({it:['s1'],q:'2020-01-01',d:dev(305)},'9.1.1.5')).o.item.q,undefined,'чужой день не принимаем');
+  const V=async(k,c)=>(await G(Object.assign({vw:k},c?{c}:{}))).o.items.map(x=>x.id);
+  assert((await V('pol')).includes(P)&&!(await V('pol')).includes(Lv));assert((await V('lov')).includes(Lv));assert.deepStrictEqual(await V('city','c12'),[C]);assert(!(await V('city','c13')).includes(C));assert((await V('city')).includes(C));assert.deepStrictEqual(await V('q'),[Q.id]);
+  clock+=1000;const P2=(await post({it:[one(pol)],d:dev(306)},'9.1.1.6')).o.item.id;assert.strictEqual((await V('pol'))[0],P2,'новая запись сразу в теме');
+  assert((await adm({action:'unpost',id:P2})).o.ok);clock+=4000;assert(!(await V('pol')).includes(P2),'снятая запись из темы уходит');
+  for(const bad of [{vw:'x'},{vw:'pol',c:'c1'},{vw:'city',c:'constructor'},{vw:'city',c:'c999'}])assert.strictEqual((await G(bad)).code,400,JSON.stringify(bad));}
   // жалобы: одна сеть считается один раз; одобренный автором мем просто так не снять, удаление убирает и все записи с ним
   for(const ip of ['3.1.1.1','3.1.1.1','3.1.1.2','3.1.1.3'])await call('POST',null,{action:'report',t:1,id:m},ip);
   clock+=4000;assert((await G()).o.items.some(x=>x.id===reuse));const tot=(await G()).o.total;
@@ -144,6 +172,11 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
     assert((await c2('GET',{t:'1',after:String(w.cur),p:'1'})).o.gone.includes(p1),'открытая страница убирает запись сама');
     assert.strictEqual((await c2('POST',null,{action:'post',t:1,av:'goose',d:dev(52),it:['u:'+z]})).o.error,'gone');assert(!has((await c2('POST',null,{action:'list',status:'live',t:1},'boss')).o));
     assert.strictEqual(JSON.stringify([...store].filter(([k])=>k.startsWith('wall-test')&&!k.includes('-sys'))),snap,'в базе ничего не изменилось');assert((await G()).o.items.some(x=>x.id===p1));await adm({action:'remove',id:z});}
+  // набор больше четырёхсот: странице последние 400, остальные находит поиск на сервере; очередь — самые старые первыми
+  {for(let i=0;i<430;i++)store.set('wall-test-memes/bulk'+String(i).padStart(16,'0'),{k:'rc',w:194,h:184,rc:{k:'s',c:'goose',e:'ok',t:i<3?'Старая карта':'Карта',p:0},status:'live',at:i,liveAt:1000+i,mod:clock,uses:1});clock+=61000;
+    const l=(await G({lib:'1'})).o;assert.strictEqual(l.items.length,400);assert.strictEqual(l.more,true);assert(!l.items.some(x=>x.rc&&x.rc.t==='Старая карта'));const f=(await G({lib:'1',find:'старые карты'})).o.items;assert(f.length&&f[0].rc.t==='Старая карта');assert.strictEqual((await G({lib:'1',find:' '})).code,400);
+    for(let i=0;i<430;i++)store.delete('wall-test-memes/bulk'+String(i).padStart(16,'0'));
+    for(let i=0;i<50;i++)store.set('wall-test-memes/wait'+String(99-i).padStart(16,'0'),{k:'rc',w:1,h:1,rc:{k:'s',c:'goose',e:'ok',t:'Х',p:0},status:'wait',at:5000+i,av:'goose'});const q=(await gh({action:'list'})).o;assert.strictEqual(q.items.length,40);assert(q.all>=50&&q.items.every((x,i)=>!i||x.at>=q.items[i-1].at)&&q.items[0].at===5000);for(let i=0;i<50;i++)store.delete('wall-test-memes/wait'+String(99-i).padStart(16,'0'));}
   // закрытая стена, удаление записи, запрет на день, отдельная боевая лента
   // толпа: одновременные записи получают разные номера подряд и все попадают на стену
   clock+=61000;{const was=(await G()).o,rs=await Promise.all(Array.from({length:130},(_,i)=>post({it:['s'+(i+1)],d:dev('crowd'+i)},'10.0.'+(i%9)+'.'+i)));assert(rs.every(x=>x.o.ok));
@@ -163,3 +196,6 @@ const G=q=>call('GET',Object.assign({t:'1'},q||{}));
   {clock+=36e5;const rs=await Promise.all(Array.from({length:200},(_,i)=>post({it:['s1'],d:dev(3000+i)},'5.5.'+(i%200)+'.5')));assert.strictEqual(rs.filter(x=>x.o.item&&x.o.item.ad).length,1,'залп: одна карточка');}
   console.log('Стена: все проверки прошли, стикеров '+NST+', гифок '+NGIF);
 })().catch(e=>{console.error(e);process.exit(1);});
+// в скриптах страницы имя на верхнем уровне занято один раз: переменная с именем функции молча её затирает
+for(const f of ['wall.js','wall-make.js','wall-draw.js','wall-admin.js']){const s=require('fs').readFileSync(__dirname+'/../dist/'+f,'utf8'),n={};for(const l of s.split('\n')){const m=/^(?:async )?function (\w+)/.exec(l);if(m)(n[m[1]]=n[m[1]]||[]).push('f');const v=/^(?:var|let|const) (.*)/.exec(l);if(v){let d=0,t='';for(const c of v[1]){if('([{'.includes(c))d++;if(')]}'.includes(c))d--;t+=d&&!'([{'.includes(c)?' ':c;}t.split(';')[0].split(',').forEach(x=>{const k=/^\s*(\w+)/.exec(x);if(k)(n[k[1]]=n[k[1]]||[]).push('v');});}}
+  for(const k in n)assert(!(n[k].includes('f')&&n[k].length>1),f+': имя '+k+' занято дважды');}

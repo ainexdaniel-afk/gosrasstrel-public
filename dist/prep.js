@@ -133,8 +133,8 @@ const STEPS=[
   ['🧊','Во льду Байкала','Лизать надгробие запрещено.'],
   ['🌀','В бэкрумс','Найти вас всё равно никто не сможет.','Бэкрумс: мем про бесконечные пустые жёлтые коридоры. В 2026 году у нас к нему добавилась мрачная эстетика пустых постсоветских помещений. Окно № 2, по слухам, где-то там.'],
   ['🍓','В ИИ-сериале про фрукты','Там вам уже сняли 40 серий.','ИИ-сериалы про фрукты попали в опрос Rambler&Co о главных мемах 2026 года. Ваш сериал уже снимают, главная роль у мандарина.']]},
- {id:'epitaph',day:'2026-12-29',title:'Надпись на надгробии',q:'Выберите надпись или напишите свою',epitaph:true,opts:[
-  ['🪦','Я только спросить',''],['🪦','Стоял в очереди. Достоял.',''],['🪦','Не воздухан. Пришёл вовремя.','','«Воздухан»: так в 2026 году стали называть тех, чьи слова расходятся с делами. По данным Brand Analytics, самый упоминаемый мем второго квартала. На надгробии звучит как комплимент.'],['🪦','Здесь мог быть ваш интернет',''],
+ {id:'epitaph',day:'2026-12-29',title:'Надпись на памятнике',q:'Соберите свой памятник и выберите, что на нём написать',epitaph:true,opts:[
+  ['🪦','Я только спросить',''],['🪦','Стоял в очереди. Достоял.',''],['🪦','Не воздухан. Пришёл вовремя.','','«Воздухан»: так в 2026 году стали называть тех, чьи слова расходятся с делами. По данным Brand Analytics, самый упоминаемый мем второго квартала. На памятнике звучит как комплимент.'],['🪦','Здесь мог быть ваш интернет',''],
   ['🪦','Ждал ставку. Не дождался.',''],['🪦','Верните 2016','','Тренд «Мой 2016-й»: в 2026 году люди выкладывали свои фото десятилетней давности и называли 2016-й «прайм-эрой». Портал проверял: вернуть 2016-й нельзя, можно только надеть чокер.'],['🪦','Можно. А зачем?','','«Можно. А зачем?»: так представитель автозавода ответил блогеру на вопрос о машине уровня BMW. Фраза стала главным мемом начала 2026 года, а завод зарегистрировал её как товарный знак. Мы задали этот вопрос окну № 2, ответа ждём.'],['🪦','Сикс-севен','','«Сикс-севен», то есть 67, одна из главных фраз 2026 года. В опросе Rambler&Co о мемах года она разделила второе место. В нашей очереди номер 67 с тех пор не вызывают.']]}
 ];
 /* 24.12: города из Метрики и «Битвы городов» (places-cities.js). Новые варианты только в конец, номера старых не меняются. */
@@ -467,9 +467,25 @@ const STEPS=[
   {const wst=STEPS.find(x=>x.id==='weapon');if(wst&&wst.groups&&wst.groups.length>1){wst.groups=wst.groups.slice(0,2);wst.search=false;}}
   if(window.GRI&&GRI.lang==='en'&&GRI.add)GRI.add({'Тыквенный сок':'Pumpkin juice','Из тыквы, которая не стала каретой.':'From a pumpkin that never became a carriage.','Каменный кекс от лесника':'The gamekeeper’s rock cake','Хагрид испёк. Зуб оставьте на память.':'Baked by Hagrid. Keep the tooth as a souvenir.','Кекс-котелок':'Cauldron cake','Внутри зелье. Срок годности: до полуночи.':'Potion inside. Best before midnight.','Бабушкин свитер с буквой':'Granny’s sweater with a letter','Буква не ваша, но связан с любовью.':'Not your letter, but knitted with love.','Один носок':'A single sock','Отдадите домовику, и он свободен. Вы, впрочем, тоже.':'Give it to a house-elf and he is free. So are you, actually.','Говорящая шляпа':'Talking hat','Всю церемонию шепчет, куда вас определить.':'Whispers all ceremony long where to sort you.','ТЫКВЕННЫЙ':'PUMPKIN','КАМЕННЫЙ КЕКС':'ROCK CAKE','КЕКС-КОТЕЛОК':'CAULDRON CAKE','СВОБОДЕН':'FREE','«ГРИФ… ОЙ»':'«GRYFF… OOPS»'});
 })();
+/* 29.12 по слову автора: сотни надписей по темам и свой памятник (tomb-words.js, tomb.js). Первые 8 номеров прежние, новые идут за ними. */
+(function(){const st=STEPS.find(x=>x.id==='epitaph'),W=window.GR_TOMB_WORDS;if(!st||!W)return;
+  if(window.GR_MAGIC){st.groups=[['Магия',[0,1,2,3,4,5,6,7]]];return;}
+  const en={},old=[0,1,2,3,4,5,6,7],by={};
+  st.groups=W.map(([gn,ge,gk,list])=>{en[gn]=ge;const ids=[];list.forEach(([t,te,n,ne,kw,k])=>{ids.push(st.opts.length);by[t]=st.opts.length;en[t]=te;if(n)en[n]=ne;
+    st.opts.push(['🪦',t,'',n||null,{kw:kw||''},k||gk||'']);});return [gn,ids];});
+  const top=['Так было, так есть и так будет всегда','Вот такие дела, собачка','Опять всех могнул','Как краб на галерах','Чё, первый раз?','Всё шло по плану. План не показали.','VPN не помог','Да ты шуешь!','Доел оливье. Не жалею.','Сосед с перфоратором победил','Денег нет, но вы держитесь','Я же говорил','Муся, это ты?'].map(t=>by[t]).filter(i=>i!=null);
+  st.groups.unshift(['Хиты',top.concat(old)]);en['Хиты']='Hits';
+  if(window.GRI&&GRI.lang==='en'&&GRI.add)GRI.add(en);
+})();
+/* 29.12 по слову автора: носильщиков нет, 30-го сразу последнее слово (откроется само в полночь по Москве), 31-е пока не придумано */
+if(window.GR_LAST_WORDS&&window.GR_TOMB)STEPS.push({id:'word',day:'2026-12-30',title:'Последнее слово',q:'Микрофон включён. Соберите речь и выберите, кто её скажет',word:true,opts:[]});
 const SOON=[
- ['2026-12-30','Носильщики и плакальщики'],['2026-12-31','Последнее слово и закрытие очереди']
+ ['2026-12-31','Пока секрет']
 ];
+const LW=window.GR_LAST_WORDS||[];
+if(window.GRI&&GRI.lang==='en'&&GRI.add&&LW.length){const en={};LW.forEach(([n,e,l])=>{en[n]=e;l.forEach(([a,b])=>{en[a]=b;});});GRI.add(en);}
+/* P.word: {t:своя речь} или {p:[начало,главное,финал]}; P.wordLook: {w:оратор,c:трибуна,s:фон} */
+function wordText(){const w=P.word;if(!w)return null;if(typeof w.t==='string'&&w.t)return w.t;return Array.isArray(w.p)&&w.p.length===3&&w.p.every((n,i)=>LW[i]&&LW[i][2][n])?w.p.map((n,i)=>LW[i][2][n][0]).join('\n'):null;}
 
 /* ---------- хранение ---------- */
 let P={};
@@ -478,7 +494,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
 function firstSeen(){try{let v=+localStorage.getItem('gr-first-seen');if(!v){v=Date.now();localStorage.setItem('gr-first-seen',String(v));}return v;}catch(e){return Date.now();}}
 const gifted=()=>firstSeen()<BOOM;
 function pass(){try{return JSON.parse(localStorage.getItem(PASS)||'null');}catch(e){return null;}}
-function pick(id){const s=STEPS.find(x=>x.id===id);if(!s)return null;if(id==='epitaph'&&typeof P.epitaph==='string')return ['🪦',P.epitaph,''];if(id==='aim'){const z=P.aim;if(z==null)return null;return z<0?['💨',MISS[0],MISS[1]]:(s.opts&&s.opts[z])||ZONES[z]||null;}if(id==='place'&&P.place===-1)return customPlace(P.placeCustom);const i=P[id];return i==null?null:s.opts[i];}
+function pick(id){const s=STEPS.find(x=>x.id===id);if(!s)return null;if(id==='epitaph'&&typeof P.epitaph==='string')return ['🪦',P.epitaph,''];if(id==='word'){const t=wordText();return t?['🎤',t.replace(/\n/g,' '),'']:null;}if(id==='aim'){const z=P.aim;if(z==null)return null;return z<0?['💨',MISS[0],MISS[1]]:(s.opts&&s.opts[z])||ZONES[z]||null;}if(id==='place'&&P.place===-1)return customPlace(P.placeCustom);const i=P[id];return i==null?null:s.opts[i];}
 window.GR_MAGIC_VENUE=function(){if(!window.GR_MAGIC)return null;const o=pick('place');const m=o&&o[4];return m&&/^mg_/.test(m.a||'')?o[1]:null;};
 function customPlace(n){n=n||'Мой город';return ['🏙️',n,'Свой город. Очередь тоже своя.',null,{a:'stela',n,c:n,b:'СВОЙ ГОРОД'}];}
 function cleanCity(v){v=String(v||'').replace(/[^\p{L}\p{N}\s.'’-]/gu,'').replace(/\s+/g,' ').trim().slice(0,32);return v?v.charAt(0).toUpperCase()+v.slice(1):'';}
@@ -545,6 +561,7 @@ function renderStep(){
   if(!s||!opened(s.day)){box.innerHTML='<p class="muted">Первое задание откроется 22 декабря. Пока можно занять очередь.</p>';return;}
   const h=document.createElement('div');h.className='pstep-head';h.innerHTML='<h3></h3><p></p>';h.querySelector('h3').textContent=s.title;h.querySelector('p').textContent=s.q;box.appendChild(h);
   if(s.epitaph){epitaph(box,s);return;}
+  if(s.word){lastWord(box,s);return;}
   if(s.listen)listenBar(box,s);
   const grid=document.createElement('div');grid.className='popts';grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label',s.title);
   const groups=s.groups||[[null,s.opts.map((o,i)=>i)]];
@@ -620,9 +637,9 @@ function sheet(){if(SHEET)return SHEET;const w=document.createElement('div');w.c
   w.querySelector('.psheet-bg').addEventListener('click',close);w.querySelector('.x').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)close();});document.body.appendChild(w);SHEET=w;return w;}
 function memeShow(m,o,kind,from){const w=sheet();SHEET_FROM=from||null;
-  w.querySelector('small').textContent=kind==='place'?'Что это за место':kind==='film'?'Откуда это':kind==='gone'?'Ушло из России':kind==='old'?'Было раньше':'Мем 2026';w.querySelector('b').textContent=(o[0]+' '+o[1]).trim();w.querySelector('p').textContent=o[3];
+  w.querySelector('small').textContent=kind==='place'?'Что это за место':kind==='film'?'Откуда это':kind==='quote'?'Откуда фраза':kind==='gone'?'Ушло из России':kind==='old'?'Было раньше':'Мем 2026';w.querySelector('b').textContent=(o[0]+' '+o[1]).trim();w.querySelector('p').textContent=o[3];
   w.hidden=false;document.documentElement.classList.add('psheet-open');w.querySelector('.x').focus({preventScroll:true});}
-function optWrap(b,o,m,kind){if(!o[3])return b;const w=document.createElement('div');w.className='popt-w';const q=document.createElement('button');q.type='button';q.className='pq'+(kind==='gone'?' gone':kind==='old'?' old':kind==='place'||kind==='film'?' place':'');q.textContent=kind==='place'?'что это ?':kind==='film'?'кино ?':kind==='gone'?'ушло ?':kind==='old'?'было ?':'мем ?';q.setAttribute('aria-label',(kind==='place'?'Что это за место: ':kind==='film'?'Откуда это: ':kind==='gone'?'Почему ушло: ':kind==='old'?'Что это было: ':'Что за мем: ')+o[1]);
+function optWrap(b,o,m,kind){if(!o[3])return b;const w=document.createElement('div');w.className='popt-w';const q=document.createElement('button');q.type='button';q.className='pq'+(kind==='gone'?' gone':kind==='old'?' old':kind==='place'||kind==='film'||kind==='quote'?' place':'');q.textContent=kind==='place'?'что это ?':kind==='film'?'кино ?':kind==='quote'?'откуда ?':kind==='gone'?'ушло ?':kind==='old'?'было ?':'мем ?';q.setAttribute('aria-label',(kind==='place'?'Что это за место: ':kind==='film'?'Откуда это: ':kind==='quote'?'Откуда фраза: ':kind==='gone'?'Почему ушло: ':kind==='old'?'Что это было: ':'Что за мем: ')+o[1]);
   q.addEventListener('click',e=>{e.stopPropagation();memeShow(m,o,kind,q);});w.append(b,q);return w;}
 function next(id){const i=STEPS.findIndex(x=>x.id===id);const n=STEPS.slice(i+1).find(x=>opened(x.day)&&P[x.id]==null);cur=n?n.id:id;renderDays();renderStep();renderProtocol();
   if(n){const el=$('prepStep');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});}}
@@ -793,45 +810,107 @@ function kur(box){
   tirStop=()=>{alive=false;cancelAnimationFrame(raf);tirStop=null;};
 }
 
-/* ---------- надгробие ---------- */
-function tombstone(g,x,y,w,h,text,name){
-  g.save();g.translate(x,y);
-  g.fillStyle='#2b3a52';g.fillRect(-w*.62,h*.46,w*1.24,h*.1);
-  const st=g.createLinearGradient(-w/2,0,w/2,0);st.addColorStop(0,'#8a93a3');st.addColorStop(.5,'#b9c0cc');st.addColorStop(1,'#7d8696');
-  g.fillStyle=st;g.beginPath();g.moveTo(-w/2,h*.48);g.lineTo(-w/2,-h*.2);g.arc(0,-h*.2,w/2,Math.PI,0);g.lineTo(w/2,h*.48);g.closePath();g.fill();
-  g.strokeStyle='#5c6577';g.lineWidth=w*.02;g.stroke();
-  g.fillStyle='#2b3445';g.textAlign='center';g.textBaseline='middle';
-  g.font=GR.F.display(w*.09);g.fillText('ЗДЕСЬ ЛЕЖИТ',0,-h*.34);
-  let ns=w*.075;g.font=GR.F.text(700,ns);while(g.measureText(name).width>w*.84&&ns>w*.04){ns*=.92;g.font=GR.F.text(700,ns);}let nm=name;while(g.measureText(nm).width>w*.84&&nm.length>3)nm=nm.slice(0,-2)+'…';g.fillText(nm,0,-h*.22);
-  g.font=GR.F.text(600,w*.055);g.fillText('в очереди: 2026 — 2027',0,-h*.12);
-  g.fillStyle='#1d2433';let fs=w*.1;g.font=GR.F.display(fs);
-  const words=(window.GRT?window.GRT('«'+text+'»'):'«'+text+'»').split(' ');const lines=[];let line='';
-  for(const wd of words){const t=line?line+' '+wd:wd;if(g.measureText(t).width>w*.8&&line){lines.push(line);line=wd;}else line=t;}lines.push(line);
-  while(lines.length>3){fs*=.85;g.font=GR.F.display(fs);lines.length=0;line='';for(const wd of words){const t=line?line+' '+wd:wd;if(g.measureText(t).width>w*.8&&line){lines.push(line);line=wd;}else line=t;}lines.push(line);}
-  lines.forEach((l,i)=>g.fillText(l,0,h*.08+(i-(lines.length-1)/2)*fs*1.15));
-  g.font=Math.round(w*.1)+'px '+EMO;g.fillText('🎉',-w*.34,h*.38);g.fillText('🥗',w*.34,h*.38);
-  g.restore();
-}
+/* ---------- памятник (29.12): надпись, цвет, форма, украшения, фон ---------- */
+const TOMB=window.GR_TOMB;
+function tombLook(){return TOMB.clean(P.tomb)||TOMB.start(Math.floor(firstSeen()/1000));}
+function tombScene(g,x,y,w,h,text,name,o){TOMB.scene(g,x,y,w,h,tombLook(),text,name,o);}
+const TPART={c:'Цвет',f:'Форма',t:'Сверху',b:'Рядом',s:'Фон'};
+let TMODE='words';
 function epitaph(box,s){
-  const wrap=document.createElement('div');wrap.className='tomb';
-  const cv=document.createElement('canvas');cv.width=600;cv.height=560;cv.setAttribute('aria-label','Надгробие с выбранной надписью');
-  const side=document.createElement('div');side.className='tomb-side';
-  const grid=document.createElement('div');grid.className='popts small';const meme=memeBox();
-  const p=pass()||{};const name=(p.name||'Гражданин без очереди').trim();
-  const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);const bg=g.createLinearGradient(0,0,0,cv.height);bg.addColorStop(0,'#16305a');bg.addColorStop(1,'#24496f');g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);
-    g.fillStyle='#ffffff22';for(let i=0;i<30;i++){g.fillRect((i*83)%600,(i*47)%300,3,3);}
-    const e=pick('epitaph');tombstone(g,300,300,330,420,e?e[1]:'Здесь будет ваша надпись',name);};
-  s.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='popt'+(P.epitaph===i?' on':'');b.innerHTML='<b></b>';b.querySelector('b').textContent='«'+o[1]+'»';
-    b.addEventListener('click',()=>{P.epitaph=i;save();grid.querySelectorAll('.popt').forEach(x=>x.classList.remove('on'));b.classList.add('on');inp.value='';draw();renderDays();renderProtocol();toast('Высечено на камне');});grid.appendChild(optWrap(b,o,meme));});
-  const lab=document.createElement('label');lab.className='tomb-own';lab.textContent='Своя надпись';
-  const inp=document.createElement('input');inp.maxLength=40;inp.placeholder='например: «Окно № 2, я дождался»';if(typeof P.epitaph==='string')inp.value=P.epitaph;
-  inp.addEventListener('input',()=>{const v=inp.value.replace(/\s+/g,' ').trim();if(v){P.epitaph=v;grid.querySelectorAll('.popt').forEach(x=>x.classList.remove('on'));}else if(typeof P.epitaph==='string')delete P.epitaph;save();draw();renderDays();renderProtocol();});
-  lab.appendChild(inp);
-  const dl=document.createElement('button');dl.type='button';dl.className='btn secondary';dl.textContent='Скачать надгробие';
-  dl.addEventListener('click',()=>{const e=pick('epitaph');const {c,g}=paper('Надгробие',passLine());const t=e?e[1]:'Я только спросить';tombstone(g,540,800,520,640,t,name);download(c,'gosrasstrel-nadgrobie.png','Надгробие','Надгробие сохранено');});
-  const esh=document.createElement('button');esh.type='button';esh.className='btn primary';esh.textContent='Поделиться надгробием';esh.addEventListener('click',()=>{if(!pick('epitaph')){toast('Сначала выберите надпись');return;}shareSheet('epitaph');});
-  const er=document.createElement('div');er.className='tomb-btns';er.append(esh,dl);side.append(grid,meme,lab,er);wrap.append(cv,side);box.appendChild(wrap);draw();
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e;};
+  const wrap=el('div','tomb tomb2'),left=el('div','tomb-view'),side=el('div','tomb-side');
+  const stage=el('div','tomb-stage'),cv=el('canvas');cv.width=900;cv.height=900;cv.setAttribute('role','img');
+  const name=tombName(),norm=t=>String(t).toLowerCase().replace(/ё/g,'е');
+  const draw=()=>{const e=pick('epitaph'),t=e?e[1]:'Здесь будет ваша надпись';tombScene(cv.getContext('2d'),0,0,900,900,t,name);cv.setAttribute('aria-label',TT('Памятник с выбранной надписью')+': '+TT(t));};
+  const saved=()=>{save();draw();renderDays();renderProtocol();};
+  /* --- надписи --- */
+  if(TAB.epitaph==null){const i=s.groups.findIndex(x=>x[1].includes(P.epitaph));TAB.epitaph=i<0?0:i;}
+  const hay=s.opts.map(o=>norm([o[1],TT(o[1]),(o[4]||{}).kw||''].join(' ')));s.groups.slice(1).forEach(([gn,ids])=>ids.forEach(i=>{hay[i]+=' '+norm(gn+' '+TT(gn));}));
+  const words=el('div','tomb-words'),sw=el('label','psearch tomb-find');sw.innerHTML='<span aria-hidden="true">🔎</span><input type="search" autocomplete="off" enterkeyhint="search">';
+  const find=sw.querySelector('input');find.placeholder=TT('Найти: Путин, кот, VPN, ипотека');find.setAttribute('aria-label',TT('Найти надпись'));find.value=SQ.epitaph||'';
+  const tabs=el('div','ptabs'),list=el('div','tomb-list');list.setAttribute('role','radiogroup');list.setAttribute('aria-label',s.title);tabs.setAttribute('role','tablist');
+  let ids=[];
+  const setOwn=v=>{v=String(v||'').replace(/[«»“”"]/g,'').replace(/\s+/g,' ').trim().slice(0,60);if(v)P.epitaph=v;else if(typeof P.epitaph==='string')delete P.epitaph;mark();saved();};
+  const mark=()=>{list.querySelectorAll('.tw').forEach(b=>{const on=+b.dataset.i===P.epitaph;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});};
+  const show=()=>{const on=list.querySelector('.tw.on');if(on){const w=on.closest('.popt-w')||on;list.scrollTop=Math.max(0,w.offsetTop-list.offsetTop-list.clientHeight/2+w.offsetHeight/2);}};
+  const choose=(i,quiet)=>{P.epitaph=i;own.value='';mark();saved();if(!quiet)toast('Высечено на камне');};
+  const fill=()=>{const q=norm(find.value).split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(w=>w.length>6?w.slice(0,-2):w.length>4?w.slice(0,-1):w); // окончания не мешают: «ипотека» находит «ипотеки»
+    ids=q.length?s.opts.map((o,i)=>i).filter(i=>q.every(w=>hay[i].includes(w))):s.groups[TAB.epitaph][1].slice();
+    tabs.classList.toggle('dim',!!q.length);tabs.querySelectorAll('.ptab').forEach((x,i)=>{const on=i===TAB.epitaph;x.classList.toggle('on',on);x.setAttribute('aria-selected',on?'true':'false');});
+    list.innerHTML='';ids.forEach(i=>{const o=s.opts[i],b=el('button','popt tw');b.dataset.i=i;b.setAttribute('role','radio');b.append(el('b','','«'+o[1]+'»'));b.addEventListener('click',()=>choose(i));list.appendChild(optWrap(b,o,null,o[5]==='q'||o[5]==='k'?'quote':undefined));});
+    if(!ids.length){const raw=find.value.replace(/\s+/g,' ').trim().slice(0,60);list.append(el('p','psearch-none','Такой надписи ещё нет. Можно высечь свою.'));const b=el('button','btn secondary','«'+raw+'»');b.addEventListener('click',()=>{own.value=raw;setOwn(raw);toast('Высечено на камне');});list.append(b);}
+    list.scrollTop=0;mark();};
+  s.groups.forEach(([gn,gi],i)=>{const t=el('button','ptab');t.setAttribute('role','tab');t.append(el('span','',gn),el('em','',gi.length));t.addEventListener('click',()=>{TAB.epitaph=i;find.value=SQ.epitaph='';fill();});tabs.appendChild(t);});
+  find.addEventListener('input',()=>{SQ.epitaph=find.value;fill();});
+  const lab=el('label','tomb-own','Своя надпись'),own=el('input');own.maxLength=60;own.placeholder='например: «Я вообще за хлебом шёл»';if(typeof P.epitaph==='string')own.value=P.epitaph;
+  own.addEventListener('input',()=>setOwn(own.value));lab.appendChild(own);words.append(sw,tabs,list,lab);
+  /* --- вид памятника --- */
+  const look=el('div','tomb-look');let built=false;
+  const build=()=>{const st=tombLook();look.innerHTML='';built=true;Object.keys(TPART).forEach(k=>{const row=el('div','tl-row'),hd=el('div','tl-h'),nm=el('span','',TOMB.LISTS[k][st[k]].n);hd.append(el('b','',TPART[k]),nm);const r=el('div','tl-items');r.setAttribute('role','radiogroup');r.setAttribute('aria-label',TPART[k]);
+    TOMB.LISTS[k].forEach((o,i)=>{const b=el('button','tl-i'+(k==='c'?' tl-c':'')+(i===st[k]?' on':''));b.setAttribute('role','radio');b.setAttribute('aria-checked',i===st[k]?'true':'false');b.setAttribute('aria-label',o.n);b.title=TT(o.n);const c=el('canvas');c.width=c.height=k==='c'?72:128;TOMB.thumb(c,k,i,st);b.appendChild(c);
+      b.addEventListener('click',()=>{P.tomb=Object.assign(tombLook(),{[k]:i});r.querySelectorAll('.tl-i').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-checked',j===i?'true':'false');});nm.textContent=o.n;
+        if(k==='c'){const fr=look.querySelectorAll('.tl-items')[1];fr.querySelectorAll('canvas').forEach((x,j)=>TOMB.thumb(x,'f',j,P.tomb));}saved();});r.appendChild(b);});
+    row.append(hd,r);look.appendChild(row);});};
+  /* --- переключатель, стрелки, случайный --- */
+  const seg=el('div','tomb-seg');seg.setAttribute('role','tablist');const mk=(m,t)=>{const b=el('button','',t);b.setAttribute('role','tab');b.addEventListener('click',()=>mode(m));seg.appendChild(b);return b;};
+  const sb={words:mk('words','Надпись'),look:mk('look','Памятник')};
+  const mode=m=>{TMODE=m;words.hidden=m!=='words';look.hidden=m!=='look';for(const k in sb){sb[k].classList.toggle('on',k===m);sb[k].setAttribute('aria-selected',k===m?'true':'false');}if(m==='look'&&!built)build();if(m==='words')show();};
+  const step=d=>{const a=ids.length?ids:s.groups[TAB.epitaph][1];let k=a.indexOf(P.epitaph);k=k<0?(d>0?0:a.length-1):(k+d+a.length)%a.length;choose(a[k],true);show();};
+  const pv=el('button','tomb-ar prev','‹'),nx=el('button','tomb-ar next','›');pv.setAttribute('aria-label',TT('Предыдущая надпись'));nx.setAttribute('aria-label',TT('Следующая надпись'));pv.addEventListener('click',()=>step(-1));nx.addEventListener('click',()=>step(1));
+  let sx=null;cv.addEventListener('pointerdown',e=>{sx=[e.clientX,e.clientY];});cv.addEventListener('pointerup',e=>{if(sx&&Math.abs(e.clientX-sx[0])>40&&Math.abs(e.clientY-sx[1])<50)step(e.clientX<sx[0]?1:-1);sx=null;});cv.addEventListener('pointercancel',()=>{sx=null;});
+  stage.append(cv,pv,nx);
+  const tools=el('div','tomb-tools'),rs=el('button','btn secondary','🎲 Случайный'),rl=el('button','btn secondary','🎨 Другой вид');
+  const relook=()=>{P.tomb=TOMB.any(Math.random);built=false;if(TMODE==='look')build();};
+  rl.addEventListener('click',()=>{relook();saved();});
+  rs.addEventListener('click',()=>{relook();P.epitaph=s.groups.length>1?8+Math.floor(Math.random()*(s.opts.length-8)):Math.floor(Math.random()*8);own.value='';find.value=SQ.epitaph='';const gi=s.groups.findIndex((x,k)=>k&&x[1].includes(P.epitaph));TAB.epitaph=gi<0?0:gi;fill();saved();show();});
+  tools.append(rs,rl);
+  const dl=el('button','btn secondary','Скачать памятник');dl.addEventListener('click',()=>{if(!pick('epitaph')){toast('Сначала выберите надпись');return;}download(tombCard('post'),'gosrasstrel-pamyatnik.png','Памятник','Памятник сохранён');});
+  const esh=el('button','btn primary','Поделиться памятником');esh.addEventListener('click',()=>{if(!pick('epitaph')){toast('Сначала выберите надпись');return;}shareSheet('epitaph');});
+  const er=el('div','tomb-btns');er.append(esh,dl);left.append(stage,tools);side.append(seg,words,look,er);wrap.append(left,side);box.appendChild(wrap);fill();mode(TMODE);draw();
 }
+/* шапка и низ карточек памятника и речи */
+function cardFrame(g,W,H,st,pill,ask){
+  const hh=st?330:210,a=g.createLinearGradient(0,0,0,hh);a.addColorStop(0,'rgba(12,28,58,.94)');a.addColorStop(.62,'rgba(12,28,58,.72)');a.addColorStop(1,'rgba(12,28,58,0)');g.fillStyle=a;g.fillRect(0,0,W,hh);
+  const y=st?110:40;GR.drawEmblem(g,96,y+42,40,{color:'#ffffff',bg:'#0f2342',accent:'#e0444b'});g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff';g.font=GR.F.display(36);g.fillText('ГОСРАССТРЕЛ',152,y+40);g.fillStyle='#c9d8f0';g.font=GR.F.text(600,19);g.fillText('Единый портал очередей',153,y+69);
+  const pl=TT(pill);g.font=GR.F.text(800,26);const pw=g.measureText(pl).width+44;g.fillStyle='#ffd23f';g.beginPath();g.roundRect(W-56-pw,y+14,pw,56,28);g.fill();g.fillStyle='#12284a';g.textBaseline='middle';g.textAlign='center';g.fillText(pl,W-56-pw/2,y+43);
+  const fh=st?300:150,b=g.createLinearGradient(0,H-fh,0,H);b.addColorStop(0,'rgba(12,28,58,0)');b.addColorStop(.45,'rgba(12,28,58,.82)');b.addColorStop(1,'rgba(12,28,58,.96)');g.fillStyle=b;g.fillRect(0,H-fh,W,fh);
+  g.textBaseline='alphabetic';g.fillStyle='#fff';g.font=GR.F.display(st?46:36);g.fillText(TT(ask),540,H-(st?150:62)-(st?0:12));g.font=GR.F.text(700,st?34:27);g.fillStyle='#ffd23f';g.fillText('gosrasstrel-queue.web.app',540,H-(st?100:40));g.fillStyle='#c9d8f0';g.font=GR.F.text(600,18);g.fillText('Сатирический проект. Не госуслуга. Расстрел проводится хлопушкой.',540,H-(st?62:14));}
+/* карточка памятника: рисунок во всю картинку, пост 1080×1350 или сторис 1080×1920 */
+function tombCard(fmt){const st=fmt==='story',W=1080,H=st?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const e=pick('epitaph');
+  tombScene(g,0,0,W,H,e?e[1]:'Я только спросить',tombName(),st?{w:98,g:.8,h:.66}:{w:96,g:.875,h:.78});
+  cardFrame(g,W,H,st,'МОЙ ПАМЯТНИК','А что напишете вы?');
+  return c;}
+
+/* ---------- последнее слово (30.12): речь из трёх барабанов, оратор, трибуна, фон ---------- */
+function wordLook(){const v=P.wordLook||{},n=Math.floor(firstSeen()/1000),ok=(x,l)=>Number.isInteger(x)&&x>=0&&x<l;const W=TOMB.WHO.length,C=TOMB.LISTS.c.length,S=TOMB.LISTS.s.length;return {w:ok(v.w,W)?v.w:n%W,c:ok(v.c,C)?v.c:n%8,s:ok(v.s,S)?v.s:n%S};}
+function wordScene(g,x,y,w,h,text,o){TOMB.speech(g,x,y,w,h,wordLook(),text,tombName(),o);}
+let WPARTS=null;
+function lastWord(box,s){
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e;};
+  const any=n=>Math.floor(Math.random()*n),roll=()=>LW.map(x=>any(x[2].length));
+  if(!WPARTS)WPARTS=P.word&&P.word.p?P.word.p.slice():[0,0,0];
+  const wrap=el('div','tomb tomb2 lword'),left=el('div','tomb-view'),side=el('div','tomb-side'),stage=el('div','tomb-stage'),cv=el('canvas');cv.width=900;cv.height=900;cv.setAttribute('role','img');stage.appendChild(cv);
+  const draw=()=>{const t=wordText()||WPARTS.map((n,i)=>LW[i][2][n][0]).join('\n');wordScene(cv.getContext('2d'),0,0,900,900,t);cv.setAttribute('aria-label',TT('Последнее слово')+': '+t.split('\n').map(TT).join(' '));};
+  const saved=()=>{save();draw();renderDays();renderProtocol();};
+  const reels=el('div','lw-reels'),names=[];
+  const put=()=>{names.forEach((b,i)=>{b.textContent=LW[i][2][WPARTS[i]][0];});};
+  const setParts=()=>{P.word={p:WPARTS.slice()};own.value='';put();saved();};
+  LW.forEach(([n,,l],i)=>{const r=el('div','lw-r'),a=el('button','lw-a','‹'),b=el('button','lw-t'),c=el('button','lw-a','›'),bd=el('div','lw-b');a.setAttribute('aria-label',TT('Назад')+': '+TT(n));c.setAttribute('aria-label',TT('Дальше')+': '+TT(n));
+    const mv=d=>{WPARTS[i]=(WPARTS[i]+d+l.length)%l.length;setParts();};a.addEventListener('click',()=>mv(-1));c.addEventListener('click',()=>mv(1));b.addEventListener('click',()=>mv(1));names.push(b);bd.append(el('small','',n),b);r.append(a,bd,c);reels.appendChild(r);});
+  const lab=el('label','tomb-own','Своя речь'),own=el('input');own.maxLength=110;own.placeholder='например: «Я ещё не всё сказал»';own.value=P.word&&P.word.t||'';
+  own.addEventListener('input',()=>{const v=own.value.replace(/\s+/g,' ').trim();P.word=v?{t:v}:{p:WPARTS.slice()};saved();});lab.appendChild(own);
+  const looks=el('div','tomb-look');const lk=()=>{const v=wordLook();looks.innerHTML='';[['w','Кто говорит',TOMB.WHO],['c','Трибуна',TOMB.LISTS.c],['s','Фон',TOMB.LISTS.s]].forEach(([k,t,L])=>{const row=el('div','tl-row'),hd=el('div','tl-h'),nm=el('span','',L[v[k]].n),r=el('div','tl-items');hd.append(el('b','',t),nm);r.setAttribute('role','radiogroup');r.setAttribute('aria-label',t);
+    L.forEach((o,i)=>{const b=el('button','tl-i'+(k==='c'?' tl-c':'')+(i===v[k]?' on':''));b.setAttribute('role','radio');b.setAttribute('aria-checked',i===v[k]?'true':'false');b.setAttribute('aria-label',o.n);b.title=TT(o.n);const c=el('canvas');c.width=c.height=k==='c'?72:128;TOMB.thumb(c,k,i,{c:0});b.appendChild(c);
+      b.addEventListener('click',()=>{P.wordLook=Object.assign(wordLook(),{[k]:i});if(!P.word)P.word={p:WPARTS.slice()};r.querySelectorAll('.tl-i').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-checked',j===i?'true':'false');});nm.textContent=o.n;saved();});r.appendChild(b);});row.append(hd,r);looks.appendChild(row);});};
+  const tools=el('div','tomb-tools'),rs=el('button','btn secondary','🎲 Случайная речь'),rl=el('button','btn secondary','🎤 Другой оратор');
+  rs.addEventListener('click',()=>{WPARTS=roll();setParts();});
+  rl.addEventListener('click',()=>{const v=wordLook();P.wordLook={w:(v.w+1)%TOMB.WHO.length,c:any(TOMB.LISTS.c.length),s:any(TOMB.LISTS.s.length)};if(!P.word)P.word={p:WPARTS.slice()};lk();saved();});tools.append(rs,rl);
+  const need=()=>{if(!P.word){P.word={p:WPARTS.slice()};saved();}};
+  const esh=el('button','btn primary','Поделиться речью'),dl=el('button','btn secondary','Скачать речь');esh.addEventListener('click',()=>{need();shareSheet('word');});dl.addEventListener('click',()=>{need();download(wordCard('post'),'gosrasstrel-slovo.png','Последнее слово','Речь сохранена');});
+  const er=el('div','tomb-btns');er.append(esh,dl);left.append(stage,tools);side.append(reels,lab,looks,er);wrap.append(left,side);box.appendChild(wrap);put();lk();draw();
+}
+function wordCard(fmt){const st=fmt==='story',W=1080,H=st?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  wordScene(g,0,0,W,H,wordText()||'',st?{k:1.12,g:.835,t:.15}:{k:.98,g:.9,t:.135});cardFrame(g,W,H,st,'МОЁ ПОСЛЕДНЕЕ СЛОВО','А что скажете вы?');return c;}
 
 /* ---------- протокол и свидетельство ---------- */
 function wrapText(g,t,x,y,maxW,lh){const words=(window.GRT?window.GRT(t):t).split(' ');let line='',n=0;for(const w of words){const test=line?line+' '+w:w;if(g.measureText(test).width>maxW&&line){g.fillText(line,x,y+n*lh);n++;line=w;}else line=test;}if(line){g.fillText(line,x,y+n*lh);n++;}return n;}
@@ -855,18 +934,18 @@ function row(g,y,label,o){g.textAlign='left';g.fillStyle=GR.C.gray;g.font=GR.F.t
 function passLine(){const p=pass();return p&&p.number?'Приложение к талону '+p.number:'Приложение к талону (талон ещё не взят)';}
 function protocolCanvas(){
   const {c,g}=paper('Протокол подготовки',passLine());
-  const L=[['Последнее блюдо','dish'],['Наряд','outfit'],['Место','place'],['Орудие','weapon'],['Попадание','aim'],['Альбом','album'],['Место после','grave'],['Надпись на надгробии','epitaph']];
-  const TW=424,TH=176,GX=24,GY=12,X0=104,Y0=372,AS=148;
+  const L=[['Последнее блюдо','dish'],['Наряд','outfit'],['Место','place'],['Орудие','weapon'],['Попадание','aim'],['Альбом','album'],['Место после','grave'],['Надпись на памятнике','epitaph']];if(opened('2026-12-30')&&STEPS.some(s=>s.id==='word'))L.push(['Последнее слово','word']);
+  const N=Math.ceil(L.length/2),GY=N>4?10:12,TW=424,TH=N>4?140:176,GX=24,X0=104,Y0=N>4?366:372,AS=TH-28;
   L.forEach(([lab,id],i)=>{const x=X0+(i%2)*(TW+GX),y=Y0+Math.floor(i/2)*(TH+GY);const ch=choiceOf(id);
-    g.fillStyle='#ffffff';g.beginPath();g.roundRect(x,y,TW,TH,18);g.fill();g.strokeStyle=GR.C.line;g.lineWidth=2;g.stroke();
+    g.fillStyle='#ffffff';g.beginPath();g.roundRect(x,y,id==='word'?TW*2+GX:TW,TH,18);g.fill();g.strokeStyle=GR.C.line;g.lineWidth=2;g.stroke();
     const ax=x+14,ay=y+14;
     if(ch)artInto(g,ch,ax,ay,AS,14);else{g.fillStyle='#eef1f5';g.beginPath();g.roundRect(ax,ay,AS,AS,14);g.fill();g.setLineDash([8,7]);g.strokeStyle='#b4bcc8';g.lineWidth=2;g.stroke();g.setLineDash([]);
       g.fillStyle='#b4bcc8';g.font=GR.F.display(64);g.textAlign='center';g.textBaseline='middle';g.fillText('?',ax+AS/2,ay+AS/2+4);}
     const tx=ax+AS+18,tw=TW-AS-46;g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle=GR.C.gray;g.font=GR.F.text(700,15);
     const lb=linesOf(g,lab.toUpperCase(),tw,1)[0];g.fillText(lb,tx,y+44);
     if(!ch){g.fillStyle='#b4bcc8';g.font=GR.F.text(600,22);g.fillText(TT('ещё не выбрано'),tx,y+80);return;}
-    g.fillStyle=GR.C.navy;g.font=GR.F.text(700,22);const t=ch.raw?'«'+TT(ch.tomb)+'»':TT(ch.t).replace(/\.$/,'');linesOf(g,t,tw,4).forEach((l,k)=>g.fillText(l,tx,y+78+k*27));});
-  const done=STEPS.every(s=>P[s.id]!=null);
+    g.fillStyle=GR.C.navy;g.font=GR.F.text(700,22);const t=ch.speech!=null?'«'+ch.speech.split('\n').map(TT).join(' ')+'»':ch.raw?'«'+TT(ch.tomb)+'»':TT(ch.t).replace(/\.$/,'');linesOf(g,t,ch.speech!=null?tw+TW+GX:tw,N>4?3:4).forEach((l,k)=>g.fillText(l,tx,y+78+k*27));});
+  const done=STEPS.every(s=>P[s.id]!=null||!opened(s.day));
   GR.drawStamp(g,836,1176,264,92,-.12,done?'СОГЛАСОВАНО':'В ПРОЦЕССЕ',done?'окно № 2':'ждём окно № 2');
   g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=GR.C.gray;let dz=22;g.font=GR.F.text(600,dz);while(dz>15&&g.measureText('Дата исполнения: 1 января 2027, 00:01 МСК').width>560){dz--;g.font=GR.F.text(600,dz);}g.fillText('Дата исполнения: 1 января 2027, 00:01 МСК',104,1160);
   /* 26.12 по слову автора: партнёр протокола — психолог Татьяна Фокина (пока только тест, флаг ставит app.js) */
@@ -903,18 +982,19 @@ const TT=t=>window.GRT?window.GRT(t):t;
 function tombName(){const p=pass()||{};return (p.name||'Гражданин без очереди').trim();}
 function choiceOf(id){const s=STEPS.find(x=>x.id===id);const o=pick(id);if(!s||!o)return null;
   if(id==='aim'){if(P.aimMs!=null)return {s,t:'Моя реакция на удар курантов: '+fmtMs(P.aimMs)+'\u00a0мс.',d:'«'+kurRank(P.aimMs)+'». Общая за 5 ударов: '+fmtMs(P.aimSum||P.aimMs*5)+' мс.',kur:P.aimMs};return null;}
+  if(id==='word')return {s,t:'«'+o[1]+'»',d:'',speech:wordText(),raw:true,tomb:o[1]};
   if(id==='epitaph')return {s,t:'«'+o[1]+'»',d:'Высечено на камне',tomb:o[1],raw:true};
   const m=o[4]||{};return {s,t:o[1],d:o[2],a:m.a,m,e:o[0]};}
 function artInto(g,ch,x,y,size,r){g.save();g.beginPath();g.roundRect(x,y,size,size,r);g.clip();
   if(ch&&ch.kur!=null){kurArt(g,x,y,size,ch.kur);g.restore();return;}
-  if(ch&&ch.tomb!=null){const bg=g.createLinearGradient(0,y,0,y+size);bg.addColorStop(0,'#16305a');bg.addColorStop(1,'#24496f');g.fillStyle=bg;g.fillRect(x,y,size,size);
-    g.fillStyle='#ffffff22';for(let i=0;i<24;i++)g.fillRect(x+(i*83)%size,y+(i*47)%(size*.5),Math.max(2,size/200),Math.max(2,size/200));tombstone(g,x+size/2,y+size*.53,size*.56,size*.72,ch.tomb,tombName());}
+  if(ch&&ch.speech!=null){wordScene(g,x,y,size,size,ch.speech);g.restore();return;}
+  if(ch&&ch.tomb!=null)tombScene(g,x,y,size,size,ch.tomb,tombName());
   else if(ch&&ch.a&&window.GR_PLACE_ART){const cv=document.createElement('canvas');cv.width=cv.height=Math.round(size);try{window.GR_PLACE_ART(cv,ch.a,ch.m);}catch(e){}g.drawImage(cv,x,y,size,size);}
   else{g.fillStyle='#eef1f5';g.fillRect(x,y,size,size);if(ch){g.font=Math.round(size*.45)+'px '+EMO;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(ch.e||'🎉',x+size/2,y+size/2);}}
   g.restore();}
 function linesOf(g,t,maxW,max){const words=TT(t).split(' ');const out=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(g.measureText(test).width>maxW&&line){out.push(line);line=w;}else line=test;}if(line)out.push(line);
   if(out.length>max){out.length=max;let l=out[max-1];while(l.length>2&&g.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[max-1]=l.replace(/[\s,.]+$/,'')+'…';}return out;}
-function choiceCanvas(id,fmt){const ch=choiceOf(id);if(!ch)return null;const st=fmt==='story';
+function choiceCanvas(id,fmt){const ch=choiceOf(id);if(!ch)return null;if(id==='epitaph')return tombCard(fmt);if(id==='word')return wordCard(fmt);const st=fmt==='story';
   const W=1080,H=st?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');GR.drawBackdrop(g,W,H);
   const top=st?120:58;GR.drawEmblem(g,104,top+42,40,{color:'#ffffff',bg:'#0f2342',accent:'#e0444b'});
   g.textBaseline='alphabetic';g.fillStyle='#fff';g.textAlign='left';g.font=GR.F.display(34);g.fillText('ГОСРАССТРЕЛ',160,top+40);g.fillStyle='#9fb6da';g.font=GR.F.text(600,18);g.fillText('Единый портал очередей',161,top+68);
@@ -931,12 +1011,14 @@ function choiceCanvas(id,fmt){const ch=choiceOf(id);if(!ch)return null;const st=
   g.fillStyle='#9fb6da';g.font=GR.F.text(600,18);g.fillText('Сатирический проект. Не госуслуга. Расстрел проводится хлопушкой.',540,H-(st?56:22));
   return c;}
 function choiceText(ch){if(ch.kur!=null){const en=TT('Мой выбор')!=='Мой выбор';return en?'My reaction to the chimes on Gosrasstrel: '+ch.kur+' ms. Can you beat it?':'Моя реакция на удар курантов в Госрасстреле: '+fmtMs(ch.kur)+' мс. Попробуй быстрее.';}const en=TT('Мой выбор')!=='Мой выбор';const t=ch.raw?TT(ch.tomb):TT(ch.t.replace(/\.$/,''));
+  if(ch.speech!=null){const v=ch.speech.split('\n').map(TT).join(' ');return en?'My last word at Gosrasstrel: “'+v+'” What will you say?':'Моё последнее слово в Госрасстреле: «'+v+'» А что скажете вы?';}
+  if(ch.tomb!=null)return en?'My monument at Gosrasstrel: “'+t+'”. What will yours say?':'Мой памятник в Госрасстреле: «'+t+'». А что напишете вы?';
   return en?'My pick at Gosrasstrel: “'+t+'”. What will you pick?':'Мой выбор в Госрасстреле: «'+t+'». А вы что выберете?';}
 function shareSheet(id){const ch=choiceOf(id);if(!ch||!window.GR)return;let c;try{c=choiceCanvas(id,'post');}catch(e){return;}if(!c)return;
   const old=document.getElementById('pshare');if(old&&old._close)old._close();
   const w=document.createElement('div');w.id='pshare';w.className='psheet pshare';
   w.innerHTML='<div class="psheet-bg"></div><div class="psheet-card" role="dialog" aria-modal="true"><button type="button" class="x" aria-label="Закрыть">×</button><small>Записано в протокол</small><b></b><img alt=""><div class="pshare-row"><button type="button" class="btn primary" data-a="share">Поделиться</button><button type="button" class="btn secondary" data-a="story">Картинка для сторис</button><button type="button" class="btn secondary" data-a="post">Скачать картинку</button></div><button type="button" class="pshare-next"></button></div>';
-  const card=w.querySelector('.psheet-card');card.setAttribute('aria-label',TT(ch.s.title));w.querySelector('b').textContent=ch.raw?'«'+TT(ch.tomb)+'»':TT(ch.t).replace(/\.$/,'');
+  const card=w.querySelector('.psheet-card');card.setAttribute('aria-label',TT(ch.s.title));w.querySelector('b').textContent=ch.speech!=null?'«'+ch.speech.split('\n').map(TT).join(' ')+'»':ch.raw?'«'+TT(ch.tomb)+'»':TT(ch.t).replace(/\.$/,'');
   const img=w.querySelector('img');try{img.src=c.toDataURL('image/png');}catch(e){}img.alt=TT(ch.s.title)+': '+(ch.raw?ch.tomb:TT(ch.t));
   const nb=w.querySelector('.pshare-next');nb.textContent=cur!==id?'Следующее задание →':'Готово';
   const url=(window.GRApp&&GRApp.myUrl)?GRApp.myUrl():'https://gosrasstrel-queue.web.app/';const text=choiceText(ch);
@@ -944,7 +1026,7 @@ function shareSheet(id){const ch=choiceOf(id);if(!ch||!window.GR)return;let c;tr
   const close=()=>{w.remove();document.documentElement.style.overflow=prevOv;document.removeEventListener('keydown',esc);};w._close=close;
   const esc=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',esc);
   w.querySelector('.psheet-bg').onclick=close;w.querySelector('.x').onclick=close;nb.onclick=()=>{close();const el=$('prepStep');if(el&&cur!==id)el.scrollIntoView({block:'nearest',behavior:'smooth'});};
-  const fname=id==='epitaph'?'nadgrobie':id;
+  const fname=id==='epitaph'?'pamyatnik':id==='word'?'slovo':id;
   setTimeout(()=>{try{story=choiceCanvas(id,'story');story.toBlob(b=>{if(!b)return;try{const f=new File([b],'gosrasstrel-'+fname+'.png',{type:'image/png'});if(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}))file=f;}catch(e){}},'image/png');}catch(e){}},30);
   w.querySelector('[data-a=share]').onclick=async()=>{ymg('prep_share',{step:id});
     try{if(file){await navigator.share({files:[file],text:text+' '+url});close();return;}if(navigator.share){await navigator.share({title:'Госрасстрел',text,url});close();return;}}catch(e){if(e&&e.name==='AbortError')return;}
@@ -991,7 +1073,7 @@ function testPanel(){
   if(!TEST||/[?&]shot\b/.test(location.search))return;const d=document.createElement('div');d.className='testbar';
   d.innerHTML='<b role="button" tabindex="0">ТЕСТ ▾</b><span>Дата:</span>';d.classList.add('min');d.querySelector('b').addEventListener('click',()=>d.classList.toggle('min'));
   const cur=new URLSearchParams(location.search).get('date')||testDate()||'2026-12-29';
-  [['today','сегодня'],['2026-12-22','22.12'],['2026-12-24','24.12'],['2026-12-26','26.12'],['2026-12-29','29.12'],['2026-12-31','31.12'],['2027-01-01','1 января']].forEach(([v,l])=>{
+  [['today','сегодня'],['2026-12-22','22.12'],['2026-12-24','24.12'],['2026-12-26','26.12'],['2026-12-29','29.12'],['2026-12-30','30.12'],['2026-12-31','31.12'],['2027-01-01','1 января']].forEach(([v,l])=>{
     const b=document.createElement('button');b.type='button';b.textContent=l;if(v===cur)b.className='on';
     b.addEventListener('click',()=>{try{sessionStorage.setItem('gr-test-date',v);}catch(e){}const u=new URL(location.href);u.searchParams.delete('date');location.replace(u.toString());});
     d.appendChild(b);});
@@ -1023,7 +1105,7 @@ const NEWS=[
  ['2026-12-28','Портал выдержал наплыв заявителей.','Сервер кряхтит, но держится. Ему тоже до 1 января.'],
  ['2026-12-29','Камнерезы просят писать эпитафии короче.','«Можно. А зачем?» уже высекли несколько сотен раз.'],
  ['2026-12-29','Дед Мороз встал в общую очередь.','Подарки выдаст после 8 января, по талонам.'],
- ['2026-12-30','Открыт набор носильщиков и плакальщиков.','Плакать можно по-настоящему: в зале показывают ключевую ставку.'],
+ ['2026-12-30','Заявителям дали последнее слово.','Просили коротко. Первый говорит уже третий час.'],
  ['2026-12-30','Оливье начали резать заранее.','Тазик эвакуирован на балкон, место в холодильнике занято холодцом.'],
  ['2026-12-31','Очередь закрывается в 23:59 по Москве.','Опоздавших примут по талонам 2027 года. Тоже в порядке очереди.'],
  ['2026-12-31','Окно № 2 обещало вернуться к бою курантов.','Мы не верим, но надеемся.']];
@@ -1045,7 +1127,7 @@ const MNEWS=[
  ['2026-12-28','Портал выдержал наплыв волшебников.','Сервер кряхтит, но держится. Ему тоже до 1 января.','The portal survived the rush of wizards.','The server groans but holds on. It only has to last until January 1 too.'],
  ['2026-12-29','Каменотёсы Хогсмида просят эпитафии короче.','«Шалость удалась» уже высекли несколько сотен раз.','Hogsmeade stone carvers ask for shorter epitaphs.','“Mischief managed” has already been carved several hundred times.'],
  ['2026-12-29','Домовики потребовали выходной 31 декабря.','Получили носок и надежду.','The house-elves demanded December 31 off.','They got a sock and some hope.'],
- ['2026-12-30','Открыт набор носильщиков и плакальщиков.','Призраки замка вне конкурса: им плакать не впервой.','Pallbearers and mourners are being recruited.','The castle ghosts are out of competition: they have done this before.'],
+ ['2026-12-30','Волшебникам дали последнее слово.','Просили без заклинаний. Зал уже в жабах.','Wizards have been given their last word.','No spells, they were told. The hall is already full of toads.'],
  ['2026-12-30','Совы перегружены поздравлениями.','Письма доставят до 1 января. Возможно.','The owls are overloaded with greetings.','Letters will arrive before January 1. Possibly.'],
  ['2026-12-31','Запись в Азкабан закрывается в 23:59 по Москве.','Опоздавших переправит портал 2027 года. Тоже в порядке очереди.','Booking for Azkaban closes at 23:59 Moscow time.','Latecomers will be taken by the 2027 portkey. In order of the queue, too.'],
  ['2026-12-31','Окно № 2 обещало трансгрессировать к бою курантов.','Мы не верим, но надеемся.','Window No. 2 promised to apparate by the chimes of midnight.','We do not believe it, but we hope.']];

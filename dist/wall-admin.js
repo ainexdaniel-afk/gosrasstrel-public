@@ -16,8 +16,9 @@ async function api(b){
   if(r.status===403)throw new Error('Этому аккаунту сюда нельзя.');if(!r.ok)throw new Error(d.error==='key'?'Это не похоже на ключ KLIPY.':'Сервер ответил ошибкой, попробуйте ещё раз.');return d;
 }
 let wait=0;const count=()=>{$('nWait').textContent=Math.max(wait,tab==='wait'?items.length:0);};
-async function cfg(b){const d=await api(b?{action:'setcfg',...b}:{action:'getcfg'});wait=d.wait||0;count();$('nLive').textContent=d.live;$('open').checked=d.open;$('memes').checked=d.memes;$('kState').textContent=d.klipy?'подключены':'не подключены';return d;}
+async function cfg(b){const d=await api(b?{action:'setcfg',...b}:{action:'getcfg'});wait=d.wait||0;count();$('nLive').textContent=d.live;$('open').checked=d.open;$('memes').checked=d.memes;$('auto').checked=d.auto!==false;$('kState').textContent=d.klipy?'подключены':'не подключены';return d;}
 $('open').onchange=e=>cfg({open:e.target.checked}).then(()=>say(e.target.checked?'Стена открыта.':'Стена закрыта, только просмотр.')).catch(x=>say(x.message));
+$('auto').onchange=e=>cfg({auto:e.target.checked}).then(()=>say(e.target.checked?'Простые стикеры выходят сами.':'Теперь на проверку идут все стикеры.')).catch(x=>say(x.message));
 $('memes').onchange=e=>cfg({memes:e.target.checked}).then(()=>say(e.target.checked?'Своё снова принимаем.':'Своё не принимаем.')).catch(x=>say(x.message));
 $('kSave').onclick=()=>cfg({klipy:$('kKey').value.trim()}).then(d=>{$('kKey').value='';say(d.klipy?'Ключ сохранён на сервере. Гифки появятся в поиске за минуту.':'Ключ убран.');}).catch(x=>say(x.message));
 const tabs=()=>document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
@@ -82,7 +83,7 @@ function demo(b){
   if(b.action==='list')return {items:b.status==='wait'?DM.filter(x=>!x.done):DM.filter(x=>x.done===1)};
   if(b.action==='tag')return {ok:true,tag:b.tag.trim()};
   if(b.id)DM.find(x=>x.id===b.id).done=b.action==='approve'?1:2;
-  return {ok:true,n:1,wait:DM.filter(x=>!x.done).length,live:0,open:true,memes:true};
+  return {ok:true,n:1,wait:DM.filter(x=>!x.done).length,live:0,open:true,memes:true,auto:true};
 }
 if(TEST)document.querySelector('h1').textContent='Тест';
 if(DEMO){show(true);$('who').textContent='показ';$('out').onclick=()=>show(false);cfg().then(load);}
