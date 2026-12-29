@@ -98,17 +98,22 @@ function place(p,anim){ // вставить по времени
   var e=render(p);if(anim)e.classList.add('new');list.insertBefore(e,i<order.length?posts[order[i]]._e:null);order.splice(i,0,p.id);io.observe(e);return e;
 }
 function drop(id){var p=posts[id];if(!p)return;io.unobserve(p._e);p._e.remove();delete posts[id];order=order.filter(function(x){return x!==id;});}
-/* партнёр Стены OpsVPN (28.12 по слову автора): место в ленте даёт сервер (не чаще раза в 30 записей и в 15 минут), речёвки по очереди. В счётчик записей не попадает */
+/* реклама в ленте: место даёт сервер (не чаще раза в 30 записей и в 15 минут), нечётное место у партнёра Стены OpsVPN (28.12), чётное у «Переезда в Бразилию» (29.12, оба по слову автора). Речёвки OpsVPN по очереди. В счётчик записей не попадает */
 var PT=[['Ops! А\u00a0стены-то и\u00a0нет','Стену не ломаем. Показываем калитку.'],['Всех к\u00a0стене, а\u00a0вас за\u00a0стену','Проходите, не задерживайте очередь.'],['Окно №\u00a02 на обеде. OpsVPN на месте','Талон не нужен. Справка тоже.'],['Последнее желание?','«Чтобы сайт открылся». Ops, это к\u00a0нам.'],['Когда? Ops, уже','Пока окно № 2 отвечало «завтра», мы открылись.'],['Стоять у\u00a0стены? Ops, мы мимо','Кирпич передаёт привет и\u00a0просит ключ.']],ptc={};
 function partner(k){
-  if(ptc[k])return ptc[k];var t=PT[k%PT.length],e=ptc[k]=el('aside','pc');e.setAttribute('aria-label','Реклама: OpsVPN, партнёр Стены');
+  if(ptc[k])return ptc[k];if(k%2)return ptc[k]=brasil();var t=PT[(k>>1)%PT.length],e=ptc[k]=el('aside','pc');e.setAttribute('aria-label','Реклама: OpsVPN, партнёр Стены');
   e.innerHTML='<img src="partners/ops-144.webp" alt="" width="60" height="60"><div class="pc-t"><p><span class="pt-n">Ops<em>VPN</em></span><i>партнёр Стены</i><small>реклама</small></p><b></b><span></span></div><div class="pc-k"><a class="pc-m" data-pt="bot" href="https://t.me/opsvpnbot" target="_blank" rel="sponsored noopener">Открыть бота</a><a data-pt="site" href="https://opsvpn.com" target="_blank" rel="sponsored noopener">opsvpn.com</a></div>';
   e.querySelector('b').textContent=t[0];e.querySelector('.pc-t>span').textContent=t[1];ptIo.observe(e);return e;
 }
-/* цифры партнёра в Google Analytics: partner_ops_top_bot|site (плашка сверху), partner_ops_card_bot|site (карточка в ленте), partner_ops_card_view (карточка видна хотя бы наполовину, один раз за визит) */
-function ptGoal(e){var a=e.target.closest('[data-pt]');if(a&&(e.type==='click'||e.button===1))goal('partner_ops_'+(a.closest('.pc')?'card_':'top_')+a.dataset.pt);}
+function brasil(){
+  var e=el('aside','pc pb');e.dataset.ad='br';e.setAttribute('aria-label','Реклама: переезд в Бразилию');
+  e.innerHTML='<img src="partners/brasil.svg" alt="" width="430" height="150"><div class="pc-t"><small>Реклама</small><b>Переезд в\u00a0Бразилию: с\u00a0чего начать и\u00a0как избежать ошибок?</b><span>Переехали сами, разобрались в\u00a0тонкостях и\u00a0помогаем другим.</span><ul><li>Консультации</li><li>Документы</li><li>Личный опыт</li><li>Поиск жилья</li></ul></div><div class="pc-k"><a class="pc-m" data-pt="site" href="https://easybrasil.tilda.ws/" target="_blank" rel="sponsored noopener">Открыть сайт</a></div>';
+  ptIo.observe(e);return e;
+}
+/* цифры рекламы в Google Analytics: у Бразилии partner_br_card_site и partner_br_card_view, у OpsVPN partner_ops_top_bot|site (плашка сверху), partner_ops_card_bot|site (карточка в ленте), partner_ops_card_view (карточка видна хотя бы наполовину, один раз за визит) */
+function ptGoal(e){var a=e.target.closest('[data-pt]');if(a&&(e.type==='click'||e.button===1)){var c=a.closest('.pc');goal('partner_'+(c&&c.dataset.ad||'ops')+'_'+(c?'card_':'top_')+a.dataset.pt);}}
 $('app').addEventListener('click',ptGoal);$('app').addEventListener('auxclick',ptGoal);
-var ptIo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){ptIo.unobserve(e.target);goal('partner_ops_card_view');}});},{root:feed,threshold:.5});
+var ptIo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){ptIo.unobserve(e.target);goal('partner_'+(e.target.dataset.ad||'ops')+'_card_view');}});},{root:feed,threshold:.5});
 function marks(){ // даты и объявления портала между записями
   list.querySelectorAll('.day,.note,.pc').forEach(function(x){x.remove();});var d='',vis=0,run=0;
   order.forEach(function(id){var p=posts[id],k=dayKey(p.at);if(!p._h){vis++;run++;}if(k!==d&&!p._h){d=k;var e=el('div','day');e.appendChild(el('span','',dayName(p.at)));list.insertBefore(e,p._e);}
