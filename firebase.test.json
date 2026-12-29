@@ -92,6 +92,13 @@
           "functionId": "grWallTest",
           "region": "us-central1"
         }
+      },
+      {
+        "source": "/api/memory",
+        "function": {
+          "functionId": "grMemoryTest",
+          "region": "us-central1"
+        }
       }
     ]
   }

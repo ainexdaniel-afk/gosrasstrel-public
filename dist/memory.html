@@ -346,7 +346,7 @@ html.vl .copy{animation:none!important}
 @media(max-width:1190px){.home span{display:none}.home{margin-right:16px;padding-right:14px}}
 @media(max-width:760px){.home{margin-right:10px;padding:9px 10px 9px 0}}
 </style>
-<script src="ga.js?v=2"></script>
+<script src="ga.js?v=3"></script>
 <script src="visit.js?v=1"></script>
 <script>window.GRVisit&&GRVisit()</script>
 </head>
@@ -2352,7 +2352,7 @@ function device(){
 light.onclick=()=>{
  lit();try{localStorage.setItem(dayKey,mskDay())}catch{}
  if(typeof ym==='function')try{ym(115237480,'reachGoal','candle')}catch{}
- const test=/^gosrasstrel-test\./.test(location.hostname);
+ const test=/^gosrasstrel-test(\.|--)/.test(location.hostname);
  fetch('/api/memory'+(test?'?t=1':''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'candle',t:test?1:undefined,d:device()})})
   .then(r=>r.ok?r.json():null).then(j=>{ if(j)setCandles(j.ok?j.candles:Math.max(j.candles,(num||0))) }).catch(()=>{});
 };
@@ -2486,8 +2486,8 @@ dlg.onclose=()=>{
 };
 window.addEventListener('hashchange',route);render();route();
 $('.searchlink').onclick=()=>{q.focus({preventScroll:true});$('#archive').scrollIntoView()};
-const API='/api/memory'+(/^gosrasstrel-test\./.test(location.hostname)?'?t=1':'');
-const T=/^gosrasstrel-test\./.test(location.hostname)?1:undefined;
+const API='/api/memory'+(/^gosrasstrel-test(\.|--)/.test(location.hostname)?'?t=1':'');
+const T=/^gosrasstrel-test(\.|--)/.test(location.hostname)?1:undefined;
 async function submitName(data){
  const out=$('#proposal output'),btn=$('#proposal button');
  btn.disabled=true;out.textContent='Отправляем…';

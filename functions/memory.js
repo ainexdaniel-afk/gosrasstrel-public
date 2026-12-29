@@ -5,14 +5,35 @@
 //   только для owner@example.com (подтверждённый адрес). Посетители базу напрямую не читают и не пишут.
 // POST /api/memory {action:'candle',d:'<id устройства>'} -> общий счётчик свечей (одна свеча на устройство в сутки, не больше 30 с одного адреса в сутки)
 // t=1 — тестовый сайт: отдельная коллекция memory-test.
+// IP и код устройства в базу не пишутся: для ограничений хранится их HMAC с секретом, который меняется каждый день (как на Стене).
+//   Прошлый секрет затирается новым, поэтому вчерашние коды нельзя ни подобрать, ни связать с сегодняшними, а сами они после полуночи по Москве стираются.
 const crypto=require('crypto');
 const ADMINS=['owner@example.com'];
 const LIM={hour:3,day:8,globalDay:300};
+const ONLY_TEST=process.env.K_SERVICE==='grmemorytest'; // тестовая копия функции: к боевым записям не прикасается и писем не шлёт
 
 module.exports=function(admin,onRequest){
   const db=admin.firestore();
   const col=t=>db.collection(t?'memory-test':'memory');
   const mskDay=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
+  const rl=t=>db.collection(t?'memory-test-rl':'memory-rl');
+  const midnight=()=>new Date(Date.parse(mskDay()+'T00:00:00+03:00')+864e5); // конец сегодняшнего дня по Москве
+  /* секрет дня: случайный, один на всех, живёт в memory-rl/salt и каждый день пишется поверх вчерашнего */
+  const salts={0:null,1:null};
+  async function salt(t){
+    const k=t?1:0,day=mskDay();if(salts[k]&&salts[k].day===day)return salts[k].v;
+    const ref=rl(t).doc('salt');
+    const v=await db.runTransaction(async tx=>{const d=await tx.get(ref);if(d.exists&&d.data().day===day)return d.data().v;
+      const nv=crypto.randomBytes(24).toString('hex');tx.set(ref,{day,v:nv});return nv;});
+    salts[k]={day,v};return v;
+  }
+  const mac=(k,s)=>crypto.createHmac('sha256',k).update(s).digest('hex').slice(0,32);
+  /* вчерашние коды стираем понемногу вместе с новыми свечами: у каждого кода записан конец его дня (exp). Записи без exp не трогаем */
+  const swept={0:0,1:0};
+  async function sweep(t){
+    const k=t?1:0,n=Date.now();if(n<swept[k])return;
+    try{const s=await rl(t).where('exp','<',new Date(n)).limit(25).get();if(s.docs.length<25)swept[k]=n+6e5;await Promise.all(s.docs.map(d=>d.ref.delete()));}catch(e){console.error('memory sweep',e.message);}
+  }
   const clean=(s,max)=>String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/[ \t]+/g,' ').trim().slice(0,max);
   let cache={0:null,1:null};
   const stat=t=>db.collection(t?'memory-test-stats':'memory-stats').doc('candles');
@@ -23,9 +44,7 @@ module.exports=function(admin,onRequest){
   }
   async function lightCandle(t,ip,dev){
     const day=mskDay();
-    const hd=crypto.createHash('sha256').update('gr-cd:'+dev).digest('hex').slice(0,32);
-    const hi=crypto.createHash('sha256').update('gr-ci:'+ip).digest('hex').slice(0,32);
-    const rc=db.collection(t?'memory-test-rl':'memory-rl');
+    const key=await salt(t),hd=mac(key,'cd:'+dev),hi=mac(key,'ci:'+ip),rc=rl(t),exp=midnight();
     const dref=rc.doc('cd-'+hd),iref=rc.doc('ci-'+hi),gref=rc.doc('cday-'+day),sref=stat(t);
     return db.runTransaction(async tx=>{
       const [d,i,g,s]=await Promise.all([tx.get(dref),tx.get(iref),tx.get(gref),tx.get(sref)]);
@@ -33,7 +52,7 @@ module.exports=function(admin,onRequest){
       const ic=(i.exists&&i.data().day===day)?(i.data().c||0):0;
       const gc=g.exists?(g.data().c||0):0;
       if((d.exists&&d.data().day===day)||ic>=30||gc>=50000)return {ok:false,n};
-      tx.set(dref,{day});tx.set(iref,{day,c:ic+1});tx.set(gref,{c:gc+1});
+      tx.set(dref,{day,exp});tx.set(iref,{day,c:ic+1,exp});tx.set(gref,{c:gc+1});
       tx.set(sref,{n:admin.firestore.FieldValue.increment(1)},{merge:true});
       return {ok:true,n:n+1};
     });
@@ -48,15 +67,13 @@ module.exports=function(admin,onRequest){
   }
 
   async function rateOk(t,ip){
-    const h=crypto.createHash('sha256').update('gr-mem:'+ip).digest('hex').slice(0,32);
-    const ref=db.collection(t?'memory-test-rl':'memory-rl').doc(h);
-    const gref=db.collection(t?'memory-test-rl':'memory-rl').doc('day-'+mskDay());
+    const ref=rl(t).doc('f-'+mac(await salt(t),'mem:'+ip)),gref=rl(t).doc('day-'+mskDay()),exp=midnight();
     return db.runTransaction(async tx=>{
       const [s,g]=await Promise.all([tx.get(ref),tx.get(gref)]);
       const now=Date.now();const ts=(s.exists&&Array.isArray(s.data().ts)?s.data().ts:[]).filter(x=>now-x<864e5);
       const n=g.exists?(g.data().n||0):0;
       if(ts.filter(x=>now-x<36e5).length>=LIM.hour||ts.length>=LIM.day||n>=LIM.globalDay)return false;
-      ts.push(now);tx.set(ref,{ts});tx.set(gref,{n:n+1},{merge:true});return true;
+      ts.push(now);tx.set(ref,{ts,exp});tx.set(gref,{n:n+1},{merge:true});return true;
     });
   }
 
@@ -72,6 +89,7 @@ module.exports=function(admin,onRequest){
     const r=await tg(x.token,'sendMessage',{chat_id:x.chatId,text,disable_web_page_preview:true});return !!(r&&r.ok);
   }
   async function notify(t,v){
+    if(ONLY_TEST)return;
     try{
       const host=t?'gosrasstrel-test.web.app':'gosrasstrel-queue.web.app';
       const text=(t?'[тестовый сайт] ':'')+'Новое имя ждёт проверки в «Памяти»\n\n'+v.name+(v.years?' ('+v.years+')':'')+'\n'+v.what.slice(0,500)+'\n\nИсточник: '+v.source+'\n\nПроверить и опубликовать: https://'+host+'/memory-admin.html';
@@ -88,7 +106,7 @@ module.exports=function(admin,onRequest){
     try{
       res.set('X-Robots-Tag','noindex');
       if(req.method==='GET'){
-        const t=String(req.query.t)==='1';
+        const t=ONLY_TEST||String(req.query.t)==='1';
         res.set('Cache-Control','public, max-age=30, s-maxage=60');
         const [items,n]=await Promise.all([approved(t),candles(t)]);
         res.json({items,candles:n});return;
@@ -96,12 +114,12 @@ module.exports=function(admin,onRequest){
       if(req.method!=='POST'){res.status(405).end();return;}
       res.set('Cache-Control','no-store');
       let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b);}catch(e){b={};}}b=b||{};
-      const t=Number(b.t)===1;
+      const t=ONLY_TEST||Number(b.t)===1;
 
       if(b.action==='candle'){
         const dev=String(b.d||'');if(!/^[A-Za-z0-9]{16,40}$/.test(dev)){res.status(400).json({error:'d'});return;}
         const ip=String(req.headers['x-forwarded-for']||req.ip||'').split(',')[0].trim();
-        const r=await lightCandle(t,ip,dev);ccache[t?1:0]={n:r.n,at:Date.now()};
+        const [r]=await Promise.all([lightCandle(t,ip,dev),sweep(t)]);ccache[t?1:0]={n:r.n,at:Date.now()};
         res.json({ok:r.ok,candles:r.n});return;
       }
 
@@ -110,7 +128,7 @@ module.exports=function(admin,onRequest){
         const v={name:clean(b.name,120),years:clean(b.years,40),what:clean(b.what,800),source:clean(b.source,500)};
         if(v.name.length<3||v.what.length<20||v.source.length<4){res.status(400).json({error:'fields'});return;}
         const ip=String(req.headers['x-forwarded-for']||req.ip||'').split(',')[0].trim();
-        if(!(await rateOk(t,ip))){res.status(429).json({error:'rate'});return;}
+        const [free]=await Promise.all([rateOk(t,ip),sweep(t)]);if(!free){res.status(429).json({error:'rate'});return;}
         await col(t).add(Object.assign({},v,{status:'pending',createdAt:admin.firestore.FieldValue.serverTimestamp()}));
         await notify(t,v);
         res.json({ok:true});return;
