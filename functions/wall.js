@@ -31,7 +31,13 @@ const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:
 const GH={iss:'https://token.actions.githubusercontent.com',aud:'gosrasstrel-wall',repo:'1505080437',owner:'249054812',wf:/^ainexdaniel-afk\/gosrasstrel\/\.github\/workflows\/wall-moderation\.yml@refs\/heads\/(main|stena|wall-check)$/};
 const PXN='qKSenXm2X3fbfYZLIuYR'; // рисунок «птн пхн», одобренный до появления метки 18+
 /* скрытые по слову автора карточки: ни в «Народном», ни в поиске, ни в ленте, картинка не открывается. Из базы ничего не стёрто: убрать номер отсюда, и карточка вернётся вместе со всеми записями */
-const OFF=['qjiM2KaFHPQht5aBiGI9','ZGC4uYQwI88DPT4NKwug','Pg0XgxF4laI3XOnYRrZJ','QLbApon2LfIQq0fRBlEJ']; // 28.12: новогодняя виселица; 29.12: призыв расстреливать людей и две карточки про расстрел живых политиков
+const OFF=[
+  'qjiM2KaFHPQht5aBiGI9','ZGC4uYQwI88DPT4NKwug','Pg0XgxF4laI3XOnYRrZJ','QLbApon2LfIQq0fRBlEJ', // 28.12: новогодняя виселица; 29.12: призыв расстреливать людей и две карточки про расстрел живых политиков
+  // 30.12: чистка по слову автора сайта
+  'tIYRA8c9SC9jhezjID8b','5RTKRrXadKP6I8KW8i9D','LPcqrJVx6QuWm5T3Ux5Z','jvfH1BY427HmGHh9RKgd','xLT0Z6BxLvLY5lSCNqfx','2q1XP91AnnuM0KNi5e7j',
+  'tWrZUinLU1Eru98XUDuM','qKSenXm2X3fbfYZLIuYR','HQkQjw57lM4m8Jxb33KZ','SSh4hJVPqV6dqc4Jecga','aQirqwJq5n1MIuHjlNrU','RhUsANHag1fOx9t42oQb',
+  '3PnQQeW7HXCDLarIN3Tq','u5gu2kdQl5geErcfYhOt','6CaTb1EbfnbjTBbhKdGg','ZxptNZ5P8mWukf7lR8lc','kSP8ZXRfgbyMbTEclGzP','3dHW3CpODTYhb0Caq1zu'
+];
 const MAXIMG=900*1024,HIDE_AT=3,HIDE_AT_OK=15;
 
 // виды ленты: сколько последних записей держим в памяти, чтобы отбирать темы, и сколько отдаём
@@ -86,7 +92,7 @@ module.exports=function(admin,onRequest,opt){
     s.busy=(async()=>{
       const t0=now(),meta=sys(t).doc('meta').get();
       if(!s.at){const snap=await col(t).orderBy('pubAt','desc').limit(120).get();snap.docs.forEach(d=>{if(!off(d.data()))s.items.set(d.id,pub(d.id,d.data()));});s.scan=t0-KEEP;
-        const h=new Set();for(const id of hid){const z=await col(t).where('us','array-contains',id).get();z.docs.forEach(d=>{if(d.data().status==='live')h.add(d.id);});}s.hid=h;h.forEach(id=>s.gone.set(id,t0));} // открытые страницы уберут скрытые записи сами
+        const h=new Set();await Promise.all([...hid].map(async id=>{const z=await col(t).where('us','array-contains',id).get();z.docs.forEach(d=>{if(d.data().status==='live')h.add(d.id);});}));s.hid=h;h.forEach(id=>s.gone.set(id,t0));} // открытые страницы уберут скрытые записи сами
       const ch=await col(t).where('mod','>',s.scan-12000).get();
       ch.docs.forEach(d=>{const x=d.data();
         if(x.status==='live'&&!off(x)){const o=pub(d.id,x);o.m=x.mod;s.items.set(d.id,o);if(s.pool)s.pool.set(d.id,o);s.gone.delete(d.id);}
