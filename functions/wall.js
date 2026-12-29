@@ -34,9 +34,12 @@ const PXN='qKSenXm2X3fbfYZLIuYR'; // рисунок «птн пхн», одоб�
 const OFF=[
   'qjiM2KaFHPQht5aBiGI9','ZGC4uYQwI88DPT4NKwug','Pg0XgxF4laI3XOnYRrZJ','QLbApon2LfIQq0fRBlEJ', // 28.12: новогодняя виселица; 29.12: призыв расстреливать людей и две карточки про расстрел живых политиков
   // 30.12: чистка по слову автора сайта
-  'tIYRA8c9SC9jhezjID8b','5RTKRrXadKP6I8KW8i9D','LPcqrJVx6QuWm5T3Ux5Z','jvfH1BY427HmGHh9RKgd','xLT0Z6BxLvLY5lSCNqfx','2q1XP91AnnuM0KNi5e7j',
-  'tWrZUinLU1Eru98XUDuM','qKSenXm2X3fbfYZLIuYR','HQkQjw57lM4m8Jxb33KZ','SSh4hJVPqV6dqc4Jecga','aQirqwJq5n1MIuHjlNrU','RhUsANHag1fOx9t42oQb',
-  '3PnQQeW7HXCDLarIN3Tq','u5gu2kdQl5geErcfYhOt','6CaTb1EbfnbjTBbhKdGg','ZxptNZ5P8mWukf7lR8lc','kSP8ZXRfgbyMbTEclGzP','3dHW3CpODTYhb0Caq1zu'
+  'tIYRA8c9SC9jhezjID8b','5RTKRrXadKP6I8KW8i9D','LPcqrJVx6QuWm5T3Ux5Z','xLT0Z6BxLvLY5lSCNqfx','tWrZUinLU1Eru98XUDuM','qKSenXm2X3fbfYZLIuYR',
+  'HQkQjw57lM4m8Jxb33KZ','SSh4hJVPqV6dqc4Jecga','aQirqwJq5n1MIuHjlNrU','RhUsANHag1fOx9t42oQb','3PnQQeW7HXCDLarIN3Tq','u5gu2kdQl5geErcfYhOt',
+  '6CaTb1EbfnbjTBbhKdGg','ZxptNZ5P8mWukf7lR8lc','kSP8ZXRfgbyMbTEclGzP','3dHW3CpODTYhb0Caq1zu','RdkFUOc16eMe6pGjocNs','YA71yqf6l8k1AF7PuSO5',
+  'fSa4ci0wJl3rATnsxEfc','fBPFjerM6BUTpCqC6wCW','Vb0uYmPMz9Ah7gf50qSf','7H33uhXBtlOPQ6Jvi0c9','lpU36MWFJVwEEup0N2O4','i2VnD2xfRJTvnoPeYSYN',
+  'kKYkkQxFqfAEQJSmxz1V','TjtPuGRSAzNnhIJ5VZYF','aibbhIV6Deyb4y3UZWTg','Wb9q1fsT3NN9jtEiavTz','JKjC1PjA13BapvPdCzJD','Fri5Qc0NpJTC489n9lBH',
+  'amBwBOrg163dMD06xSwZ'
 ];
 const MAXIMG=900*1024,HIDE_AT=3,HIDE_AT_OK=15;
 
