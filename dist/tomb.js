@@ -175,7 +175,9 @@ const WHO=[
  {n:'Робот из МФЦ',e:'Service centre robot',d(){R(-15,-9,30,14,'#8fd0ff',3);S(1.4);L([[0,-36],[0,-43]],OUT,1.6);C(0,-44,2.8,'#ff4d5e');S(1.1);R(-17,-36,34,25,'#d5e3fb',6);S(1.4);R(-13,-32,26,17,'#10233f',4);C(-5.6,-26,2.6,'#5ff2ff');C(5.6,-26,2.6,'#5ff2ff');Q([-6,-20.4,0,-15.6,6,-20.4,0,-19,-6,-20.4],'#5ff2ff');R(-20.6,-28,4,9,'#ffd23f',1.4);S(1.1);R(16.6,-28,4,9,'#ffd23f',1.4);S(1.1);}},
  {n:'Медведь',e:'Bear',d(){Q([-19,4,-18,-10,0,-12,18,-10,19,4],'#9a5f32',1.4);C(-12,-35,5,'#9a5f32');S(1.4);C(12,-35,5,'#9a5f32');S(1.4);C(-12,-35,2.4,'#d99b66');C(12,-35,2.4,'#d99b66');E(0,-24,17,14.6,'#9a5f32');S(1.4);E(0,-18,8,6.4,'#e8bd8d');E(0,-21.4,2.8,1.9,OUT);mouth(0,-15.4,2.6);eyes(0,-27,6.6,1.7);}}
 ];
-function bubbleText(t,x,y,w,h){let z=9.4,ls=[];const ps=t.split('\n');for(;z>2;z-=.2){g.font=FD(z);ls=[].concat(...ps.map(p=>wrap(p,w)));if(ls.length*z*1.12<=h&&ls.every(l=>g.measureText(l).width<=w))break;}g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1b1530';ls.forEach((l,i)=>g.fillText(l,x+w/2,y+h/2+(i-(ls.length-1)/2)*z*1.12));}
+/* слово длиннее строки режем на части, чтобы своя речь не вылезала */
+const chop=t=>t.split(' ').map(x=>{if(x.length<=18)return x;const o=[];for(let i=0;i<x.length;i+=16)o.push(x.slice(i,i+16));return o.join('- ');}).join(' ');
+function bubbleText(t,x,y,w,h){let z=9.4,ls=[];const ps=t.split('\n').map(chop);for(;z>2;z-=.2){g.font=FD(z);ls=[].concat(...ps.map(p=>wrap(p,w)));if(ls.length*z*1.12<=h&&ls.every(l=>g.measureText(l).width<=w))break;}g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1b1530';ls.forEach((l,i)=>g.fillText(l,x+w/2,y+h/2+(i-(ls.length-1)/2)*z*1.12));}
 /* v: {w:оратор,c:цвет трибуны,s:фон} */
 function speech(ctx,x,y,w,h,v,text,name,o){o=o||{};withG(ctx,()=>{g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);const u=w/100,H=h/u;g.scale(u,u);
   (SCENES[v.s]||SCENES[0]).d(H);const M=COLORS[v.c]||COLORS[0],k=o.k||.84,by=H*(o.g||.975);
