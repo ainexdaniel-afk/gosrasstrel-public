@@ -1,5 +1,5 @@
 // Поиск по стикерам: node tests/find.test.cjs
-const assert=require('assert');require('../dist/wall-art.js');require('../dist/wall-lib.js');require('../dist/wall-cities.js');require('../dist/wall-words.js');require('../dist/wall-find.js');
+const assert=require('assert');require('../dist/wall-art.js');require('../dist/wall-lib.js');require('../dist/wall-cities.js');require('../dist/wall-words.js');require('../dist/wall-when.js');require('../dist/wall-find.js');
 const f=GRFind.index([...GRWall.STICKERS,...GRWall.GIFS]);const T=q=>f(q).map(x=>x.text),has=(q,re,n)=>{const r=T(q).slice(0,n||8);assert(r.some(t=>re.test(t)),q+' -> '+r.join(' | '));};
 assert.strictEqual(f('когда')[0].text,'КОГДА?');for(const q of ['Когда','КОГДА?','кагда','кгода','когд','rjulf','kogda','когда?'])has(q,/^КОГДА\?$/,3);
 assert(T('когда').length>=5);

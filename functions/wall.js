@@ -6,6 +6,7 @@
 // GET  /api/wall?lib=1        -> {items}: «Народное», проверенные мемы посетителей
 // GET  /api/wall?img=<id>     -> картинка проверенного мема
 // GET  /api/wall?vw=pol|byt|lov|city|q|top [&c=c12] -> {items,n}: виды ленты: темы, город, ответы на вопрос дня, топ за сутки по сердечкам
+// у вида города ещё w:{n,t:[[стикер времени,голосов]],p:[[стикер места,голосов]]}: что выбирают в этом городе за двое суток
 // GET  /api/wall?vw=reb    -> {items}: музыкальные ребусы: последние от посетителей и готовые от портала (id reb1…). Правильный ответ не отдаём никогда, только четыре варианта
 // GET  /api/wall?st=<id,id>   -> {id:'wait'|'live'|'del'}: судьба своей карточки
 // GET  /api/wall?gif=<слова>&p=1 -> поиск гифок в KLIPY (если автор сайта вставил ключ); каждая находка подписана, чтобы на стену нельзя было подсунуть чужой адрес
@@ -27,7 +28,7 @@ const SONGS=require('./wall-songs'),REB=require('./wall-reb').map((r,i)=>{const 
 require('./wall-find');const find=globalThis.GRFind.index; // тот же поиск, что на странице (копия dist/wall-find.js)
 const ADMINS=['owner@example.com'];
 const AVATARS=new Set('goose brick penguin omsk list capy mayo pigeon printer berry banana cat router canister jacket cake airfryer plane champ cactus robot kettle alien tea mandarin frog pelmen ghost owl battery popper slipper snow tree bulb ficus tv fridge rub phone clock stamp bear fish elephant ikra bus window dog ticket znak'.split(' '));
-const NST=654,NGIF=358,NCITY=129,NWORD=570,NPIC=151,PAGE=30,KEEP=15*60e3,TICK=5000;
+const NST=654,NGIF=358,NCITY=129,NWORD=570,NPIC=151,NTIME=48,NPLACE=32,PAGE=30,KEEP=15*60e3,TICK=5000;
 // GAP: одна запись в 15 секунд с одного устройства, MGAP: свои карточки раз в минуту, чтобы не забили очередь на проверку. По адресу предел мягче: в мобильных сетях под одним IP сидят сотни разных людей.
 const GAP=15e3,MGAP=60e3,SHARDS=10;
 const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:100,mday:2000,wait:400,autoDay:20};
@@ -56,6 +57,14 @@ const nrm=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^0-9a-zа
 const said=(x,u)=>{const m=u&&u[x];return !m||m[2]==='kl'?'':nrm([m[5]].concat(m[3]&&typeof m[3]==='object'?m[3].k==='s'?m[3].t:(m[3].t||[]).map(z=>z.t):[]).filter(z=>typeof z==='string').join(' '));};
 const hasW=(t,w)=>(' '+t+' ').includes(' '+w+' ');
 function themed(o,k){return o.it.some(x=>TEM[x]===k||x[1]===':'&&TW[k].test(said(x,o.u)));}
+/* «когда и где» (30.12): в записи есть город и время или место. Голоса считаем за двое суток; у одного человека в одном городе идёт в счёт последний */
+const WHEN=48*36e5,WMAX=1500;
+function when(it){const a=c=>it.find(x=>x[0]===c&&/^\d+$/.test(x.slice(1)));const c=a('c');return !!c&&!!(a('t')||a('p'));}
+function tally(l,c,from){
+  const seen=new Set(),T={t:{},p:{}};let n=0;
+  for(const o of l){if(o.at<=from||!o.it.includes(c)||!when(o.it))continue;const k=o.a||o.id;if(seen.has(k))continue;seen.add(k);n++;for(const x of new Set(o.it))if(/^[tp]\d/.test(x))T[x[0]][x]=(T[x[0]][x]||0)+1;}
+  const top=m=>Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].slice(1)-b[0].slice(1)).slice(0,8);return {n,t:top(T.t),p:top(T.p)};
+}
 function citied(o,c){const n=CITY[c];return o.it.some(x=>c?x===c||x[1]===':'&&hasW(said(x,o.u),n):/^c\d/.test(x)||x[1]===':'&&CNAME.some(w=>hasW(said(x,o.u),w)));}
 
 // карточка партнёра в ленте: между двумя не меньше ADN записей и не меньше ADT времени сразу; не ближе трёх записей к объявлению портала (они через 12)
@@ -93,16 +102,18 @@ module.exports=function(admin,onRequest,opt){
   const mac=(k,s)=>crypto.createHmac('sha256',k).update(s).digest('hex').slice(0,24);
   const pub=(id,x)=>{const o={id,n:x.n,av:x.av,at:x.pubAt,l:x.likes||0,it:x.it||[]};if(x.rb)o.rb={o:x.rb,n:x.rn||0,w:x.rw||0};if(x.u)o.u=x.u;if(x.re)o.re=x.re;if(x.ad)o.ad=x.ad;if(x.q)o.q=x.q;return o;};
 
+  const pubA=d=>{const x=d.data(),o=pub(d.id,x);if(x.sb)o.a=x.a;return o;}; // код автора нужен только подсчёту «когда и где», на страницу не уходит
+
   /* ---------- лента в памяти: первая загрузка — последние записи, дальше только изменённые документы ---------- */
   async function sync(t){
     const s=S(t);if(s.at&&now()-s.at<3000)return s;if(s.busy)return s.busy;
     s.busy=(async()=>{
       const t0=now(),meta=sys(t).doc('meta').get();
-      if(!s.at){const snap=await col(t).orderBy('pubAt','desc').limit(120).get();snap.docs.forEach(d=>{if(!off(d.data()))s.items.set(d.id,pub(d.id,d.data()));});s.scan=t0-KEEP;
+      if(!s.at){const snap=await col(t).orderBy('pubAt','desc').limit(120).get();snap.docs.forEach(d=>{if(!off(d.data()))s.items.set(d.id,pubA(d));});s.scan=t0-KEEP;
         const h=new Set();await Promise.all([...hid].map(async id=>{const z=await col(t).where('us','array-contains',id).get();z.docs.forEach(d=>{if(d.data().status==='live')h.add(d.id);});}));s.hid=h;h.forEach(id=>s.gone.set(id,t0));} // открытые страницы уберут скрытые записи сами
       const ch=await col(t).where('mod','>',s.scan-12000).get();
       ch.docs.forEach(d=>{const x=d.data();
-        if(x.status==='live'&&!off(x)){const o=pub(d.id,x);o.m=x.mod;s.items.set(d.id,o);if(s.pool)s.pool.set(d.id,o);s.gone.delete(d.id);}
+        if(x.status==='live'&&!off(x)){const o=pubA(d);o.m=x.mod;s.items.set(d.id,o);if(s.pool)s.pool.set(d.id,o);s.gone.delete(d.id);}
         else{s.items.delete(d.id);if(s.pool)s.pool.delete(d.id);s.gone.set(d.id,Math.max(x.mod,s.gone.get(d.id)||0));}});
       s.scan=t0;const m=await meta;s.total=Math.max(0,(m.exists?(m.data().live||0):0)-s.hid.size);s.wait=m.exists?(m.data().wait||0):0;
       for(const [k,v] of s.gone)if(t0-v>KEEP)s.gone.delete(k);
@@ -114,10 +125,10 @@ module.exports=function(admin,onRequest,opt){
   /* запас для тем: последние записи и сегодняшние ответы на вопрос дня. Читаем один раз, дальше его подновляет sync */
   async function pool(t){
     const s=await sync(t);if(!s.pool){ // пока читаем, соседние запросы ждут то же самое чтение
-      if(!s.poolB)s.poolB=(async()=>{const m=new Map(),put=q=>q.docs.forEach(d=>{const x=d.data();if(x.status==='live'&&!off(x))m.set(d.id,pub(d.id,x));});
-        const [a,b,c]=await Promise.all([col(t).orderBy('pubAt','desc').limit(POOL).get(),col(t).where('qo','>',now()-864e5).orderBy('qo','desc').limit(300).get(),col(t).where('rz','>',0).orderBy('rz','desc').limit(RVIEW).get()]);put(a);put(b);put(c);s.items.forEach((o,id)=>m.set(id,o));s.gone.forEach((v,id)=>m.delete(id));s.pool=m;})().finally(()=>{s.poolB=null;});
+      if(!s.poolB)s.poolB=(async()=>{const m=new Map(),put=q=>q.docs.forEach(d=>{const x=d.data();if(x.status==='live'&&!off(x))m.set(d.id,pubA(d));});
+        const [a,b,c,e]=await Promise.all([col(t).orderBy('pubAt','desc').limit(POOL).get(),col(t).where('qo','>',now()-864e5).orderBy('qo','desc').limit(300).get(),col(t).where('rz','>',0).orderBy('rz','desc').limit(RVIEW).get(),col(t).where('sb','>',now()-WHEN).orderBy('sb','desc').limit(WMAX).get()]);put(a);put(b);put(c);put(e);s.items.forEach((o,id)=>m.set(id,o));s.gone.forEach((v,id)=>m.delete(id));s.pool=m;})().finally(()=>{s.poolB=null;});
       await s.poolB;}
-    if(s.pool.size>POOL*2){const day=mskDay();[...s.pool.values()].sort((a,b)=>b.at-a.at).slice(POOL).forEach(o=>{if(o.q!==day&&!o.rb)s.pool.delete(o.id);});}
+    if(s.pool.size>POOL*2){const day=mskDay();[...s.pool.values()].sort((a,b)=>b.at-a.at).slice(POOL).forEach(o=>{if(o.q!==day&&!o.rb&&!(o.at>now()-WHEN&&when(o.it)))s.pool.delete(o.id);});}
     return s.pool;
   }
   /* топ за сутки: у записи с сердечком есть dl = день × 100000 + сердечки, поэтому лучшие читаются сразу, без перебора ленты */
@@ -130,15 +141,16 @@ module.exports=function(admin,onRequest,opt){
     if(m.size<10)put(await col(t).orderBy('likes','desc').limit(40).get(),true); // первые часы после выкладки: добираем любимое за всё время
     s.top=[...m.values()].sort((a,b)=>(b.at>from)-(a.at>from)||b.l-a.l||b.at-a.at).slice(0,30);s.topAt=n;return s.top;
   }
+  const votes=(l,c)=>tally(l,c,now()-WHEN); // l идёт от новых к старым
   async function vw(t,q,res){
     const k=String(q.vw),c=String(q.c||'');if(!['pol','byt','lov','city','q','top','reb'].includes(k)||c&&(k!=='city'||!Object.prototype.hasOwnProperty.call(CITY,c))){res.status(400).json({error:'vw'});return;}
     if(k==='top'){res.set('Cache-Control','public, max-age=15, s-maxage=60');res.json({items:(await top(t)).map(out)});return;}
     if(k==='reb'){const np=Number(q.p)>=NPIC?NPIC:138,sees=x=>np===NPIC||x.it.every(y=>y[0]!=='r'||Number(y.slice(1))<=np)&&x.rb.o.every(n=>n<=220); // страница, открытая до пополнения, новых картинок и песен не знает: шлём ей прежние
       const l=[...(await pool(t)).values()].filter(o=>o.rb).sort((a,b)=>b.at-a.at).slice(0,RVIEW);res.set('Cache-Control','public, max-age=10, s-maxage=30');res.json({items:l.map(out).concat(await ready(t)).filter(sees)});return;}
     const day=mskDay(),l=[...(await pool(t)).values()].filter(o=>k==='q'?o.q===day:k==='city'?citied(o,c):themed(o,k)).sort((a,b)=>b.at-a.at);
-    res.set('Cache-Control','public, max-age=5, s-maxage=15');res.json({items:l.slice(0,VIEW).map(out),n:l.length});
+    res.set('Cache-Control','public, max-age=5, s-maxage=15');res.json(Object.assign({items:l.slice(0,VIEW).map(out),n:l.length},c?{w:votes(l,c)}:{}));
   }
-  const out=o=>{const {m,...r}=o;return r;};
+  const out=o=>{const {m,a,...r}=o;return r;}; // метка изменения и одноразовый код автора остаются на сервере
 
   /* ---------- музыкальные ребусы: ответ знает только сервер. Кто что ответил, не хранится; счётчики копим в памяти и пишем пачкой, лента из-за них не обновляется ---------- */
   function options(n,rnd,all=SONGS){ // правильная песня и три чужие: две из того же раздела, чтобы было над чем подумать
@@ -296,7 +308,7 @@ module.exports=function(admin,onRequest,opt){
       tx.set(mref,nm,{merge:true});tx.set(ref,doc);});
     return shown(t,ref.id,doc);
   }
-  function shown(t,id,doc){const s=S(t);if(s.at){const o=pub(id,doc);o.m=doc.mod;s.items.set(id,o);if(s.pool)s.pool.set(id,o);s.total++;}return id;}
+  function shown(t,id,doc){const s=S(t);if(s.at){const o=pub(id,doc);o.m=doc.mod;if(doc.sb)o.a=doc.a;s.items.set(id,o);if(s.pool)s.pool.set(id,o);s.total++;}return id;}
   // толпа: записи, пришедшие одновременно, получают номера и пишутся одной пачкой, иначе все ждут один счётчик
   const lines={};
   function enqueue(t,doc){
@@ -323,7 +335,7 @@ module.exports=function(admin,onRequest,opt){
     const it=Array.isArray(b.it)?b.it.slice(0,rb?5:3).map(String):[],us=[],u={};
     if(!it.length){res.status(400).json({error:'empty'});return;}
     for(const x of it){
-      const m=/^([sgcwr])(\d{1,4})$/.exec(x);if(m){const n=Number(m[2]);if(n<1||n>({s:NST,g:NGIF,c:NCITY,w:NWORD,r:NPIC})[m[1]]||String(n)!==m[2]){res.status(400).json({error:'it'});return;}continue;}
+      const m=/^([sgcwrtp])(\d{1,4})$/.exec(x);if(m){const n=Number(m[2]);if(n<1||n>({s:NST,g:NGIF,c:NCITY,w:NWORD,r:NPIC,t:NTIME,p:NPLACE})[m[1]]||String(n)!==m[2]){res.status(400).json({error:'it'});return;}continue;}
       const uu=/^u:([A-Za-z0-9]{10,40})$/.exec(x);if(uu){if(!us.includes(uu[1]))us.push(uu[1]);continue;}
       const kl=/^k:(.+)$/.exec(x),kx=kl&&(Array.isArray(b.k)?b.k:[]).find(z=>z&&z.k===kl[1]);
       if(kx&&SLUG.test(kl[1])&&KHOST.test(String(kx.u))&&kx.s===mac((await keys(t)).sec,[kx.k,kx.u,kx.w,kx.h].join('|'))){u[x]=[kx.w,kx.h,'kl',kx.u];continue;}
@@ -333,7 +345,7 @@ module.exports=function(admin,onRequest,opt){
     const {ih,dh}=await ids(t,req,b),r=await rate(t,ih,dh,false);
     if(r){res.status(r.error==='ban'?403:429).json(r);return;}
     const n0=now(),doc={av:AVATARS.has(b.av)?b.av:'goose',status:'live',pubAt:n0,mod:n0,likes:0,it,a:dh};
-    if(Object.keys(u).length)doc.u=u;if(us.length)doc.us=us;
+    if(Object.keys(u).length)doc.u=u;if(us.length)doc.us=us;if(!rb&&when(it))doc.sb=n0;
     if(Number.isInteger(b.re)&&b.re>0&&b.re<1e9)doc.re=b.re;
     if(rb){delete doc.re;doc.rb=options(song,()=>crypto.randomInt(2**32)/2**32);doc.ra=song;doc.rz=n0;}
     else if(b.q&&(b.q===mskDay()||b.q===new Date(n0-21*3600e3).toISOString().slice(0,10))){doc.q=b.q;doc.qo=n0;} // ответ на вопрос дня

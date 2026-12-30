@@ -6,7 +6,7 @@
    на тесте показывается без перехода. Вариант текста на тесте: ?gv=1..3
    28.12: ещё подпись «При поддержке GRUVPN» внизу самого талона (GR_SPONSOR). */
 (function(){
-  const U='https://t.me/gruvpnbot'; // ссылка от автора 28.12: @gruvpnbot
+  const U='https://t.me/gruvpnbot?start=utm_gosshot'; // ссылка от автора 30.12 (с меткой gosshot), до этого был просто @gruvpnbot
   const isTest=/gosrasstrel-test|localhost|127\.0\.0\.1/.test(location.hostname);
   if(!isTest&&!U)return;
   const EN=()=>!!(window.GRI&&GRI.lang==='en')||document.documentElement.lang==='en';
