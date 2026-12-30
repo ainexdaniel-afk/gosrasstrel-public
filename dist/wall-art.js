@@ -159,8 +159,9 @@ function sticker(id){
   var txt=L.map(function(t,i){return '<text x="90" y="'+(y+(L.length>1?19+i*17:23))+'" text-anchor="middle" font-family="GRDisplay,GRInter,Arial,sans-serif" font-weight="900" font-size="'+fs+'" fill="#fff">'+esc(t)+'</text>';}).join('');
   var inner='<g transform="translate(30 '+(L.length>1?-1:6)+')">'+(B.hasOwnProperty(s.ch)?B[s.ch]:B.brick)(s.ex)+(s.santa?santa(48,30,.82,-14):'')+(s.q?quests():'')+'</g>';
   var lab='<g transform="rotate(-3 90 146)"><rect x="'+(90-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="11" fill="'+(s.col||PAL[hashS(s.text)%PAL.length])+'" stroke="'+K+'" stroke-width="4"/>'+txt+'</g>';
+  if(!s.text)lab=''; // картинка без слов: для ребусов
   var halo=(inner+lab).replace(/<text[\s\S]*?<\/text>/g,'').replace(/fill="(?!none)[^"]*"/g,'fill="#fff"').replace(/stroke="[^"]*"/g,'stroke="#fff"').replace(/stroke-width="[^"]*"/g,'stroke-width="17"');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 -6 194 184" class="stk" role="img" aria-label="Стикер: '+esc(s.text.toLowerCase()).replace(/"/g,'')+'"><g stroke-linejoin="round">'+halo+'</g>'+inner+lab+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(s.text?'-7 -6 194 184':'16 -8 148 148')+'" class="stk" role="img" aria-label="'+(s.text?'Стикер: ':'Картинка: ')+esc(s.text?s.text.toLowerCase():s.nm).replace(/"/g,'')+'"><g stroke-linejoin="round">'+halo+'</g>'+inner+lab+'</svg>';
 }
 
 /* ---------- гифки: сценка 240×180 с движением (классы анимации в wall.css) ---------- */

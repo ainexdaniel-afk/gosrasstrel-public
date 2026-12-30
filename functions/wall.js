@@ -6,10 +6,13 @@
 // GET  /api/wall?lib=1        -> {items}: «Народное», проверенные мемы посетителей
 // GET  /api/wall?img=<id>     -> картинка проверенного мема
 // GET  /api/wall?vw=pol|byt|lov|city|q|top [&c=c12] -> {items,n}: виды ленты: темы, город, ответы на вопрос дня, топ за сутки по сердечкам
+// GET  /api/wall?vw=reb    -> {items}: музыкальные ребусы: последние от посетителей и готовые от портала (id reb1…). Правильный ответ не отдаём никогда, только четыре варианта
 // GET  /api/wall?st=<id,id>   -> {id:'wait'|'live'|'del'}: судьба своей карточки
 // GET  /api/wall?gif=<слова>&p=1 -> поиск гифок в KLIPY (если автор сайта вставил ключ); каждая находка подписана, чтобы на стену нельзя было подсунуть чужой адрес
 // POST /api/wall {action:'post',av,it:['s1','g2','u:<id>','k:<slug>'],re}: до трёх наклеек, висит сразу
 // POST /api/wall {action:'meme',av,d64,k} или {action:'meme',av,rc}: свой мем, стикер, гифка, рисунок или карточка из конструктора (rc — рецепт: фон, персонажи, фраза); на стену попадает только после проверки
+// POST /api/wall {action:'post',…,rb:<номер песни>}: музыкальный ребус, до пяти наклеек; сервер сам добавляет к песне три чужих варианта
+// POST /api/wall {action:'guess',id,a:<номер песни>} -> {ok,ans,n,w}: ответ на ребус; кто отвечал, не записывается, хранится только «ответили» и «угадали»
 // POST /api/wall {action:'like'|'report'}
 // POST /api/wall {action:'list'|'approve'|'remove'|'removeAll'|'unpost'|'getcfg'|'setcfg'} + Authorization: Bearer <Firebase ID token>, только автор сайта
 // Проверяющий (Claude) ходит через GitHub Actions: .github/workflows/wall-moderation.yml предъявляет одноразовый токен GitHub (OIDC), ключей нигде нет; ему доступны только list, approve и remove для очереди.
@@ -20,10 +23,11 @@ const {cleanMedia}=require('./wall-media');
 const {cleanCard}=require('./wall-card');
 const mat=require('./wall-mat');
 const auto=require('./wall-auto'),TEMY=require('./wall-temy');
+const SONGS=require('./wall-songs'),REB=require('./wall-reb').map((r,i)=>{const [n,...it]=r.split(' ');return {id:'reb'+(i+1),n:Number(n),it};});
 require('./wall-find');const find=globalThis.GRFind.index; // тот же поиск, что на странице (копия dist/wall-find.js)
 const ADMINS=['owner@example.com'];
 const AVATARS=new Set('goose brick penguin omsk list capy mayo pigeon printer berry banana cat router canister jacket cake airfryer plane champ cactus robot kettle alien tea mandarin frog pelmen ghost owl battery popper slipper snow tree bulb ficus tv fridge rub phone clock stamp bear fish elephant ikra bus window dog ticket znak'.split(' '));
-const NST=654,NGIF=358,NCITY=129,NWORD=570,PAGE=30,KEEP=15*60e3,TICK=5000;
+const NST=654,NGIF=358,NCITY=129,NWORD=570,NPIC=151,PAGE=30,KEEP=15*60e3,TICK=5000;
 // GAP: одна запись в 15 секунд с одного устройства, MGAP: свои карточки раз в минуту, чтобы не забили очередь на проверку. По адресу предел мягче: в мобильных сетях под одним IP сидят сотни разных людей.
 const GAP=15e3,MGAP=60e3,SHARDS=10;
 const LIM={devDay:600,ip10:450,ipDay:6000,day:60000, mdevDay:15,mip10:20,mipDay:100,mday:2000,wait:400,autoDay:20};
@@ -44,7 +48,7 @@ const OFF=[
 const MAXIMG=900*1024,HIDE_AT=3,HIDE_AT_OK=15;
 
 // виды ленты: сколько последних записей держим в памяти, чтобы отбирать темы, и сколько отдаём
-const POOL=1200,VIEW=60,LIKE_IP=5; // LIKE_IP: столько сердечек одной записи засчитываем с одного адреса (мобильный интернет сажает под один адрес много людей)
+const POOL=1200,VIEW=60,RVIEW=100,LIKE_IP=5; // LIKE_IP: столько сердечек одной записи засчитываем с одного адреса (мобильный интернет сажает под один адрес много людей)
 const TEM={};['pol','byt','lov'].forEach(k=>TEMY[k].split(' ').forEach(x=>{TEM[x]=k;}));
 const TW={pol:/(?:^| )(?:путин|ввп|президент|выбор|войн|мир(?: |$)|миру|свобод|революц|протест|митинг|госдум|депутат|власт|расстрельн|цензур|балет|лебед)/,byt:/(?:^| )(?:работ|зарплат|денег|деньг|пельмен|оливье|кофе|чай|пиво|ипотек|цен[аы]|рубл|магазин|учеб|школ|универ)/,lov:/(?:^| )(?:любл|любов|любим|сердц|обним|целу|чмок|скуча)/};
 const CITY=TEMY.city,CNAME=Object.values(CITY).filter(x=>x.length>3);
@@ -87,7 +91,7 @@ module.exports=function(admin,onRequest,opt){
     s.salt={day,v};return v;
   }
   const mac=(k,s)=>crypto.createHmac('sha256',k).update(s).digest('hex').slice(0,24);
-  const pub=(id,x)=>{const o={id,n:x.n,av:x.av,at:x.pubAt,l:x.likes||0,it:x.it||[]};if(x.u)o.u=x.u;if(x.re)o.re=x.re;if(x.ad)o.ad=x.ad;if(x.q)o.q=x.q;return o;};
+  const pub=(id,x)=>{const o={id,n:x.n,av:x.av,at:x.pubAt,l:x.likes||0,it:x.it||[]};if(x.rb)o.rb={o:x.rb,n:x.rn||0,w:x.rw||0};if(x.u)o.u=x.u;if(x.re)o.re=x.re;if(x.ad)o.ad=x.ad;if(x.q)o.q=x.q;return o;};
 
   /* ---------- лента в памяти: первая загрузка — последние записи, дальше только изменённые документы ---------- */
   async function sync(t){
@@ -111,9 +115,9 @@ module.exports=function(admin,onRequest,opt){
   async function pool(t){
     const s=await sync(t);if(!s.pool){ // пока читаем, соседние запросы ждут то же самое чтение
       if(!s.poolB)s.poolB=(async()=>{const m=new Map(),put=q=>q.docs.forEach(d=>{const x=d.data();if(x.status==='live'&&!off(x))m.set(d.id,pub(d.id,x));});
-        const [a,b]=await Promise.all([col(t).orderBy('pubAt','desc').limit(POOL).get(),col(t).where('qo','>',now()-864e5).orderBy('qo','desc').limit(300).get()]);put(a);put(b);s.items.forEach((o,id)=>m.set(id,o));s.gone.forEach((v,id)=>m.delete(id));s.pool=m;})().finally(()=>{s.poolB=null;});
+        const [a,b,c]=await Promise.all([col(t).orderBy('pubAt','desc').limit(POOL).get(),col(t).where('qo','>',now()-864e5).orderBy('qo','desc').limit(300).get(),col(t).where('rz','>',0).orderBy('rz','desc').limit(RVIEW).get()]);put(a);put(b);put(c);s.items.forEach((o,id)=>m.set(id,o));s.gone.forEach((v,id)=>m.delete(id));s.pool=m;})().finally(()=>{s.poolB=null;});
       await s.poolB;}
-    if(s.pool.size>POOL*2){const day=mskDay();[...s.pool.values()].sort((a,b)=>b.at-a.at).slice(POOL).forEach(o=>{if(o.q!==day)s.pool.delete(o.id);});}
+    if(s.pool.size>POOL*2){const day=mskDay();[...s.pool.values()].sort((a,b)=>b.at-a.at).slice(POOL).forEach(o=>{if(o.q!==day&&!o.rb)s.pool.delete(o.id);});}
     return s.pool;
   }
   /* топ за сутки: у записи с сердечком есть dl = день × 100000 + сердечки, поэтому лучшие читаются сразу, без перебора ленты */
@@ -127,12 +131,43 @@ module.exports=function(admin,onRequest,opt){
     s.top=[...m.values()].sort((a,b)=>(b.at>from)-(a.at>from)||b.l-a.l||b.at-a.at).slice(0,30);s.topAt=n;return s.top;
   }
   async function vw(t,q,res){
-    const k=String(q.vw),c=String(q.c||'');if(!['pol','byt','lov','city','q','top'].includes(k)||c&&(k!=='city'||!Object.prototype.hasOwnProperty.call(CITY,c))){res.status(400).json({error:'vw'});return;}
+    const k=String(q.vw),c=String(q.c||'');if(!['pol','byt','lov','city','q','top','reb'].includes(k)||c&&(k!=='city'||!Object.prototype.hasOwnProperty.call(CITY,c))){res.status(400).json({error:'vw'});return;}
     if(k==='top'){res.set('Cache-Control','public, max-age=15, s-maxage=60');res.json({items:(await top(t)).map(out)});return;}
+    if(k==='reb'){const np=Number(q.p)>=NPIC?NPIC:138,sees=x=>np===NPIC||x.it.every(y=>y[0]!=='r'||Number(y.slice(1))<=np)&&x.rb.o.every(n=>n<=220); // страница, открытая до пополнения, новых картинок и песен не знает: шлём ей прежние
+      const l=[...(await pool(t)).values()].filter(o=>o.rb).sort((a,b)=>b.at-a.at).slice(0,RVIEW);res.set('Cache-Control','public, max-age=10, s-maxage=30');res.json({items:l.map(out).concat(await ready(t)).filter(sees)});return;}
     const day=mskDay(),l=[...(await pool(t)).values()].filter(o=>k==='q'?o.q===day:k==='city'?citied(o,c):themed(o,k)).sort((a,b)=>b.at-a.at);
     res.set('Cache-Control','public, max-age=5, s-maxage=15');res.json({items:l.slice(0,VIEW).map(out),n:l.length});
   }
   const out=o=>{const {m,...r}=o;return r;};
+
+  /* ---------- музыкальные ребусы: ответ знает только сервер. Кто что ответил, не хранится; счётчики копим в памяти и пишем пачкой, лента из-за них не обновляется ---------- */
+  function options(n,rnd,all=SONGS){ // правильная песня и три чужие: две из того же раздела, чтобы было над чем подумать
+    const s=SONGS[n-1],r=k=>Math.floor(rnd()*k),o=[n],same=all.filter(x=>x.g===s.g&&x.n!==n);
+    while(o.length<4){const l=o.length<3?same:all,x=l[r(l.length)].n;if(!o.includes(x))o.push(x);}
+    for(let i=3;i>0;i--){const j=r(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;
+  }
+  const RIX=new Map(REB.map((x,i)=>{let h=i*7919+13;const rnd=()=>{h=(Math.imul(h^h>>>15,2246822519)+0x9e3779b9)>>>0;return ((h^h>>>13)>>>0)/4294967296;};for(let k=0;k<9;k++)rnd();return [x.id,Object.assign({o:options(x.n,rnd,i<64?SONGS.slice(0,220):SONGS),av:[...AVATARS][Math.floor(rnd()*AVATARS.size)]},x)];}));
+  async function counts(t){const s=S(t);if(s.rc&&now()-s.rcAt<60000)return s.rc;const d=await sys(t).doc('reb').get();s.rc=d.exists?d.data():{};s.rcAt=now();return s.rc;}
+  const RORD=[...RIX.values()];RORD.splice(64).forEach((x,i)=>RORD.splice(1+i*3,0,x)); // новые ребусы вперемешку с первыми; варианты у первых 64 прежние, чтобы у ответивших ничего не сдвинулось
+  async function ready(t){const c=await counts(t),g=S(t).gs||new Map();return RORD.map(x=>{const z=g.get(x.id)||{n:0,w:0};return {id:x.id,n:0,av:x.av,at:0,l:0,it:x.it,rb:{o:x.o,n:(c['n'+x.id]||0)+z.n,w:(c['w'+x.id]||0)+z.w},s:1};});}
+  async function guessFlush(t){
+    const s=S(t);if(!s.gs||!s.gs.size||now()-(s.gsAt||0)<4000)return;s.gsAt=now();const b=[...s.gs],p={};s.gs=new Map();
+    b.forEach(([id,z])=>{if(RIX.has(id)){p['n'+id]=FV.increment(z.n);p['w'+id]=FV.increment(z.w);if(s.rc){s.rc['n'+id]=(s.rc['n'+id]||0)+z.n;s.rc['w'+id]=(s.rc['w'+id]||0)+z.w;}}});
+    await Promise.all(b.filter(([id])=>!RIX.has(id)).map(([id,z])=>col(t).doc(id).update({rn:FV.increment(z.n),rw:FV.increment(z.w)}).catch(()=>{})).concat(Object.keys(p).length?[sys(t).doc('reb').set(p,{merge:true}).catch(()=>{})]:[]));
+  }
+  async function guess(t,req,res,b){
+    const id=String(b.id||''),a=Number(b.a),r=RIX.get(id);if(!r&&!IDRE.test(id)||!DEVRE.test(String(b.d||''))||!Number.isInteger(a)){res.status(400).json({error:'id'});return;}
+    const {ih,dh}=await ids(t,req,b),s=S(t);if(!memLimit('g'+ih,600,6e5)){res.status(429).json({error:'rate'});return;}
+    let ans,o,mine=false,x=null;if(r){ans=r.n;o=r.o;}
+    else{const d=await col(t).doc(id).get();x=d.exists?d.data():null;if(!x||x.status!=='live'||!x.rb||off(x)){res.status(409).json({error:'gone'});return;}ans=x.ra;o=x.rb;mine=x.a===dh;}
+    if(!o.includes(a)){res.status(400).json({error:'a'});return;}
+    // повторный ответ с того же устройства ничего не прибавляет; помним это только в памяти сервера
+    const k='g'+dh+id,fresh=!mine&&memLimit(k,1,864e5)&&memLimit('g'+ih+id,40,864e5),z=(s.gs=s.gs||new Map()).get(id)||{n:0,w:0};
+    if(fresh){z.n++;if(a===ans)z.w++;s.gs.set(id,z);}
+    let c;if(r){const C=await counts(t);c={n:(C['n'+id]||0)+z.n,w:(C['w'+id]||0)+z.w};}
+    else{c={n:(x.rn||0)+z.n,w:(x.rw||0)+z.w};[s.items,s.pool].forEach(m=>{const q=m&&m.get(id);if(q&&q.rb){q.rb.n=c.n;q.rb.w=c.w;}});}
+    await guessFlush(t);res.json(Object.assign({ok:true,ans},c));
+  }
   // метка для следующего запроса округлена, чтобы у всех читателей был один адрес и отвечал CDN
   const cursor=s=>Math.floor((s.at-8000)/TICK)*TICK;
   /* все пущенные карточки лежат в памяти: целиком читаем раз в полчаса, между этим раз в минуту только изменившиеся. Странице отдаём 400 последних, остальные находит поиск на сервере */
@@ -202,7 +237,7 @@ module.exports=function(admin,onRequest,opt){
       const snap=await col(t).where('pubAt','<',b).orderBy('pubAt','desc').limit(PAGE).get();
       res.set('Cache-Control','public, max-age=20, s-maxage=30');res.json({items:snap.docs.filter(d=>!off(d.data())).map(d=>pub(d.id,d.data())),more:snap.docs.length===PAGE});return;
     }
-    const s=await sync(t);await likeFlush(t).catch(()=>{});
+    const s=await sync(t);await likeFlush(t).catch(()=>{});await guessFlush(t).catch(()=>{});
     if(q.head){let last=0;for(const o of s.items.values())if(o.at>last)last=o.at;res.set('Cache-Control','public, max-age=20, s-maxage=30');res.json({total:s.total,last,wait:s.wait||0});return;}
     res.set('Cache-Control','public, max-age=1, s-maxage=4');
     if(q.after){
@@ -284,10 +319,11 @@ module.exports=function(admin,onRequest,opt){
   async function post(t,req,res,b){
     if(!DEVRE.test(String(b.d||''))){res.status(400).json({error:'d'});return;}
     const c=await cfg(t);if(!c.open){res.status(403).json({error:'closed'});return;}
-    const it=Array.isArray(b.it)?b.it.slice(0,3).map(String):[],us=[],u={};
+    const rb=b.rb!==undefined,song=Number(b.rb);if(rb&&(!Number.isInteger(song)||song<1||song>SONGS.length)){res.status(400).json({error:'rb'});return;}
+    const it=Array.isArray(b.it)?b.it.slice(0,rb?5:3).map(String):[],us=[],u={};
     if(!it.length){res.status(400).json({error:'empty'});return;}
     for(const x of it){
-      const m=/^([sgcw])(\d{1,4})$/.exec(x);if(m){const n=Number(m[2]);if(n<1||n>({s:NST,g:NGIF,c:NCITY,w:NWORD})[m[1]]||String(n)!==m[2]){res.status(400).json({error:'it'});return;}continue;}
+      const m=/^([sgcwr])(\d{1,4})$/.exec(x);if(m){const n=Number(m[2]);if(n<1||n>({s:NST,g:NGIF,c:NCITY,w:NWORD,r:NPIC})[m[1]]||String(n)!==m[2]){res.status(400).json({error:'it'});return;}continue;}
       const uu=/^u:([A-Za-z0-9]{10,40})$/.exec(x);if(uu){if(!us.includes(uu[1]))us.push(uu[1]);continue;}
       const kl=/^k:(.+)$/.exec(x),kx=kl&&(Array.isArray(b.k)?b.k:[]).find(z=>z&&z.k===kl[1]);
       if(kx&&SLUG.test(kl[1])&&KHOST.test(String(kx.u))&&kx.s===mac((await keys(t)).sec,[kx.k,kx.u,kx.w,kx.h].join('|'))){u[x]=[kx.w,kx.h,'kl',kx.u];continue;}
@@ -299,7 +335,8 @@ module.exports=function(admin,onRequest,opt){
     const n0=now(),doc={av:AVATARS.has(b.av)?b.av:'goose',status:'live',pubAt:n0,mod:n0,likes:0,it,a:dh};
     if(Object.keys(u).length)doc.u=u;if(us.length)doc.us=us;
     if(Number.isInteger(b.re)&&b.re>0&&b.re<1e9)doc.re=b.re;
-    if(b.q&&(b.q===mskDay()||b.q===new Date(n0-21*3600e3).toISOString().slice(0,10))){doc.q=b.q;doc.qo=n0;} // ответ на вопрос дня
+    if(rb){delete doc.re;doc.rb=options(song,()=>crypto.randomInt(2**32)/2**32);doc.ra=song;doc.rz=n0;}
+    else if(b.q&&(b.q===mskDay()||b.q===new Date(n0-21*3600e3).toISOString().slice(0,10))){doc.q=b.q;doc.qo=n0;} // ответ на вопрос дня
     const id=await publish(t,doc);
     await Promise.all(us.map(x=>memes(t).doc(x).update({uses:FV.increment(1)}).catch(()=>{})));
     res.json({ok:true,item:pub(id,doc),next:GAP});
@@ -461,6 +498,7 @@ module.exports=function(admin,onRequest,opt){
       const t=Number(b.t)===1;
       if(b.hp){res.json({ok:true});return;} // ловушка для ботов
       if(b.action==='post'){await post(t,req,res,b);return;}
+      if(b.action==='guess'){await guess(t,req,res,b);return;}
       if(b.action==='meme'){await meme(t,req,res,b);return;}
       if(b.action==='report'){await report(t,req,res,b);return;}
       if(b.action==='like'){
