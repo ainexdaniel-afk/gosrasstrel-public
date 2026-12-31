@@ -5,6 +5,7 @@
    играет официальное видео с канала «Мирных огоньков». Пока трансляций нет, в плеере трейлер. */
 (function(){
 'use strict';
+const API_ONLY=!!(document.currentScript&&document.currentScript.hasAttribute('data-api')); // на Стене нужен только плеер, без плашки
 const $=id=>document.getElementById(id);
 const TEST=/gosrasstrel-test|localhost|127\.0\.0\.1/.test(location.hostname);
 const EFIR_FROM=Date.UTC(2026,11,31,11,0);      // 31.12, 14:00 МСК = 23:00 на Камчатке
@@ -53,13 +54,13 @@ function texts(ph){
     h:tx('«Мирные огоньки 2027» · новогодний концерт','Peaceful Lights 2027 · New Year concert'),
     cd:tx('Трансляция начнётся через','The broadcast starts in'),
     sub:tx('31 декабря в 14:00 МСК, это 23:00 на Камчатке. Дальше концерт идёт в каждом часовом поясе в 23:00 по местному времени, чтобы куранты пробили ровно в полночь.','December 31, 2 pm Moscow time, which is 11 pm in Kamchatka. Then the concert airs in every time zone at 11 pm local time, so the chimes strike right at midnight.'),
-    a0:tx('Смотреть здесь','Watch here'),a1:tx('Как смотреть','How to watch'),a2:'YouTube'
+    a0:tx('Смотреть здесь','Watch here'),a1:tx('Как смотреть','How to watch'),a2:'YouTube',a3:tx('Смотреть на Стене с чатом','Watch on the Wall with chat')
   }:{
     pill:tx('Эфир','Live'),
     h:tx('«Мирные огоньки 2027» · новогодний концерт','Peaceful Lights 2027 · New Year concert'),
     cd:'',
     sub:tx('Трансляция уже идёт. В каждом часовом поясе концерт начинается в 23:00 по местному времени. Очередь смотрит вместе.','The broadcast is on. In every time zone the concert starts at 11 pm local time. The whole queue is watching.'),
-    a0:tx('Смотреть здесь','Watch here'),a1:tx('Как смотреть','How to watch'),a2:'YouTube'
+    a0:tx('Смотреть здесь','Watch here'),a1:tx('Как смотреть','How to watch'),a2:'YouTube',a3:tx('Смотреть на Стене с чатом','Watch on the Wall with chat')
   };
 }
 
@@ -83,12 +84,13 @@ function css(){
     '.efir-s{display:block;font:500 13.5px/1.4 GRInter,Inter,Arial,sans-serif;color:#f3d6dc;margin-top:2px}'+
     '.efir-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.efir-b a{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;font:800 14px/1 GRInter,Inter,Arial,sans-serif;text-decoration:none;white-space:nowrap}'+
     '.efir-b button{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border-radius:12px;font:800 14px/1 GRInter,Inter,Arial,sans-serif;white-space:nowrap;background:#ffd59a;color:#4a0f1c}.efir-b button:before{content:"";width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent currentColor}.efir-b button[aria-expanded=true]:before{width:10px;height:12px;border:0;background:linear-gradient(90deg,currentColor 35%,transparent 35% 65%,currentColor 65%)}'+
+    '.efir-b a.w{background:#fff;color:#4a0f1c}.efir-b a.w:before{content:"";width:16px;height:12px;margin-right:7px;border-radius:3px;background:linear-gradient(#c9252c 0 0) 0 0/7px 5px no-repeat,linear-gradient(#c9252c 0 0) 9px 0/7px 5px no-repeat,linear-gradient(#c9252c 0 0) 4px 7px/8px 5px no-repeat}'+
     '.efir-b a.p{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 2px #ffd59a88}.efir-b a.s{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff77}'+
     '.efir-pl{position:relative;margin-top:14px}.efir-pl[hidden]{display:none}'+
     '.efir-v{position:relative;width:100%;max-width:880px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #ffd59a55,0 12px 32px #0008}'+
     '.efir-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'+
     '.efir-n{display:block;margin-top:8px;font:500 12.5px/1.4 GRInter,Inter,Arial,sans-serif;color:#f3d6dcd0;max-width:880px}.efir-n a{color:#ffd59a}'+
-    '@media (max-width:560px){.efir .wrap{align-items:flex-start;gap:12px}.efir-cv{width:84px;height:84px;margin-top:2px}.efir-m b.efir-h{font-size:17px}.efir-cd time{font-size:20px}.efir-b button{flex:1 1 100%}.efir-b a{flex:1 1 0;padding:11px 10px}.efir-v{border-radius:10px}}'+
+    '@media (max-width:560px){.efir .wrap{align-items:flex-start;gap:12px}.efir-cv{width:84px;height:84px;margin-top:2px}.efir-m b.efir-h{font-size:17px}.efir-cd time{font-size:20px}.efir-b button,.efir-b a.w{flex:1 1 100%}.efir-b a{flex:1 1 0;padding:11px 10px}.efir-v{border-radius:10px}}'+
     '@media (max-width:360px){.efir-cv{width:60px;height:60px}.efir-cd time em{padding:5px 5px}.efir-b{flex-direction:column}}'+
     '@media (prefers-reduced-motion:reduce){.efir-dot i,.efir-bulbs circle{animation:none}}';
   document.head.appendChild(st);
@@ -104,9 +106,10 @@ function build(b,ph){
     '<b class="efir-h">'+t.h+'</b>'+
     (ph==='soon'?'<div class="efir-cd"><span>'+t.cd+'</span><time id="efirCd" datetime="2026-12-31T11:00:00Z"></time></div>':'')+
     '<span class="efir-s">'+t.sub+'</span>'+
-    '<div class="efir-b"><button type="button" id="efirPlay" aria-expanded="false" aria-controls="efirPl">'+t.a0+'</button><a class="p" target="_blank" rel="noopener" href="'+EFIR_URL+'">'+t.a1+'</a><a class="s" target="_blank" rel="noopener" href="'+CHANNEL+'">'+t.a2+'</a></div>'+
+    '<div class="efir-b"><button type="button" id="efirPlay" aria-expanded="false" aria-controls="efirPl">'+t.a0+'</button><a class="w" href="wall.html#efir">'+t.a3+'</a><a class="p" target="_blank" rel="noopener" href="'+EFIR_URL+'">'+t.a1+'</a><a class="s" target="_blank" rel="noopener" href="'+CHANNEL+'">'+t.a2+'</a></div>'+
   '</div></div><div class="wrap efir-pl" id="efirPl" hidden><div style="flex:1;min-width:0"><div class="efir-v" id="efirV"></div><span class="efir-n" id="efirN"></span></div></div>';
   $('efirPlay').addEventListener('click',toggle);
+  window.GRMini&&GRMini.attach($('efirV'),$('efirN'));
   shown=ph+(en()?'en':'ru');
 }
 let playing='';
@@ -150,6 +153,8 @@ function efir(){
   else if(tick){clearInterval(tick);tick=0;}
 }
 
+window.GREfir={phase,video,note,now,tx,COVER,EFIR_FROM,EFIR_URL,CHANNEL};
+if(API_ONLY)return;
 function start(){efir();setInterval(efir,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)efir();});
   new MutationObserver(()=>{if(shown&&shown.slice(-2)!==(en()?'en':'ru'))efir();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

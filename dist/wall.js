@@ -193,7 +193,7 @@ $('down').onclick=function(){toEnd(true);};
 var verAt=Date.now(),verNew='';
 function verOf(h){return (h.match(/[\w-]+\.(?:js|css)\?v=\d+/g)||[]).sort().join();}
 var VER=verOf(Array.prototype.map.call(document.querySelectorAll('script[src],link[rel=stylesheet]'),function(x){return x.getAttribute('src')||x.getAttribute('href');}).join(' '));
-function busy(){return view!=='all'||!atEnd()||sel.length||sending||trayK&&!wide()||tray.contains(document.activeElement)||document.querySelector('[role=dialog]');}
+function busy(){return !!document.querySelector('#wvV iframe')||view!=='all'||!atEnd()||sel.length||sending||trayK&&!wide()||tray.contains(document.activeElement)||document.querySelector('[role=dialog]');}
 function verCheck(gap){
   if(document.hidden)return;if(verNew){verGo();return;}if(Date.now()-verAt<gap)return;verAt=Date.now();
   fetch('/wall.html',{cache:'no-cache'}).then(function(r){return r.ok?r.text():'';}).then(function(h){var v=verOf(h);if(v&&v!==VER){verNew=v;verGo();}}).catch(function(){});
