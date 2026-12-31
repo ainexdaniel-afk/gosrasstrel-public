@@ -1329,10 +1329,29 @@ const MNEWS=[
  ['2026-12-30','Совы перегружены поздравлениями.','Письма доставят до 1 января. Возможно.','The owls are overloaded with greetings.','Letters will arrive before January 1. Possibly.'],
  ['2026-12-31','Запись в Азкабан закрывается в 23:59 по Москве.','Опоздавших переправит портал 2027 года. Тоже в порядке очереди.','Booking for Azkaban closes at 23:59 Moscow time.','Latecomers will be taken by the 2027 portkey. In order of the queue, too.'],
  ['2026-12-31','Окно № 2 обещало трансгрессировать к бою курантов.','Мы не верим, но надеемся.','Window No. 2 promised to apparate by the chimes of midnight.','We do not believe it, but we hope.']];
+/* 31.12 по слову автора: новости «начался госрасстрел» по часовым поясам, каждая появляется сама в полночь своего пояса (время в МСК). На тесте ?gt=2026-12-31T19:05 */
+const ZNEWS=[
+ [Date.UTC(2026,11,31,12,0),'На Камчатке и Чукотке начался госрасстрел.','Первые хлопушки страны хлопнули ровно в полночь. Вулканы ответили салютом, но это не точно.'],
+ [Date.UTC(2026,11,31,13,0),'Госрасстрел дошёл до Магадана и Сахалина.','Очередь прошла за двенадцать секунд: каждый удар курантов засчитали за выстрел.'],
+ [Date.UTC(2026,11,31,14,0),'Во Владивостоке и Хабаровске начался госрасстрел.','Конфетти унесло в Японское море. Море не возражает, у него тоже праздник.'],
+ [Date.UTC(2026,11,31,15,0),'Госрасстрел добрался до Якутии и Забайкалья.','На морозе хлопушки стреляют сосульками из конфетти. Заявители довольны, носы на месте.'],
+ [Date.UTC(2026,11,31,16,0),'На Байкале начался госрасстрел.','Конфетти вмёрзло в лёд и пролежит на виду до весны. Красиво вышло.'],
+ [Date.UTC(2026,11,31,17,0),'Сибирь присоединилась к госрасстрелу.','Новосибирск, Красноярск и Томск отстрелялись хором. Соседи с перфоратором впервые за год притихли.'],
+ [Date.UTC(2026,11,31,18,0),'В Омске начался госрасстрел.','Говорят, из Омска не возвращаются. Подтверждаем: все остались праздновать.'],
+ [Date.UTC(2026,11,31,19,0),'На Урале произошёл госрасстрел.','Челябинск отстрелялся конфетти и даже не поморщился. Екатеринбург и Пермь подтверждают: сурово, но весело.'],
+ [Date.UTC(2026,11,31,20,0),'Госрасстрел начался в Самаре и Поволжье.','Хлопушки сработали на час раньше Москвы. Москва делает вид, что так и задумано.'],
+ [Date.UTC(2026,11,31,21,1),'Очередь дошла до Москвы: госрасстрел начался.','Куранты отбили двенадцать, хлопушки хлопнули, ключевая ставка, по слухам, задумалась о снижении. С Новым годом!'],
+ [Date.UTC(2026,11,31,22,0),'Калининград замкнул госрасстрел.','Последние хлопушки страны хлопнули по местному времени. Очередь закрыта, конфетти подметут к 8 января.']];
+let ZOFF=0;{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(new URLSearchParams(location.search).get('gt')||'');if(TEST&&m)ZOFF=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]-3,+m[5])-Date.now();}
+const zNow=()=>Date.now()+ZOFF;
+const zLive=()=>window.GR_MAGIC?[]:ZNEWS.filter(z=>zNow()>=z[0]);
+const zTime=t=>{const d=new Date(t+3*3600e3),p=n=>String(n).padStart(2,'0');return p(d.getUTCDate())+'.'+p(d.getUTCMonth()+1)+'.'+d.getUTCFullYear()+' · '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+' МСК';};
 function renderNews(){const ul=document.querySelector('#novosti .news');if(!ul)return;ul.querySelectorAll('li.dyn').forEach(x=>x.remove());
-  const MEN=document.documentElement.lang==='en';const live=(window.GR_MAGIC?MNEWS.map(n=>[n[0],MEN?n[3]:n[1],MEN?n[4]:n[2]]):NEWS).filter(n=>opened(n[0]));if(!live.length)return;const last=live[live.length-1][0];
-  live.forEach(([d,h,t])=>{const li=document.createElement('li');li.className='dyn'+(d===last?' fresh':'');const tm=document.createElement('time');tm.textContent=d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
-    const b=document.createElement('b');b.textContent=h;li.append(tm,b,' '+t);if(d===last){const n=document.createElement('span');n.className='nnew';n.textContent='новое';b.after(n);}ul.prepend(li);});
+  const MEN=document.documentElement.lang==='en';const live=(window.GR_MAGIC?MNEWS.map(n=>[n[0],MEN?n[3]:n[1],MEN?n[4]:n[2]]):NEWS).filter(n=>opened(n[0]));const zl=zLive();if(!live.length&&!zl.length)return;const last=zl.length?'':live[live.length-1][0];
+  const add=(tt,h,t,fresh)=>{const li=document.createElement('li');li.className='dyn'+(fresh?' fresh':'');const tm=document.createElement('time');tm.textContent=tt;
+    const b=document.createElement('b');b.textContent=h;li.append(tm,b,' '+t);if(fresh){const n=document.createElement('span');n.className='nnew';n.textContent='новое';b.after(n);}ul.prepend(li);};
+  live.forEach(([d,h,t])=>add(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4),h,t,d===last));
+  zl.forEach((z,i)=>add(zTime(z[0]),z[1],z[2],i===zl.length-1));
   newsCap(ul);}
 window.GR_RENDER_NEWS=function(){renderNews();};
 function newsCap(ul){const all=[...ul.children];const more=document.getElementById('newsMore');const open=ul.dataset.open==='1';
@@ -1344,9 +1363,9 @@ function newsCap(ul){const all=[...ul.children];const more=document.getElementBy
 function init(){
   if(!GR||!$('podgotovka'))return;load();if(/gosrasstrel-test|localhost/.test(location.hostname)&&/[?&]fill\b/.test(location.search))fillAll();firstSeen();cur=firstOpen();
   /* в полночь по Москве меняются только подписи дней и новости: открытое задание, корзина и чек остаются как были */
-  let dayKey=dayNow();
+  let dayKey=dayNow(),zKey=zLive().length;
   countdown();setInterval(()=>{countdown();if(isNewYear()&&$('janBox').hidden){renderJan();renderDays();}
-    const k=dayNow();if(k!==dayKey){dayKey=k;renderDays();renderNews();}},30000);
+    const k=dayNow();if(k!==dayKey){dayKey=k;renderDays();renderNews();}else{const zc=zLive().length;if(zc!==zKey){zKey=zc;renderNews();}}},30000);
   renderDays();renderStep();renderProtocol();renderJan();renderNews();testPanel();
   $('protoDl').addEventListener('click',()=>download(protocolCanvas(),'gosrasstrel-protokol.png','Протокол подготовки','Протокол сохранён'));
   $('janCert').addEventListener('click',()=>download(certCanvas(),'gosrasstrel-svidetelstvo.png','Свидетельство','Свидетельство сохранено'));

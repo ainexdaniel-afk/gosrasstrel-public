@@ -87,7 +87,7 @@ if(L!=='en'){document.addEventListener('DOMContentLoaded',mountSwitch);return;}
 document.documentElement.lang='en';
 document.documentElement.classList.add('lang-en');
 /* Словарь грузится синхронно, до скриптов страницы. */
-document.write('<script src="i18n-en.js?v=8at6"><\/script>');
+document.write('<script src="i18n-en.js?v=8zn1"><\/script>');
 
 var ATTRS=['placeholder','title','aria-label','alt','aria-roledescription','data-net'];
 function trNode(n){
