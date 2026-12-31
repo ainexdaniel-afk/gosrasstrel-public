@@ -980,7 +980,7 @@ function payStrip(){const st=$('prepStep');if(!st||!SHOP)return;const left=need(
     if(left.length){t.textContent='Закройте протокол и получите 1000 ₽*';p.append(sp('Закрыто пунктов:'),' ',sp((all-left.length)+' / '+all),'. ');if(left.length<=2){p.append(sp('Осталось:'),' ');left.forEach((x,i)=>p.append(i?', ':'',sp(x.title)));p.append('. ');}p.append(sp('* Деньги игрушечные.'));
       bar.firstChild.style.width=Math.round((all-left.length)/all*100)+'%';m.querySelector('button').textContent='Закрыть следующий пункт';}
     else{t.textContent='Протокол закрыт. Вам положено 1000 ₽*';p.append(sp('На праздничный инвентарь. * Деньги игрушечные.'));m.querySelector('button').textContent=P.pay?'В витрину':'Забрать выплату';}});}
-let STAB=0,SFIND='',SCHEAP=false;
+let STAB=0,SFIND='',SCHEAP=false,SOPEN=0; // SOPEN: сколько товаров раскрыто на витрине (0: только первые ряды)
 /* в «Всё» разделы вперемешку, чтобы патроны не шли сплошняком */
 const SMIX=!SHOP?[]:(()=>{const by=SHOP.TABS.slice(1).map(t=>SHOP.G.map((o,i)=>i).filter(i=>SHOP.G[i].t===t[2])),out=[];const w=by.map(a=>a.length);while(out.length<SHOP.G.length){let k=-1,m=-1;by.forEach((a,j)=>{const v=a.length/w[j];if(a.length&&v>m+1e-9){m=v;k=j;}});out.push(by[k].shift());}return out;})();
 function shopStep(box,s){
@@ -1009,21 +1009,21 @@ function shopStep(box,s){
   const tabs=el('div','ptabs');tabs.setAttribute('role','tablist');const grid=el('div','shop-grid'),tool=el('div','shop-tool'),sw=el('label','psearch shop-find');sw.innerHTML='<span aria-hidden="true">🔎</span><input type="search" autocomplete="off" enterkeyhint="search">';
   const find=sw.querySelector('input');find.placeholder=TT('Найти: кот, икра, тишина');find.setAttribute('aria-label',TT('Найти товар'));find.value=SFIND;
   const sort=el('button','btn secondary shop-sort','Сначала дешёвые'),lucky=el('button','btn secondary shop-lucky','🎲 Потратить всё за меня');sort.setAttribute('aria-pressed',SCHEAP?'true':'false');sort.classList.toggle('on',SCHEAP);
-  sort.addEventListener('click',()=>{SCHEAP=!SCHEAP;sort.setAttribute('aria-pressed',SCHEAP?'true':'false');sort.classList.toggle('on',SCHEAP);fill();});find.addEventListener('input',()=>{SFIND=find.value;fill();});
-  tool.append(sw,sort,lucky);wrap.append(tabs,tool,grid);
+  sort.addEventListener('click',()=>{SCHEAP=!SCHEAP;sort.setAttribute('aria-pressed',SCHEAP?'true':'false');sort.classList.toggle('on',SCHEAP);fill();});find.addEventListener('input',()=>{SFIND=find.value;SOPEN=0;fill();});
+  const more=el('div','shop-more');tool.append(sw,sort,lucky);wrap.append(tabs,tool,grid,more);
   const refuse=()=>{if(miss.length){toast('Сначала закройте протокол, потом выплата.');return true;}if(!P.pay){toast('Сначала заберите выплату.');pay.scrollIntoView({block:'center',behavior:'smooth'});return true;}return false;};
   const put=(i,d)=>{if(refuse())return;const o=G[i],c=Object.assign({},P.cart),b=now2();if(d>0&&b.sum+o.p>SHOP.MONEY){toast(TT('Не хватает ')+rub(b.sum+o.p-SHOP.MONEY)+TT('. Уберите что-нибудь из корзины.'));return;}
     c[i]=(c[i]||0)+d;if(c[i]<=0)delete c[i];P.cart=c;save();upd();};
   const cards=[];let turn=0;
   /* случайная корзина: из сорока попыток берём ту, где потрачено больше всего */
   lucky.addEventListener('click',()=>{if(refuse())return;const ids=G.map((o,i)=>i).filter(i=>!G[i].k);let best=null,bs=-1;for(let t=0;t<40;t++){const a=ids.slice(),c={};let sum=0,n=0;while(a.length&&n<9){const i=a.splice(Math.floor(Math.random()*a.length),1)[0];if(sum+G[i].p<=SHOP.MONEY){c[i]=1;sum+=G[i].p;n++;}}if(n>2&&sum>bs){bs=sum;best=c;}}
-    if(!best)return;P.cart=best;save();upd();toast(TT('Набрали на ')+rub(bs)+TT('. Осталось оформить чек.'));bar.classList.remove('hit');void bar.offsetWidth;bar.classList.add('hit');});
+    if(!best)return;P.cart=best;save();fill();toast(TT('Набрали на ')+rub(bs)+TT('. Осталось оформить чек.'));bar.classList.remove('hit');void bar.offsetWidth;bar.classList.add('hit');});
   const fill=()=>{grid.innerHTML='';cards.length=0;const q=stems(find.value);tabs.classList.toggle('dim',!!q.length);
     tabs.querySelectorAll('.ptab').forEach((x,i)=>{x.classList.toggle('on',i===STAB);x.setAttribute('aria-selected',i===STAB?'true':'false');});
     const t=SHOP.TABS[STAB][2];let ids=t==null||q.length?SMIX.slice():SMIX.filter(i=>G[i].t===t);
     if(q.length)ids=ids.filter(i=>{const o=G[i],tb=SHOP.TABS.find(x=>x[2]===o.t)[0],h=words([o.n,o.u,o.b,tb].concat(o.f).map(x=>x+' '+TT(x)).join(' '));return q.every(w=>h.includes(w));});
     if(SCHEAP)ids.sort((a,b)=>G[a].p-G[b].p);
-    if(!ids.length){const e=el('div','shop-none');e.append(el('p','','Такого ещё не завезли. Попробуйте «кот», «икра» или «сон».'));const b=el('button','btn secondary','Показать всё');b.addEventListener('click',()=>{find.value=SFIND='';STAB=0;fill();});e.append(b);grid.append(e);}
+    if(!ids.length){const e=el('div','shop-none');e.append(el('p','','Такого ещё не завезли. Попробуйте «кот», «икра» или «сон».'));const b=el('button','btn secondary','Показать всё');b.addEventListener('click',()=>{find.value=SFIND='';STAB=0;SOPEN=0;fill();});e.append(b);grid.append(e);}
     /* первые карточки сразу, остальные мелкими порциями: страница не замирает */
     const mk=i=>{const o=G[i];const a=el('article','good'),pic=el('div','good-p'),cv=el('canvas');cv.width=cv.height=1;cv.setAttribute('aria-hidden','true');goodLater(cv,i);
       const bd=el('span','good-b',o.b);bd.style.background=o.c;pic.append(cv,bd);if(o.a18)pic.append(el('span','good-18','18+'));
@@ -1031,9 +1031,20 @@ function shopStep(box,s){
       const rt=el('div','good-r');rt.append(el('i','','★'),el('b','',o.r),el('span','',o.v),document.createTextNode(o.vv?'':' '));if(!o.vv)rt.append(el('span','','отзывов'));
       const ul=el('ul');o.f.forEach(f=>ul.append(el('li','',f)));tx.append(pr,el('h5','',o.n),rt,ul);
       const act=el('div','good-a');a.append(pic,tx,act);grid.append(a);cards.push([i,a,act]);};
-    const my=++turn,part=n=>{if(my!==turn)return;ids.splice(0,n).forEach(mk);upd();if(ids.length)setTimeout(()=>part(8),16);};part(8);};
+    /* витрина свёрнута: первые ряды и то, что уже в корзине; остальное открывается кнопками под сеткой */
+    const all=ids.length,tr=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(x=>/px$/.test(x)).length,cols=tr||(innerWidth<=560?2:Math.max(1,Math.floor(((grid.clientWidth||innerWidth)+14)/224))),first=cols*(cols>3?2:3);
+    const lim=SOPEN>=all||all<=first+cols?all:Math.max(first,SOPEN),bk=now2(),mine=i=>G[i].k?bk.loans.includes(i):!!(P.cart||{})[i];
+    const rest=ids.slice(lim).filter(i=>!mine(i)),line=ids.slice(0,lim).concat(ids.slice(lim).filter(mine));let busy=0;
+    const my=++turn,part=n=>{if(my!==turn)return;line.splice(0,n).forEach(mk);upd();if(line.length)setTimeout(()=>part(8),16);else busy=0;},feed=a=>{line.push(...a);if(!busy){busy=1;part(8);}};
+    const foot=()=>{more.innerHTML='';const n=all-rest.length;more.hidden=all<=first+cols||(lim<all&&!rest.length&&n===all&&SOPEN<all);if(more.hidden)return;
+      more.append(el('span','shop-more-n','Показано '+n+' из '+all));const row=el('div','shop-more-b');more.append(row);
+      const open=k=>{const got=rest.splice(0,k),at=cards.length;SOPEN=rest.length?all-rest.length:all;feed(got);foot();const c=cards[at];if(c){const f=c[2].querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(e){}}};
+      if(rest.length){const k=Math.min(rest.length,first*2),b=el('button','btn primary'+(rest.length>k?'':' shop-more-all'),'Показать ещё '+k);b.addEventListener('click',()=>open(k));row.append(b);
+        if(rest.length>k){const c=el('button','btn secondary shop-more-all','Показать все '+all);c.addEventListener('click',()=>open(rest.length));row.append(c);}}
+      else{const b=el('button','btn secondary shop-more-less','Свернуть витрину');b.addEventListener('click',()=>{SOPEN=0;fill();more.scrollIntoView({block:'center',behavior:'instant'});const f=more.querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(e){}});row.append(b);}};
+    busy=1;part(line.length<=24?24:8);foot();};
   const bar=el('div','shop-cart'),sum=el('div','shop-sum'),go=el('button','btn primary','Оформить чек');bar.append(sum,go);bar.hidden=!can;tabs.before(bar); // сверху: внизу на телефоне живут «Занять очередь» и «К стене»
-  go.addEventListener('click',()=>{const b=now2();if(!b.items.length){toast('Корзина пустая. Даже окно № 1 удивилось.');return;}P.shop={i:b.items.filter(x=>!G[x[0]].k),k:b.loans};delete P.cart;delete P.cred;again();const ps=$('prepStep');if(ps)ps.scrollIntoView({block:'start',behavior:'instant'});shopRain(document.querySelector('.shop'));shareSheet('shop');});
+  go.addEventListener('click',()=>{const b=now2();if(!b.items.length){toast('Корзина пустая. Даже окно № 1 удивилось.');return;}P.shop={i:b.items.filter(x=>!G[x[0]].k),k:b.loans};delete P.cart;delete P.cred;SOPEN=0;again();const ps=$('prepStep');if(ps)ps.scrollIntoView({block:'start',behavior:'instant'});shopRain(document.querySelector('.shop'));shareSheet('shop');});
   const upd=()=>{const b=now2();cards.forEach(card=>{const [i,a,act]=card,o=G[i],q=o.k?(b.loans.includes(i)?1:0):((P.cart||{})[i]||0);if(card[3]===q)return;card[3]=q;a.classList.toggle('on',q>0);act.innerHTML='';
       if(o.k){const c=el('button','btn '+(q?'secondary':'credit'),q?'Одобрено ✓':'Взять в кредит');c.addEventListener('click',()=>{if(refuse())return;if(q){P.cred=(P.cred||[]).filter(x=>x!==i);save();upd();return;}loan(i,c);});act.append(c);return;}
       if(!q){const c=el('button','btn secondary','В корзину');c.addEventListener('click',()=>put(i,1));act.append(c);return;}
@@ -1043,7 +1054,7 @@ function shopStep(box,s){
     w.querySelector('b').textContent=o.n;SHOP.art(w.querySelector('canvas').getContext('2d'),0,0,360,i);const dl=w.querySelector('dl');[['Сумма',rub(o.p)],['Платёж',null],['Последний платёж',null],['Ставка','ключевая плюс совесть']].forEach(([a,b],n)=>{const d=el('dd');if(n===1)d.append(el('span','','одна выплата в год'));else if(n===2)d.append(document.createTextNode(String(loanYear(o.p))),' ',el('span','','год'));else d.textContent=b;dl.append(el('dt','',a),d);});
     const pv=document.documentElement.style.overflow,close=()=>{w.remove();document.documentElement.style.overflow=pv;document.removeEventListener('keydown',esc);try{from.focus({preventScroll:true});}catch(e){}},esc=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',esc);
     w.querySelector('.psheet-bg').onclick=w.querySelector('.x').onclick=w.querySelector('.secondary').onclick=close;w.querySelector('.primary').onclick=()=>{P.cred=(P.cred||[]).concat(i);save();close();upd();toast('Поздравляем. Правнуки уже в курсе.');};document.documentElement.style.overflow='hidden';document.body.append(w);w.querySelector('.primary').focus({preventScroll:true});};
-  SHOP.TABS.forEach(([n,,t],i)=>{const b=el('button','ptab');b.setAttribute('role','tab');b.append(el('span','',n),el('em','',String(t==null?G.length:G.filter(o=>o.t===t).length)));b.addEventListener('click',()=>{STAB=i;fill();});tabs.append(b);});
+  SHOP.TABS.forEach(([n,,t],i)=>{const b=el('button','ptab');b.setAttribute('role','tab');b.append(el('span','',n),el('em','',String(t==null?G.length:G.filter(o=>o.t===t).length)));b.addEventListener('click',()=>{STAB=i;SOPEN=0;fill();});tabs.append(b);});
   fill();wrap.append(small());
 }
 /* пока товары в нижней части экрана, «Занять очередь» и «К стене» не закрывают кнопки карточек */

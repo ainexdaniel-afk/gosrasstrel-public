@@ -1319,6 +1319,10 @@ html.magic .gdn-btn b,html.magic .gdn-btn .gdn-go{color:#c8102e}
 .shop-strip .ss-t{flex:1 1 260px;min-width:0}.shop-strip .shop-bar{margin-top:8px;background:#ffffffa6}.shop-strip .shop-bar i{background:#0a7d5c}#prepPayTop{margin:0 0 14px}
 .shop-tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.shop-tool .psearch{flex:1 1 230px;margin:0;max-width:none}.shop-tool .btn{padding:11px 14px;line-height:1.2}.shop-sort.on{background:var(--navy);color:#fff}.shop-lucky{background:#ffd23f;color:#3a2300;box-shadow:none}.shop-lucky:hover{background:#f5c320}
 .shop .ptabs.dim{opacity:.5}.shop-none{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+/* витрина свёрнута: под сеткой счётчик и кнопки «Показать ещё», «Показать все», «Свернуть» */
+.shop-more{display:flex;flex-direction:column;align-items:center;gap:10px;padding:2px 0;text-align:center}.shop-more[hidden]{display:none}.shop-more-n{font-size:13.5px;font-weight:700;color:var(--muted)}
+.shop-more-b{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}.shop-more-b .btn{padding:12px 22px;line-height:1.2}
+@media (max-width:560px){.shop-more-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%}.shop-more-b .btn{padding:12px 8px;font-size:14.5px;white-space:normal}.shop-more-b .btn:only-child{grid-column:1/-1}}
 .good{content-visibility:auto;contain-intrinsic-size:auto 430px}
 .shop-cart.hit{animation:shopHit .5s}@keyframes shopHit{40%{transform:scale(1.03);background:#1f8f56}}
 .lw-seg{grid-template-columns:repeat(4,auto)}.lw-seg button{padding:10px 6px;font-size:14px;line-height:1.15}
