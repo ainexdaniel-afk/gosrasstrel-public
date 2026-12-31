@@ -27,12 +27,15 @@ function style(){if(css)return;css=true;const s=document.createElement('style');
  '.grm-bar b:before{content:"";display:inline-block;width:8px;height:12px;margin-right:8px;vertical-align:-1px;background:radial-gradient(circle,#ffe3b8 1.3px,transparent 1.6px) 0 0/4px 4px}'+
  '.grm-bar button{appearance:none;border:0;cursor:pointer;min-width:32px;height:28px;padding:0 8px;border-radius:8px;background:#ffffff1f;color:#fff;font:800 14px/1 GRInter,Inter,Arial,sans-serif}'+
  '.grm-bar button.r{background:#ffd59a;color:#4a0f1c;font-size:12.5px}'+
+ '.grm-bar button.f{display:grid;place-items:center;padding:0}'+
+ '.grm-on:fullscreen{left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0!important;box-shadow:none!important;background:#000!important}'+
+ '.grm-on:fullscreen iframe{top:0!important;height:100%!important}.grm-on:fullscreen .grm-bar,.grm-on:fullscreen .grm-grab,.grm-on:fullscreen .grm-rz{display:none!important}'+
  '.grm-ph.on+p{display:none}.grm-on~.wv-n{display:none}.grm-ph,.grm-ph.on{display:none!important}.grm-ph.on{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:880px;padding:12px 14px;border-radius:12px;background:#ffffff12;color:#ffe3b8;font:600 13.5px/1.35 GRInter,Inter,Arial,sans-serif}'+
  '.grm-ph button{appearance:none;border:0;cursor:pointer;flex:none;padding:9px 12px;border-radius:10px;background:#ffd59a;color:#4a0f1c;font:800 13px/1 GRInter,Inter,Arial,sans-serif}'+
  '@media (prefers-reduced-motion:no-preference){.grm-on{transition:width .18s,height .18s}}';
  document.head.appendChild(s);}
 const vw=()=>document.documentElement.clientWidth||innerWidth,vh=()=>innerHeight;
-const MINW=180,maxW=()=>Math.max(MINW,Math.min(vw()-12,(vh()-48)*16/9));
+const FS=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen),MINW=180,maxW=()=>Math.max(MINW,Math.min(vw()-12,(vh()-48)*16/9));
 function defW(){const w=vw();return w<600?Math.round(w*.66):440;}
 function attach(box,after,opt){opt=opt||{};
  if(!box||box.dataset.grm)return;box.dataset.grm='1';style();
@@ -40,6 +43,7 @@ function attach(box,after,opt){opt=opt||{};
  bar.innerHTML='<b title="'+tx('Тяните, чтобы двигать','Drag to move')+'">'+tx('Мирные огоньки','Peaceful Lights')+'</b>'+
   '<button type="button" data-a="m" aria-label="'+tx('Меньше','Smaller')+'">−</button><button type="button" data-a="p" aria-label="'+tx('Больше','Bigger')+'">+</button>'+
   (opt.wall?'<a class="w" href="'+opt.wall+'" title="'+tx('Продолжить смотреть на Стене, там чат','Keep watching on the Wall, with chat')+'">'+tx('На Стену','Wall')+'</a>':'')+
+  (opt.full&&FS?'<button type="button" class="f" data-a="f" aria-label="'+tx('На весь экран','Full screen')+'" title="'+tx('На весь экран','Full screen')+'"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>':'')+
   '<button type="button" class="r" data-a="x">'+tx('Вернуть','Dock')+'</button>';
  box.appendChild(bar);
  const rz=document.createElement('div');rz.className='grm-rz';rz.title=tx('Потяните, чтобы изменить размер','Drag to resize');box.appendChild(rz);
@@ -54,12 +58,15 @@ function attach(box,after,opt){opt=opt||{};
   box.style.setProperty('--grm-w',w+'px');box.style.setProperty('--grm-x',x+'px');box.style.setProperty('--grm-y',y+'px');}
  function save(){try{sessionStorage.setItem(KEY,JSON.stringify({x:x/vw(),y:y/vh(),w:W/vw()}));}catch(e){}}
  function on(){if(!has())return;let p=null;try{p=JSON.parse(sessionStorage.getItem(KEY));}catch(e){}
-  if(p&&typeof p.x==='number'&&p.w){W=p.w*vw();x=p.x*vw();y=p.y*vh();}else{W=defW();x=vw()-W-10;y=Math.min(84,vh()*.12);}
+  if(p&&typeof p.x==='number'&&p.w){W=p.w*vw();x=p.x*vw();y=p.y*vh();}else{W=defW();x=vw()-W-10;y=Math.min(84,vh()*.12);if(opt.place){const q=opt.place(W);if(q){x=q.x;y=q.y;}}}
   box.classList.add('grm-on');lift(true);clamp();go.hidden=true;ph.classList.add('on');try{window.gtag&&gtag('event','efir_mini',{on:1});}catch(e){}}
  function lift(up){if(up){lifted=[];for(let el=box.parentElement;el&&el!==document.body;el=el.parentElement){const c=getComputedStyle(el);if(c.position!=='static'&&c.zIndex!=='auto'){lifted.push([el,el.style.zIndex]);el.style.zIndex='2147481999';}}}else{lifted.forEach(([el,z])=>el.style.zIndex=z);lifted=[];}}
+ // «На весь экран» (по слову автора 31.12): во весь экран разворачивается само окно с видео, Esc возвращает мини-окно
+ function full(){const f=box.requestFullscreen||box.webkitRequestFullscreen;if(f){try{const r=f.call(box);r&&r.catch&&r.catch(()=>{});}catch(e){}try{window.gtag&&gtag('event','efir_full');}catch(e){}}}
  function off(){lift(false);box.classList.remove('grm-on','grm-drag','grm-free');go.hidden=false;ph.classList.remove('on');}
  go.addEventListener('click',on);ph.querySelector('button').addEventListener('click',()=>{off();box.scrollIntoView({block:'nearest',behavior:'smooth'});});
  bar.addEventListener('click',e=>{const a=e.target.closest('button');if(!a)return;e.stopPropagation();
+  if(a.dataset.a==='f'){full();return;}
   if(a.dataset.a==='x')off();else{const r=x+W;W=W*(a.dataset.a==='p'?1.25:.8);const o=W;clamp();x=r-W;clamp();save();}});
  // жесты: один палец или мышь двигают окно, два пальца меняют размер, касание без движения
  // на пару секунд открывает кнопки самого YouTube (через слой поверх видео их не нажать)

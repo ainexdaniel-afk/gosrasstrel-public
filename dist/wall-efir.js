@@ -46,6 +46,7 @@ function css(){
       '.app.wv-on{grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"bar bar" "pt pt" "wv tray" "vws tray" "feed tray" "dock tray"}'+
       '.wv{grid-area:wv;min-width:0}.wv-s{height:52px;padding:0 var(--gap,20px)}.wv-tv{width:34px;height:34px}.wv-t>b{font-size:15px}.wv-t small{font-size:12.5px}'+
       /* без чёрных полей по бокам: вокруг видео видна Стена, само видео с закруглёнными углами и не выше трети экрана */
+      '.wv-p:has(>.grm-on){padding:0}'+
       '.wv{background:none;border-bottom:0}.wv-s{background:linear-gradient(90deg,#4a1430 0%,#2a0d26 55%,#170a28 100%);border-bottom:1px solid #ffd59a40}'+
       '.wv-p{background:transparent;padding:10px var(--gap,20px) 0}'+
       '.wv-v{width:min(100%,calc(var(--vh,100dvh) * .32 * 16 / 9));border-radius:14px;overflow:hidden;box-shadow:0 10px 28px #0009}'+
@@ -70,10 +71,17 @@ function build(ph){
     '<button class="wv-b" id="wvBtn" type="button" aria-expanded="'+open+'" aria-controls="wvP">'+(open?'Свернуть':'Смотреть')+'</button></div>'+
     '<div class="wv-p" id="wvP"'+(open?'':' hidden')+'><div class="wv-v" id="wvV"></div><p class="wv-n" id="wvN"></p></div>';
   $('wvBtn').addEventListener('click',()=>toggle(!open));
-  window.GRMini&&GRMini.attach($('wvV'),null,{goBefore:$('wvBtn'),compact:true});
+  window.GRMini&&GRMini.attach($('wvV'),null,{goBefore:$('wvBtn'),compact:true,full:true,place:W=>{const f=box&&box.querySelector('.wv-s'),r=f&&f.getBoundingClientRect();return r&&r.width?{x:r.right-W-16,y:r.bottom+12}:null;}});
   shownPh=ph;playing='';
-  if(open)load();
+  if(open){load();mini();}
   count();
+}
+// на компьютере (31.12, по слову автора) видео сразу открывается в мини-окне поверх ленты: его можно двигать, менять размер и развернуть на весь экран, а чат не закрыт
+const DESK=matchMedia('(min-width:900px) and (min-height:481px)');
+function mini(){
+  if(!DESK.matches)return;
+  const v=$('wvV'),g=box&&box.querySelector('.grm-go');
+  if(v&&g&&v.firstChild&&!v.classList.contains('grm-on'))g.click();
 }
 function load(){
   const v=E.video(),vb=$('wvV');if(!vb)return;
@@ -85,7 +93,7 @@ function toggle(on){
   open=on;box.classList.toggle('on',on);
   const b=$('wvBtn');b.textContent=on?'Свернуть':'Смотреть';b.setAttribute('aria-expanded',on);
   $('wvP').hidden=!on;
-  if(on){load();try{window.gtag&&gtag('event','efir_play',{video:E.video().live?'stream':'trailer',place:'wall'});}catch(e){}}
+  if(on){load();mini();try{window.gtag&&gtag('event','efir_play',{video:E.video().live?'stream':'trailer',place:'wall'});}catch(e){}}
   else{$('wvV').innerHTML='';playing='';}
 }
 function count(){
