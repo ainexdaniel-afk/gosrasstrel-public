@@ -1,6 +1,8 @@
 /* Госрасстрел — плашка эфира «Мирных огоньков» (31.12, по слову автора сайта: начало в 15:00 МСК, ссылка «как смотреть» от него же).
    До 15:00 МСК плашка считает время до трансляции, с 15:00 МСК 31.12 до 10:00 МСК 1.01 говорит, что эфир идёт.
-   На тесте время можно перемотать ?gt=2026-12-31T15:05 (МСК), ?efir=1 показывает плашку всегда. */
+   На тесте время можно перемотать ?gt=2026-12-31T15:05 (МСК), ?efir=1 показывает плашку всегда, ?yt=ID ставит в плеер любое видео.
+   Плеер YouTube прямо на сайте (по слову автора сайта 31.12): грузится только после нажатия «Смотреть здесь»,
+   играет официальное видео с канала «Мирных огоньков». Пока трансляций нет, в плеере трейлер. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -9,12 +11,24 @@ const EFIR_FROM=Date.UTC(2026,11,31,12,0);      // 31.12, 15:00 МСК
 const EFIR_TO=Date.UTC(2027,0,1,7,0);           // 1.01, 10:00 МСК: в последних часовых поясах 23:00 наступает поздно
 const EFIR_URL='https://ogonki.tv/play#how';     // прислал автор сайта 31.12
 const CHANNEL='https://www.youtube.com/@mirnie_ogonki';
+const TRAILER='JnJQdaJpW5o';                     // официальный трейлер «Мирных огоньков 2027» с их канала
+/* Трансляции по часовым поясам: когда канал их выложит, сюда добавляется {from:время UTC, id:'…'}; играет последняя начавшаяся. */
+const STREAMS=[];
+const CH_ID='UCfZSOqzVyUL0wAI607EZ0Bw';            // канал @mirnie_ogonki: во время эфира плеер сам берёт то, что сейчас идёт на канале
+const vidOk=v=>/^[\w-]{11}$/.test(v||'');
 let OFF=0;{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(new URLSearchParams(location.search).get('gt')||'');if(TEST&&m)OFF=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]-3,+m[5])-Date.now();}
 const now=()=>Date.now()+OFF;
 const en=()=>document.documentElement.lang==='en';
 const tx=(ru,e)=>en()?e:ru;
 const p2=n=>(n<10?'0':'')+n;
 /* soon: ещё не началось, live: идёт, '': не показываем */
+function video(){
+  const q=new URLSearchParams(location.search).get('yt');if(TEST&&vidOk(q))return {id:q,live:true};
+  let pick=null;const t=now();STREAMS.forEach(x=>{if(x.from<=t&&vidOk(x.id))pick=x;});
+  if(pick)return {id:pick.id,live:true};
+  if(phase()==='live')return {id:'live',src:'live_stream?channel='+CH_ID+'&',live:true};
+  return {id:TRAILER,live:false};
+}
 function phase(){const t=now();if(t>=EFIR_TO)return TEST&&/[?&]efir=1/.test(location.search)?'live':'';return t>=EFIR_FROM?'live':'soon';}
 
 /* обложка: свой рисунок, телевизор с гирляндой, без чужих логотипов */
@@ -39,13 +53,13 @@ function texts(ph){
     h:tx('«Мирные огоньки 2027» · новогодний концерт','Peaceful Lights 2027 · New Year concert'),
     cd:tx('Трансляция начнётся через','The broadcast starts in'),
     sub:tx('31 декабря в 15:00 МСК. Дальше концерт идёт в каждом часовом поясе в 23:00 по местному времени, чтобы куранты пробили ровно в полночь.','December 31, 3 pm Moscow time. Then the concert airs in every time zone at 11 pm local time, so the chimes strike right at midnight.'),
-    a1:tx('Как смотреть','How to watch'),a2:'YouTube'
+    a0:tx('Смотреть здесь','Watch here'),a1:tx('Как смотреть','How to watch'),a2:'YouTube'
   }:{
     pill:tx('Эфир','Live'),
     h:tx('«Мирные огоньки 2027» · новогодний концерт','Peaceful Lights 2027 · New Year concert'),
     cd:'',
     sub:tx('Трансляция уже идёт. В каждом часовом поясе концерт начинается в 23:00 по местному времени. Очередь смотрит вместе.','The broadcast is on. In every time zone the concert starts at 11 pm local time. The whole queue is watching.'),
-    a1:tx('Смотреть','Watch'),a2:'YouTube'
+    a0:tx('Смотреть здесь','Watch here'),a1:tx('Как смотреть','How to watch'),a2:'YouTube'
   };
 }
 
@@ -68,8 +82,13 @@ function css(){
     '.efir-cd time em{font-style:normal;background:#ffffff1f;border:1px solid #ffd59a55;border-radius:8px;padding:6px 7px;min-width:2.1em;text-align:center}.efir-cd time u{text-decoration:none;opacity:.6;align-self:center}'+
     '.efir-s{display:block;font:500 13.5px/1.4 GRInter,Inter,Arial,sans-serif;color:#f3d6dc;margin-top:2px}'+
     '.efir-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.efir-b a{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;font:800 14px/1 GRInter,Inter,Arial,sans-serif;text-decoration:none;white-space:nowrap}'+
-    '.efir-b a.p{background:#ffd59a;color:#4a0f1c}.efir-b a.s{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff77}'+
-    '@media (max-width:560px){.efir .wrap{align-items:flex-start;gap:12px}.efir-cv{width:84px;height:84px;margin-top:2px}.efir-m b.efir-h{font-size:17px}.efir-cd time{font-size:20px}.efir-b a{flex:1 1 0;padding:11px 10px}}'+
+    '.efir-b button{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border-radius:12px;font:800 14px/1 GRInter,Inter,Arial,sans-serif;white-space:nowrap;background:#ffd59a;color:#4a0f1c}.efir-b button:before{content:"";width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent currentColor}.efir-b button[aria-expanded=true]:before{width:10px;height:12px;border:0;background:linear-gradient(90deg,currentColor 35%,transparent 35% 65%,currentColor 65%)}'+
+    '.efir-b a.p{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 2px #ffd59a88}.efir-b a.s{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff77}'+
+    '.efir-pl{position:relative;margin-top:14px}.efir-pl[hidden]{display:none}'+
+    '.efir-v{position:relative;width:100%;max-width:880px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #ffd59a55,0 12px 32px #0008}'+
+    '.efir-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'+
+    '.efir-n{display:block;margin-top:8px;font:500 12.5px/1.4 GRInter,Inter,Arial,sans-serif;color:#f3d6dcd0;max-width:880px}.efir-n a{color:#ffd59a}'+
+    '@media (max-width:560px){.efir .wrap{align-items:flex-start;gap:12px}.efir-cv{width:84px;height:84px;margin-top:2px}.efir-m b.efir-h{font-size:17px}.efir-cd time{font-size:20px}.efir-b button{flex:1 1 100%}.efir-b a{flex:1 1 0;padding:11px 10px}.efir-v{border-radius:10px}}'+
     '@media (max-width:360px){.efir-cv{width:60px;height:60px}.efir-cd time em{padding:5px 5px}.efir-b{flex-direction:column}}'+
     '@media (prefers-reduced-motion:reduce){.efir-dot i,.efir-bulbs circle{animation:none}}';
   document.head.appendChild(st);
@@ -85,9 +104,28 @@ function build(b,ph){
     '<b class="efir-h">'+t.h+'</b>'+
     (ph==='soon'?'<div class="efir-cd"><span>'+t.cd+'</span><time id="efirCd" datetime="2026-12-31T12:00:00Z"></time></div>':'')+
     '<span class="efir-s">'+t.sub+'</span>'+
-    '<div class="efir-b"><a class="p" target="_blank" rel="noopener" href="'+EFIR_URL+'">'+t.a1+'</a><a class="s" target="_blank" rel="noopener" href="'+CHANNEL+'">'+t.a2+'</a></div>'+
-  '</div></div>';
+    '<div class="efir-b"><button type="button" id="efirPlay" aria-expanded="false" aria-controls="efirPl">'+t.a0+'</button><a class="p" target="_blank" rel="noopener" href="'+EFIR_URL+'">'+t.a1+'</a><a class="s" target="_blank" rel="noopener" href="'+CHANNEL+'">'+t.a2+'</a></div>'+
+  '</div></div><div class="wrap efir-pl" id="efirPl" hidden><div style="flex:1;min-width:0"><div class="efir-v" id="efirV"></div><span class="efir-n" id="efirN"></span></div></div>';
+  $('efirPlay').addEventListener('click',toggle);
   shown=ph+(en()?'en':'ru');
+}
+let playing='';
+function note(v){
+  return v.live?tx('Трансляция идёт с YouTube-канала «Мирных огоньков». Если плеер пишет, что видео недоступно, эфир для следующего часового пояса ещё не начался или YouTube у вас не открывается: тогда помогут «Как смотреть» и кнопка YouTube.','The stream comes from the Peaceful Lights YouTube channel. If the player says the video is unavailable, the next time zone has not started yet or YouTube does not open for you: try “How to watch” or the YouTube button.')
+    :tx('Пока здесь трейлер. Трансляция появится в этом окне, когда канал «Мирных огоньков» её запустит. Видео идёт с YouTube.','For now this is the trailer. The stream will appear here once the Peaceful Lights channel starts it. The video comes from YouTube.');
+}
+function load(){
+  const v=video(),box=$('efirV');if(!box)return;
+  if(playing===v.id&&box.firstChild)return;playing=v.id;
+  box.innerHTML='<iframe src="https://www.youtube.com/embed/'+(v.src||v.id+'?')+'autoplay=1&rel=0&playsinline=1&origin='+encodeURIComponent(location.origin)+'" title="'+tx('«Мирные огоньки 2027»','Peaceful Lights 2027')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  $('efirN').textContent=note(v);
+  try{window.gtag&&gtag('event','efir_play',{video:v.live?'stream':'trailer'});}catch(e){}
+}
+function toggle(){
+  const pl=$('efirPl'),bt=$('efirPlay');if(!pl||!bt)return;
+  const open=pl.hidden;pl.hidden=!open;bt.setAttribute('aria-expanded',open?'true':'false');
+  bt.textContent=open?tx('Свернуть плеер','Hide player'):texts(phase()).a0;
+  if(open){load();pl.scrollIntoView({block:'nearest',behavior:'smooth'});}else{$('efirV').innerHTML='';playing='';}
 }
 function count(){
   const c=$('efirCd');if(!c)return;
@@ -105,7 +143,8 @@ function efir(){
     const jb=$('janBox'),hero=document.querySelector('.hero');const at=jb||hero;
     if(at&&at.parentNode)at.parentNode.insertBefore(b,at);else document.body.prepend(b);
   }
-  if(shown!==ph+(en()?'en':'ru'))build(b,ph);
+  if(shown!==ph+(en()?'en':'ru')){const wasOpen=!!($('efirPl')&&!$('efirPl').hidden);build(b,ph);playing='';if(wasOpen)toggle();}
+  else if($('efirPl')&&!$('efirPl').hidden){const v=video();if(v.id!==playing)load();}
   b.hidden=false;
   if(ph==='soon'){count();if(!tick)tick=setInterval(()=>{if(phase()!=='soon'){efir();return;}if(!document.hidden)count();},1000);}
   else if(tick){clearInterval(tick);tick=0;}

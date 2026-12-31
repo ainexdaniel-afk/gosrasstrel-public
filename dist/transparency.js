@@ -33,7 +33,7 @@ var T={
  i1:'<b>Our database: no.</b> We never write the address itself. To stop cheating we store a code computed from the address with a secret. The secret changes every day and the old one is erased; after that the code can\u2019t be turned back into an address. The exception is old candle and form codes from «Memory» made before the morning of 29 December 2026: they had no secret and are still in the database for now.',
  i2:'<b>Google: yes.</b> The site is on its hosting, so requests reach Google first. Under <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Google\u2019s rules</a> the hosting keeps request addresses for a few months. We can\u2019t switch that off.',
  i3:'<b>Server log: no address.</b> Google records the time of the request, the page address, the phone model and the browser. The site\u2019s author can see the log; it is kept for 30 days.',
- i4:'<b>Other sites: yes, as with any visit to them.</b> Some photos in «Memory» load from Wikimedia, music loads from YouTube once you press «Listen», and the file check button below contacts GitHub.',
+ i4:'<b>Other sites: yes, as with any visit to them.</b> Some photos in «Memory» load from Wikimedia, music and the Peaceful Lights concert load from YouTube once you press «Listen» or «Watch here», and the file check button below contacts GitHub.',
  i5:'If nobody at all should see your address, use a VPN or Tor.',
  gh:'What Google Analytics collects',
  g1:'Since December 26, 2026, visits are counted by Google Analytics 4, property ID <code>G-XMKFK0GZH5</code>. Yandex Metrica is no longer on the site.',
