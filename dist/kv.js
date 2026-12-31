@@ -81,7 +81,7 @@ function build(b,ph){
     '<p class="kv-t">'+tx('Мирно и по местным правилам. Снимайте и выкладывайте, покажем, что мы единым фронтом.','Peacefully and by local rules. Film it and post it, let\'s show we stand as one.')+'</p>'+
     '<p class="kv-q">'+tx('Кто с нами?','Who\'s with us?')+'</p>'+
     '<div class="kv-b"><button type="button" class="k1" id="kvShare">🙋 '+tx('Я с вами! Позвать друзей','I\'m in! Invite friends')+'</button>'+
-    (window.GRIntro?'<button type="button" class="k2" id="kvRol">▶ '+tx('Ролик','Video')+'</button>':'')+
+    (window.GRIntro?'<button type="button" class="k2" id="kvRol">▶ '+tx('Поздравление','Greeting')+'</button>':'')+
     '<a class="k2" href="kv/afisha.jpg" download="kontrolnyj-vystrel.jpg">⬇ '+tx('Скачать афишу','Download poster')+'</a></div>'+
     '<span class="kv-ok" id="kvOk" aria-live="polite"></span>'+
     '<p class="kv-f">'+tx('Мирный флешмоб. Сатирический проект. Не госуслуга.','A peaceful flash mob. A satirical project. Not a government service.')+'</p>'+
@@ -106,7 +106,7 @@ function share(){
 }
 function place(b){
   const eb=$('efirBar');
-  if(eb&&!eb.hidden&&eb.parentNode){if(eb.nextSibling!==b)eb.parentNode.insertBefore(b,eb.nextSibling);return;}
+  if(eb&&!eb.hidden&&eb.parentNode){if(eb.nextElementSibling!==b)eb.after(b);return;}
   if(b.parentNode)return;
   const jb=$('janBox'),hero=document.querySelector('.hero');const at=jb||hero;
   if(at&&at.parentNode)at.parentNode.insertBefore(b,at);else document.body.prepend(b);
@@ -126,5 +126,5 @@ window.GRKv={phase,now};
 function start(){run();tick=setInterval(()=>{if(!document.hidden)run();},20000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)run();});
   new MutationObserver(()=>{if(shown&&shown.slice(-2)!==(en()?'en':'ru'))run();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,50));else setTimeout(start,50);
+if($('kvBox'))start();else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,50));else setTimeout(start,50);
 })();

@@ -39,7 +39,13 @@ function css(){
   '#grIntro .gi-end .g3{background:#ffffff1f;color:#fff}'+
   '#grIntro .gi-end .g4{background:none;color:#cdb9f5;min-height:36px;font-weight:700;text-decoration:underline}'+
   '#grIntro .gi-end small{display:block;font-weight:600;font-size:12px;opacity:.8}'+
-  '@media (prefers-reduced-motion:reduce){#grIntro,#grIntro .gi-hot,#grIntro .gi-end{animation:none}}';
+  '#grIntro .gi-go{position:absolute;inset:0;border:0;margin:0;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;background:radial-gradient(circle,#0b061899 0,#0b0618d9 70%);color:#fff;text-align:center;font-family:GRInter,Inter,Arial,sans-serif}'+
+  '#grIntro .gi-go .gi-pl{display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:#ffd59a;color:#3a0d18;font-size:40px;line-height:1;padding-left:8px;box-sizing:border-box;box-shadow:0 0 0 10px #ffd59a44,0 10px 30px #0008;animation:giPulse2 1.2s ease-in-out infinite alternate}'+
+  '@keyframes giPulse2{from{transform:scale(1)}to{transform:scale(1.08)}}'+
+  '#grIntro .gi-go b{font:900 22px/1.2 GRInter,Inter,Arial,sans-serif;color:#ffd59a;text-shadow:0 2px 8px #000a}'+
+  '#grIntro .gi-go small{font:600 14px/1.3 GRInter,Inter,Arial,sans-serif;color:#efe4ff}'+
+  '#grIntro .gi-go:focus-visible{outline:3px solid #fff;outline-offset:-6px}'+
+  '@media (prefers-reduced-motion:reduce){#grIntro,#grIntro .gi-hot,#grIntro .gi-end,#grIntro .gi-go .gi-pl{animation:none}}';
   document.head.appendChild(s);
 }
 function fit(){
@@ -68,6 +74,14 @@ function go(k){
   track('intro_kv');close();
   const b=document.getElementById('kvBox');if(b){b.hidden=false;setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'start'}),60);}
 }
+/* браузеры не дают звук до первого нажатия: вместо немого ролика показываем обложку, одно нажатие запускает со звуком */
+function cover(){
+  const st=box.querySelector('.gi-st');if(st.querySelector('.gi-go'))return;
+  const c=document.createElement('button');c.type='button';c.className='gi-go';
+  c.innerHTML='<span class="gi-pl" aria-hidden="true">▶</span><b>'+tx('Смотреть со звуком','Watch with sound')+'</b><small>'+tx('Новогодний ролик Госрасстрела, 25 секунд','Gosrasstrel New Year video, 25 seconds')+'</small>';
+  c.addEventListener('click',()=>{vid.muted=false;vid.play().then(()=>{c.remove();track('intro_tap_sound');}).catch(()=>{vid.muted=true;vid.play().catch(()=>{});c.remove();box.querySelector('.gi-snd').hidden=false;});});
+  st.appendChild(c);setTimeout(()=>c.focus({preventScroll:true}),30);
+}
 function end(){
   const e=box.querySelector('.gi-end');if(!e.hidden)return;
   box.querySelector('.gi-tip').hidden=true;box.querySelector('.gi-hot').hidden=true;box.querySelector('.gi-snd').hidden=true;
@@ -90,6 +104,7 @@ function key(ev){if(ev.key==='Escape')close();}
 function close(){
   if(!box)return;try{vid.pause();}catch(e){}
   box.remove();box=null;vid=null;seg=null;
+  try{againBtn();}catch(e){}
   document.documentElement.style.overflow='';
   removeEventListener('resize',fit);removeEventListener('keydown',key);
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true});}catch(e){}
@@ -121,12 +136,35 @@ function open(why){
   const T=+qs.get('introt');
   if(T&&/gosrasstrel-test|localhost/.test(location.hostname)){vid.muted=true;vid.addEventListener('playing',()=>{vid.pause();vid.currentTime=T;setTimeout(tick,120);},{once:true});vid.play().catch(()=>{});} // тест: кадр на секунде T, на паузе
   else{vid.muted=false;
-  vid.play().catch(()=>{if(!vid)return;vid.muted=true;snd.hidden=false;vid.play().catch(()=>{snd.hidden=false;});});}
+  vid.play().catch(()=>{if(!vid)return;cover();});}
   (function loop(){if(!vid)return;tick();requestAnimationFrame(loop);})();
   setTimeout(()=>{const x=box&&box.querySelector('.gi-x');x&&x.focus({preventScroll:true});},30);
   track('intro_open_'+why);
 }
 window.GRIntro={open:()=>open('button')};
+/* кнопка над эфиром: посмотреть поздравление ещё раз (просьба автора сайта 31.12) */
+function againBtn(){
+  if(Date.now()>=UNTIL+3600e3){const o=document.getElementById('grAgain');if(o)o.hidden=true;return;}
+  let b=document.getElementById('grAgain');
+  if(!b||!b.dataset.ok){
+    css();
+    const st=document.createElement('style');st.textContent=
+      '#grAgain{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 24px);max-width:1180px;box-sizing:border-box;margin:10px auto 0;min-height:48px;padding:10px 16px;border:0;border-radius:14px;cursor:pointer;'+
+      'background:linear-gradient(90deg,#ffd59a,#ffb36b);color:#3a0d18;font:800 15px/1.2 GRInter,Inter,Arial,sans-serif;box-shadow:0 6px 18px #ff8a3d40}'+
+      '#grAgain i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#3a0d18;color:#ffd59a;font-size:13px;padding-left:2px;box-sizing:border-box;flex:none}'+
+      '#grAgain:focus-visible{outline:3px solid #3a0d18;outline-offset:2px}';
+    document.head.appendChild(st);
+    if(!b){b=document.createElement('button');b.type='button';b.id='grAgain';b.setAttribute('data-noi18n','');}
+    b.dataset.ok='1';b.hidden=false;
+    b.addEventListener('click',()=>{track('intro_again_btn');open('again_btn');});
+  }
+  let seen=false;try{seen=!!localStorage.getItem(KEY);}catch(e){}
+  b.innerHTML='<i aria-hidden="true">▶</i><span>'+(seen?tx('Посмотреть новогоднее поздравление ещё раз','Watch the New Year greeting again'):tx('Новогоднее поздравление Госрасстрела','Gosrasstrel New Year greeting'))+'</span>';
+  const eb=document.getElementById('efirBar'),at=(eb&&eb.parentNode)?eb:(document.getElementById('janBox')||document.querySelector('.hero'));
+  if(at&&at.parentNode&&at.previousElementSibling!==b)at.before(b);
+}
+if(document.getElementById('grAgain'))againBtn();else setTimeout(againBtn,500);setTimeout(againBtn,2500);
+new MutationObserver(()=>{if(document.getElementById('grAgain'))againBtn();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 function auto(){
   if(qs.has('intro')){open('test');return;}
   if(Date.now()>=UNTIL)return;

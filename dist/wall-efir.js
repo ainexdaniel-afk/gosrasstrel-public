@@ -109,5 +109,5 @@ function start(){
   run();setInterval(run,15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)run();});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+if(document.readyState==='loading'&&!($('app')&&$('ptTop')))document.addEventListener('DOMContentLoaded',start);else start(); // строим сразу под рекламной строкой, чтобы лента не прыгала
 })();

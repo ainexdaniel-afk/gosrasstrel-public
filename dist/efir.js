@@ -157,5 +157,5 @@ window.GREfir={phase,video,note,now,tx,COVER,EFIR_FROM,EFIR_URL,CHANNEL};
 if(API_ONLY)return;
 function start(){efir();setInterval(efir,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)efir();});
   new MutationObserver(()=>{if(shown&&shown.slice(-2)!==(en()?'en':'ru'))efir();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+if(document.readyState==='loading'&&!$('efirBar'))document.addEventListener('DOMContentLoaded',start);else start(); // на главной место под плашку есть в разметке: строим сразу, без скачка страницы
 })();
