@@ -109,7 +109,7 @@ function build(b,ph){
     '<div class="efir-b"><button type="button" id="efirPlay" aria-expanded="false" aria-controls="efirPl">'+t.a0+'</button><a class="w" href="wall.html#efir">'+t.a3+'</a><a class="p" target="_blank" rel="noopener" href="'+EFIR_URL+'">'+t.a1+'</a><a class="s" target="_blank" rel="noopener" href="'+CHANNEL+'">'+t.a2+'</a></div>'+
   '</div></div><div class="wrap efir-pl" id="efirPl" hidden><div style="flex:1;min-width:0"><div class="efir-v" id="efirV"></div><span class="efir-n" id="efirN"></span></div></div>';
   $('efirPlay').addEventListener('click',toggle);
-  window.GRMini&&GRMini.attach($('efirV'),$('efirN'));
+  window.GRMini&&GRMini.attach($('efirV'),$('efirN'),{wall:'wall.html#efir'});
   shown=ph+(en()?'en':'ru');
 }
 let playing='';
