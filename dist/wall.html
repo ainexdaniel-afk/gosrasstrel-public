@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="Стена">
 <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-display-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="wall.css?v=28">
+<link rel="stylesheet" href="wall.css?v=29">
 <script src="ga.js?v=3"></script>
 </head>
 <body>
@@ -32,9 +32,12 @@
   <header class="bar">
     <a class="back" href="./" aria-label="На главную Госрасстрела"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <div class="ttl"><h1>Стена госрасстрела</h1><p id="live"><i></i><span>Всем к&nbsp;стене!</span></p></div>
+    <button class="hb sd sd-l" id="sdL" type="button" aria-pressed="true" aria-label="Скрыть разделы" title="Скрыть разделы"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg><span>Разделы</span></button>
+    <button class="hb sd sd-r" id="sdR" type="button" aria-pressed="true" aria-label="Скрыть стикеры" title="Скрыть стикеры"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg><span>Стикеры</span></button>
     <button class="hb" id="rulesBtn" type="button" aria-label="Правила стены"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.2 2.7c-.9.4-1.2 1-1.2 2M12 17.5v.01"/><circle cx="12" cy="12" r="9.5"/></svg></button>
     <button class="hb" id="shareBtn" type="button" aria-label="Позвать к стене"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
   </header>
+  <script src="wall-side.js?v=1"></script>
   <aside class="pt" id="ptTop" aria-label="Партнёр Стены, реклама">
     <a class="pt-a" data-pt="site" href="https://opsvpn.com" target="_blank" rel="sponsored noopener"><img src="partners/ops-144.webp" alt="" width="28" height="28"><span class="pt-n">Ops<em>VPN</em></span><span class="pt-w">партнёр Стены</span><span class="pt-s">Всех к&nbsp;стене, а&nbsp;вас за&nbsp;стену</span><small>реклама</small></a>
     <a class="pt-b" data-pt="bot" href="https://t.me/opsvpnbot" target="_blank" rel="sponsored noopener">Бот</a>

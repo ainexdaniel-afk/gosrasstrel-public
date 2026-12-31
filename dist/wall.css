@@ -503,3 +503,22 @@ h1{margin:0;font:900 18px/1.1 GRDisplay,Arial Black,Arial,sans-serif;text-transf
 .wn-f .pri{width:100%;height:52px;border-radius:16px;background:var(--red);color:#fff;font-weight:700;font-size:16.5px}.wn-f .off{background:#e3e9f2;color:#66748a}.wn .wn-f p{font-size:12px;line-height:1.35;text-align:center;margin-top:7px}
 @media (max-height:560px){.wn-s button{height:62px}.wn-s svg{height:44px}.wn-s i{width:26px;height:26px;font-size:14px;margin:0}}
 @media (hover:hover){.wn-t button:not(.on):hover,.wn-c button:not(.on):hover,.wn-p button:not(.on):hover{background:#e3ebf6}.vh .wb-r:hover{background:#fff}}
+/* 31.12: кнопки в шапке скрывают левую и правую колонку на компьютере (wall-side.js) */
+.sd{display:none}
+@media (min-width:900px) and (min-height:481px){
+  .sd-r{display:flex;align-items:center;gap:7px;width:auto;padding:0 13px 0 11px;height:40px;border-radius:12px;background:#ffffff14;font:700 14px GRInter,Arial,sans-serif;color:#dbe6f7}
+  .sd svg{width:20px;height:20px;flex:none}.sd:hover{background:#ffffff26;color:#fff}
+  .sd[aria-pressed="false"]{background:#ffd23f;color:#12284a}.sd[aria-pressed="false"]:hover{background:#ffdc66}
+  .sd:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .sd-r{margin-right:4px}
+  .app.no-r{grid-template-columns:minmax(0,1fr) 0}
+  .app.no-r>.tray{display:none!important}
+}
+@media (min-width:1100px) and (min-height:481px){
+  .sd-l{display:flex;align-items:center;gap:7px;width:auto;padding:0 13px 0 11px;height:40px;border-radius:12px;background:#ffffff14;font:700 14px GRInter,Arial,sans-serif;color:#dbe6f7}
+  .app.no-l .lf{display:none!important}
+  .app{grid-template-columns:clamp(232px,18vw,330px) minmax(0,1fr) var(--r)}
+  .app.no-l{grid-template-columns:0 minmax(0,1fr) var(--r)}
+  .app.no-r{grid-template-columns:clamp(232px,18vw,330px) minmax(0,1fr) 0}
+  .app.no-l.no-r{grid-template-columns:0 minmax(0,1fr) 0}
+}
