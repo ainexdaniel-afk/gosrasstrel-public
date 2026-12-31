@@ -1,6 +1,6 @@
 /* Стена — время от времени всплывает напоминание о «Контрольном выстреле» (31.12, просьба автора сайта).
    Маленькая плашка над строкой ввода: ленту и плеер не закрывает надолго, сама прячется через 9 секунд, крестик закрывает сразу.
-   Первый раз через 40 секунд на Стене, потом раз в 5 минут, не больше 5 раз за заход. До 1 января 13:00 по времени посетителя.
+   Первый раз через 40 секунд: новогодний ролик (на ПК широкий, на телефоне вертикальный), потом акция, по очереди, не больше 6 раз за заход. До 1 января 13:00 по времени посетителя.
    Не показываем, пока открыт выбор стикеров или идёт набор. На тесте ?kvp=1 показывает через 3 секунды. */
 (function(){
 'use strict';
@@ -40,23 +40,31 @@ function pos(){
 }
 function hide(){if(!el)return;const e=el;el=null;clearTimeout(hideT);e.classList.remove('on');setTimeout(()=>e.remove(),320);removeEventListener('resize',pos);}
 function show(){
-  if(el||shown>=5||Date.now()>=END)return;
+  if(el||shown>=6||Date.now()>=END)return;
   if(busy()){setTimeout(show,20000);return;}
-  shown++;css();
   const now=Date.now()>=AT;
+  const live=!!document.querySelector('#wvV iframe');   // эфир открыт: ролик не предлагаем (два звука сразу), акцию открываем в новой вкладке
+  const vid=!now&&!live&&window.GRIntro&&!(shown%2);     // по очереди: новогодний ролик, потом «Контрольный выстрел»
+  shown++;css();
   el=document.createElement('div');el.className='wkv';el.setAttribute('role','status');el.setAttribute('data-noi18n','');
-  const live=!!document.querySelector('#wvV iframe');   // эфир открыт: акцию открываем в новой вкладке, чтобы видео не прервалось
-  el.innerHTML='<i aria-hidden="true">🎉</i><span><b>'+(now?tx('«Контрольный выстрел» сейчас!','«Control shot» is on now!'):tx('«Контрольный выстрел»','«Control shot»'))+'</b>'+
-    (now?tx('У вас 12:00: выходите с огнями, в воздух и без оружия','It is 12:00 where you are: lights up, into the air, no weapons')
-        :tx('1 января в 12:00 по своему времени. Мирно, в воздух и без оружия','January 1 at 12:00 your local time. Peacefully, into the air, no weapons'))+
-    '</span><a href="./#kvBox"'+(live?' target="_blank" rel="noopener"':'')+'>'+tx('Подробнее','Details')+'</a><button type="button" aria-label="'+tx('Закрыть','Close')+'">✕</button>';
+  if(vid){
+    el.innerHTML='<i aria-hidden="true">🎬</i><span><b>'+tx('Новогодний ролик Госрасстрела','Gosrasstrel New Year video')+'</b>'+
+      tx('25 секунд со звуком. С наступающим, очередь!','25 seconds with sound. Happy New Year, queue!')+
+      '</span><a href="#" role="button">▶ '+tx('Смотреть','Watch')+'</a><button type="button" aria-label="'+tx('Закрыть','Close')+'">✕</button>';
+  }else{
+    el.innerHTML='<i aria-hidden="true">🎉</i><span><b>'+(now?tx('«Контрольный выстрел» сейчас!','«Control shot» is on now!'):tx('«Контрольный выстрел»','«Control shot»'))+'</b>'+
+      (now?tx('У вас 12:00: выходите с огнями, в воздух и без оружия','It is 12:00 where you are: lights up, into the air, no weapons')
+          :tx('1 января в 12:00 по своему времени. Мирно, в воздух и без оружия','January 1 at 12:00 your local time. Peacefully, into the air, no weapons'))+
+      '</span><a href="./#kvBox"'+(live?' target="_blank" rel="noopener"':'')+'>'+tx('Подробнее','Details')+'</a><button type="button" aria-label="'+tx('Закрыть','Close')+'">✕</button>';
+  }
+  const k=vid?'wall_video':'wall_kv';
   document.body.appendChild(el);pos();addEventListener('resize',pos);
-  el.querySelector('a').addEventListener('click',()=>track('wall_kv_open'));
-  el.querySelector('button').addEventListener('click',()=>{track('wall_kv_close');hide();});
+  el.querySelector('a').addEventListener('click',ev=>{track(k+'_open');if(vid){ev.preventDefault();hide();window.GRIntro.open();}});
+  el.querySelector('button').addEventListener('click',()=>{track(k+'_close');hide();});
   requestAnimationFrame(()=>requestAnimationFrame(()=>el&&el.classList.add('on')));
-  hideT=setTimeout(hide,9000);
-  track('wall_kv_show');
-  setTimeout(show,5*60e3);
+  hideT=setTimeout(hide,vid?12000:9000);
+  track(k+'_show');
+  setTimeout(show,(vid?2:4)*60e3);   // ролик, через 2 минуты акция, через 4 минуты снова ролик
 }
 setTimeout(show,TEST?3000:40000);
 })();

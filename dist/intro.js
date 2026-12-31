@@ -5,6 +5,7 @@
 (function(){
 'use strict';
 const KEY='gr-intro27';
+const ONWALL=!!(document.currentScript&&document.currentScript.hasAttribute('data-wall'));   // на Стене ролик открывается только по плашке, сам не стартует
 const UNTIL=new Date(2027,0,1,12,0).getTime();        // местное время посетителя
 const qs=new URLSearchParams(location.search);
 const en=()=>document.documentElement.lang==='en';
@@ -70,7 +71,10 @@ function tick(){
   if(s)tip.textContent=s.go==='wall'?tx('👆 Нажмите: смотреть «Мирные огоньки» на Стене','👆 Tap to watch the concert on the Wall'):tx('👆 Нажмите: всё про «Контрольный выстрел»','👆 Tap for the «Control shot» details');
 }
 function go(k){
-  if(k==='wall'){track('intro_wall');location.href='wall.html#efir';return;}
+  if(k==='wall'){track('intro_wall');
+    if(ONWALL){close();const w=document.getElementById('wvBtn');if(w&&w.getAttribute('aria-expanded')!=='true')w.click();const x=document.getElementById('wv');x&&x.scrollIntoView({block:'nearest'});return;}
+    location.href='wall.html#efir';return;}
+  if(!document.getElementById('kvBox')){track('intro_kv');location.href='./#kvBox';return;}
   track('intro_kv');close();
   const b=document.getElementById('kvBox');if(b){b.hidden=false;setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'start'}),60);}
 }
@@ -89,10 +93,10 @@ function end(){
     '<p>'+tx('Сегодня смотрим «Мирные огоньки» вместе на Стене, а 1 января в 12:00 по своему времени делаем «Контрольный выстрел».','Tonight we watch the concert together on the Wall, and on January 1 at 12:00 your local time we do the «Control shot».')+'</p>'+
     '<a class="g1" href="wall.html#efir">📺 '+tx('Смотреть «Мирные огоньки» на Стене','Watch the concert on the Wall')+'</a>'+
     '<button type="button" class="g2" data-k="kv">🎉 '+tx('«Контрольный выстрел» 1 января','«Control shot», January 1')+'</button>'+
-    '<button type="button" class="g3" data-k="stay">'+tx('Перейти на сайт','Go to the site')+'</button>'+
+    '<button type="button" class="g3" data-k="stay">'+(ONWALL?tx('Вернуться на Стену','Back to the Wall'):tx('Перейти на сайт','Go to the site'))+'</button>'+
     '<button type="button" class="g4" data-k="again">'+tx('Посмотреть ещё раз','Watch again')+'</button>';
   e.hidden=false;box.querySelector('.gi-x').textContent=tx('Закрыть ✕','Close ✕');
-  e.querySelector('a').addEventListener('click',()=>track('intro_end_wall'));
+  e.querySelector('a').addEventListener('click',ev=>{track('intro_end_wall');if(ONWALL){ev.preventDefault();go('wall');}});
   e.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.k;if(k==='kv')go('kv');else if(k==='stay'){track('intro_end_stay');close();}
     else{track('intro_again');close();open('again');}
@@ -144,6 +148,8 @@ function open(why){
 window.GRIntro={open:()=>open('button')};
 /* кнопка над эфиром: посмотреть поздравление ещё раз (просьба автора сайта 31.12) */
 function againBtn(){
+  const o=document.getElementById('grAgain');if(o)o.remove();return;   // 31.12 автор сайта попросил убрать эту кнопку: повтор только в блоке «Контрольный выстрел» и на Стене
+  if(ONWALL)return;
   if(Date.now()>=UNTIL+3600e3){const o=document.getElementById('grAgain');if(o)o.hidden=true;return;}
   let b=document.getElementById('grAgain');
   if(!b||!b.dataset.ok){
@@ -166,6 +172,7 @@ function againBtn(){
 if(document.getElementById('grAgain'))againBtn();else setTimeout(againBtn,500);setTimeout(againBtn,2500);
 new MutationObserver(()=>{if(document.getElementById('grAgain'))againBtn();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 function auto(){
+  if(ONWALL)return;
   if(qs.has('intro')){open('test');return;}
   if(Date.now()>=UNTIL)return;
   if(/^#grx=/.test(location.hash))return;
