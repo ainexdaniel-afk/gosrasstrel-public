@@ -6,24 +6,24 @@ const EN=!!(window.GRI&&GRI.lang==='en');
 const T=EN?{
   h:'Music for Gosrasstrel',
   p:'Listen right here: Peaceful Lights concerts and our playlist of protest songs. Pick a record, videos play from YouTube.',
-  live:'New concert · Dec 31, 11 pm',
+  live:'New concert · Dec 31, 3 pm Moscow time',
   pick:'Pick a record',full:'Whole concert',dir:'Director’s cut',chan:'Channel on YouTube',site:'Concert website',
   play:'Listen',tracks:'Performances',soon:'Songs coming soon',soonTx:'We are putting together our own playlist for the ceremony. The first songs will appear here soon.',
   pl:'Our playlist',soonS:'Soon',songs:'Songs',ownTx:'Songs about Gosrasstrel and protest classics.',cnt:n=>n+(n===1?' song':' songs'),cap:'A concert made by viewers',rec:'Record',now:'Now playing',yt:'Open on YouTube',
   loadTx:'The video loads from YouTube only after you press the button.',
   ytOnly:'The rights holder lets this recording play only on YouTube itself.',ytGo:'Listen on YouTube',ytTag:'on YouTube',
-  next:'Soon · Dec 31',nextS:'The new concert airs on the night of December 31 to January 1',nextH:'The new New Year concert',nextTx:'Peaceful Lights will show the new concert on the night of December 31 to January 1, starting Dec 31 at 11 pm. The recording will appear here. Meanwhile, listen to the earlier concerts.',
+  next:'Soon · Dec 31',nextS:'The new concert airs on December 31 at 3 pm Moscow time',nextH:'The new New Year concert',nextTx:'Peaceful Lights will show the new concert on December 31, starting at 3 pm Moscow time. The recording will appear here. Meanwhile, listen to the earlier concerts.',
   year:y=>'Peaceful Lights '+y
 }:{
   h:'Музыка Госрасстрела',
   p:'Слушайте прямо здесь: концерты «Мирных огоньков» и наш плейлист протестных песен. Выберите пластинку, видео идут с YouTube.',
-  live:'Новый концерт · 31.12 в 23:00',
+  live:'Новый концерт · 31.12 в 15:00 МСК',
   pick:'Выберите пластинку',full:'Весь концерт',dir:'Режиссёрская версия',chan:'Канал на YouTube',site:'Сайт концерта',
   play:'Слушать',tracks:'Выступления',soon:'Песни скоро будут',soonTx:'Собираем свой плейлист для церемонии. Первые песни появятся здесь совсем скоро.',
   pl:'Наш плейлист',soonS:'Скоро',songs:'Песни',ownTx:'Песни про Госрасстрел и протестная классика.',cnt:n=>{const a=n%10,b=n%100;return n+(a===1&&b!==11?' песня':a>=2&&a<=4&&(b<12||b>14)?' песни':' песен');},cap:'Концерт, созданный зрителями',rec:'Пластинка',now:'Сейчас играет',yt:'Открыть на YouTube',
   loadTx:'Видео загрузится с YouTube только после нажатия.',
   ytOnly:'Эту запись правообладатель разрешает слушать только на самом YouTube.',ytGo:'Слушать на YouTube',ytTag:'на YouTube',
-  next:'Скоро · 31.12',nextS:'Новый концерт покажут в ночь с 31 декабря на 1 января',nextH:'Новый новогодний концерт',nextTx:'«Мирные огоньки» покажут новый концерт в ночь с 31 декабря на 1 января, начало 31.12 в 23:00. Запись появится здесь, а пока можно послушать прошлые концерты.',
+  next:'Скоро · 31.12',nextS:'Новый концерт покажут 31 декабря в 15:00 по Москве',nextH:'Новый новогодний концерт',nextTx:'«Мирные огоньки» покажут новый концерт 31 декабря, начало в 15:00 по Москве. Запись появится здесь, а пока можно послушать прошлые концерты.',
   year:y=>'Мирные огоньки '+y
 };
 const CH='https://www.youtube.com/@mirnie_ogonki',SITE='https://ogonki.tv';
