@@ -59,20 +59,21 @@ function css(){
   document.head.appendChild(st);
 }
 
+const key=ph=>ph+(E.now()<E.EFIR_FROM?'1':'2'); // после 14:00 МСК отсчёт идёт к первой трансляции на канале
 function sub(ph){
-  if(ph==='soon')return '<span class="wv-d"><i></i>14:00 МСК</span><span>Эфир через <b class="wv-cd" id="wvCd"></b></span>';
-  return '<span class="wv-d"><i></i>Эфир</span><span>Прямой эфир. Пишите на Стену, смотрим вместе</span>';
+  if(ph==='soon'){const d=new Date(E.nextAt()+3*3600e3);return '<span class="wv-d"><i></i>'+d.getUTCHours()+':'+p2(d.getUTCMinutes())+' МСК</span><span>Эфир через <b class="wv-cd" id="wvCd"></b></span>';}
+  return '<span class="wv-d"><i></i>Эфир</span><span>Смотрите прямо сейчас вместе</span>';
 }
 function build(ph){
   box.className='wv'+(ph==='soon'?' soon':'')+(open?' on':'');
   box.innerHTML='<div class="wv-s"><span class="wv-tv">'+E.COVER+'</span>'+
-    '<span class="wv-t"><b>«Мирные огоньки 2027» на Стене</b><small id="wvSub">'+sub(ph)+'</small></span>'+
+    '<span class="wv-t"><b>'+(ph==='soon'?'«Мирные огоньки 2027» на Стене':'«Мирные огоньки 2027» уже идут')+'</b><small id="wvSub">'+sub(ph)+'</small></span>'+
     '<a class="wv-y" href="'+E.CHANNEL+'" target="_blank" rel="noopener">YouTube</a>'+
     '<button class="wv-b" id="wvBtn" type="button" aria-expanded="'+open+'" aria-controls="wvP">'+(open?'Свернуть':'Смотреть')+'</button></div>'+
     '<div class="wv-p" id="wvP"'+(open?'':' hidden')+'><div class="wv-v" id="wvV"></div><p class="wv-n" id="wvN"></p></div>';
   $('wvBtn').addEventListener('click',()=>toggle(!open));
   window.GRMini&&GRMini.attach($('wvV'),null,{goBefore:$('wvBtn'),compact:true,full:true,place:W=>{const f=box&&box.querySelector('.wv-s'),r=f&&f.getBoundingClientRect();return r&&r.width?{x:r.right-W-16,y:r.bottom+12}:null;}});
-  shownPh=ph;playing='';
+  shownPh=key(ph);playing='';
   if(open){load();mini();}
   count();
 }
@@ -98,7 +99,7 @@ function toggle(on){
 }
 function count(){
   const c=$('wvCd');if(!c)return;
-  const s=Math.max(0,Math.floor((E.EFIR_FROM-E.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=s%60;
+  const s=Math.max(0,Math.floor((E.nextAt()-E.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=s%60;
   const t=(h?h+':'+p2(m):m)+':'+p2(z);if(c.textContent!==t)c.textContent=t;
 }
 function run(){
@@ -111,9 +112,9 @@ function run(){
     if(pt&&pt.parentNode===app)pt.after(box);else if(lf&&lf.parentNode===app)app.insertBefore(box,lf);else if(app)app.prepend(box);else return;
     app.classList.add('wv-on');
   }
-  if(shownPh!==ph)build(ph);
+  if(shownPh!==key(ph))build(ph);
   else if(open){const v=E.video();if(v.id!==playing)load();}
-  if(ph==='soon'){if(!tick)tick=setInterval(()=>{if(E.phase()!=='soon'){clearInterval(tick);tick=0;run();return;}if(!document.hidden)count();},1000);}
+  if(ph==='soon'){if(!tick)tick=setInterval(()=>{if(E.phase()!=='soon'||key('soon')!==shownPh){clearInterval(tick);tick=0;run();return;}if(!document.hidden)count();},1000);}
   else if(tick){clearInterval(tick);tick=0;}
 }
 function start(){

@@ -26,6 +26,11 @@ const T=EN?{
   next:'Скоро · 31.12',nextS:'Новый концерт покажут 31 декабря в 14:00 по Москве',nextH:'Новый новогодний концерт',nextTx:'«Мирные огоньки» покажут новый концерт 31 декабря, начало в 14:00 по Москве. Запись появится здесь, а пока можно послушать прошлые концерты.',
   year:y=>'Мирные огоньки '+y
 };
+/* После 14:00 МСК подписи концерта берутся по настоящему расписанию трансляций канала (efir.js). */
+(function(){const E=window.GREfir;if(!E||!E.nextAt||E.now()<E.EFIR_FROM)return;const ph=E.phase();if(!ph)return;
+ if(ph==='live'){T.live=EN?'Peaceful Lights 2027 · live now':'«Мирные огоньки 2027» · идёт трансляция';T.next=EN?'Live now':'Идёт сейчас';T.nextS=EN?'Watch it in the live block at the top of the page':'Смотрите в блоке эфира вверху страницы';T.nextTx=EN?'The concert is live now: watch it in the live block at the top of the page or on the Wall with the chat. The recording will appear here later.':'Концерт уже идёт: смотрите его в блоке эфира вверху страницы или на Стене с чатом. Запись появится здесь позже.';}
+ else{T.live=EN?'New concert · first stream Dec 31, 7 pm Moscow time':'Новый концерт · первая трансляция 31.12 в 19:00 МСК';T.nextS=EN?'The first stream starts on December 31 at 7 pm Moscow time':'Первая трансляция 31 декабря в 19:00 по Москве';T.nextTx=EN?'Peaceful Lights stream the new concert on December 31, hour by hour across time zones, starting at 7 pm Moscow time. Meanwhile, listen to the earlier concerts.':'«Мирные огоньки» покажут новый концерт 31 декабря, каждый час в следующем часовом поясе, первая трансляция в 19:00 по Москве. А пока можно послушать прошлые концерты.';}
+})();
 const CH='https://www.youtube.com/@mirnie_ogonki',SITE='https://ogonki.tv';
 const A=[
  {id:'mo27',y:2027,soon:true,c:['#3b1a52','#120a26'],tr:[]},
