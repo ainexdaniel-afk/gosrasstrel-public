@@ -14,8 +14,9 @@ const EFIR_URL='https://ogonki.tv/play#how';     // прислал автор с
 const CHANNEL='https://www.youtube.com/@mirnie_ogonki';
 const TRAILER='JnJQdaJpW5o';                     // официальный трейлер «Мирных огоньков 2027» с их канала
 /* Трансляции по часовым поясам: когда канал их выложит, сюда добавляется {from:время UTC, id:'…'}; играет последняя начавшаяся. */
-/* 31.12 ~13:05 МСК по каналу @mirnie_ogonki (вкладка «Трансляции»): первая трансляция в 19:00 МСК, раньше на канале ничего не стоит */
+/* 31.12 по каналу @mirnie_ogonki: премьера концерта 13:57 МСК (главная канала), прямые эфиры по поясам с 19:00 МСК (вкладка «Трансляции») */
 const STREAMS=[
+  {from:Date.UTC(2026,11,31,10,57),id:'pLKQW5YBmtk'}, // премьера всего концерта на канале, 13:57 МСК (найдена 13:18 МСК на главной канала), 1 ч 51 мин
   {from:Date.UTC(2026,11,31,16,0),id:'rqdNRrpPXxA'}, // Сибирь, 19:00 МСК
   {from:Date.UTC(2026,11,31,17,0),id:'Eq7zrnmNnOc'}, // Западная Сибирь и Кыргызстан, 20:00 МСК
   {from:Date.UTC(2026,11,31,18,0),id:'iXRrjciDXJg'}, // Урал и Центральная Азия, 21:00 МСК
@@ -43,7 +44,7 @@ function video(){
 /* «Эфир идёт» и «смотрите прямо сейчас» только когда на канале правда началась трансляция (31.12 по слову автора сайта).
    Отсчёт: до 14:00 МСК к 14:00 МСК, как решил автор, после — к первой трансляции на канале. */
 function phase(){const t=now();if(t>=EFIR_TO)return TEST&&/[?&]efir=1/.test(location.search)?'live':'';return t>=FIRST?'live':'soon';}
-function nextAt(){return now()<EFIR_FROM?EFIR_FROM:FIRST;}
+function nextAt(){const t=now();if(t<EFIR_FROM)return EFIR_FROM;const n=STREAMS.find(x=>x.from>t);return n?n.from:FIRST;}
 const st=()=>now()<EFIR_FROM?'1':'2';
 const key=()=>phase()+st()+(en()?'en':'ru');
 
@@ -75,7 +76,7 @@ function texts(ph){
     pill:tx('Уже идёт','On now'),
     h:tx('«Мирные огоньки 2027» · новогодний концерт','Peaceful Lights 2027 · New Year concert'),
     cd:'',
-    sub:tx('Уже можно смотреть прямо сейчас. В каждом часовом поясе концерт начинается в 23:00 по местному времени. Очередь смотрит вместе.','You can watch it right now. In every time zone the concert starts at 11 pm local time. The whole queue is watching.'),
+    sub:now()<STREAMS[1].from?tx('Уже можно смотреть прямо сейчас: на канале «Мирных огоньков» идёт премьера всего концерта. С 19:00 МСК начнутся эфиры по часовым поясам, в каждом в 23:00 по местному времени.','You can watch it right now: the whole concert is premiering on the Peaceful Lights channel. From 7 pm Moscow time it streams zone by zone, at 11 pm local time in each.'):tx('Уже можно смотреть прямо сейчас. В каждом часовом поясе концерт начинается в 23:00 по местному времени. Очередь смотрит вместе.','You can watch it right now. In every time zone the concert starts at 11 pm local time. The whole queue is watching.'),
     a0:tx('Смотреть сейчас','Watch now'),a1:tx('Как смотреть','How to watch'),a2:'YouTube',a3:tx('Смотреть на Стене с чатом','Watch on the Wall with chat')
   };
 }
