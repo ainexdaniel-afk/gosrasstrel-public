@@ -45,7 +45,11 @@ function css(){
     '@media (min-width:900px) and (min-height:481px){'+
       '.app.wv-on{grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"bar bar" "pt pt" "wv tray" "vws tray" "feed tray" "dock tray"}'+
       '.wv{grid-area:wv;min-width:0}.wv-s{height:52px;padding:0 var(--gap,20px)}.wv-tv{width:34px;height:34px}.wv-t>b{font-size:15px}.wv-t small{font-size:12.5px}'+
-      '.wv-v{width:min(100%,calc(var(--vh,100dvh) * .38 * 16 / 9))}'+
+      /* без чёрных полей по бокам: вокруг видео видна Стена, само видео с закруглёнными углами и не выше трети экрана */
+      '.wv{background:none;border-bottom:0}.wv-s{background:linear-gradient(90deg,#4a1430 0%,#2a0d26 55%,#170a28 100%);border-bottom:1px solid #ffd59a40}'+
+      '.wv-p{background:transparent;padding:10px var(--gap,20px) 0}'+
+      '.wv-v{width:min(100%,calc(var(--vh,100dvh) * .32 * 16 / 9));border-radius:14px;overflow:hidden;box-shadow:0 10px 28px #0009}'+
+      '.wv-n{background:transparent;padding:6px 0 4px;color:#e6ecf5b8}'+
     '}'+
     '@media (min-width:1100px) and (min-height:481px){'+
       '.app.wv-on{grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"bar bar bar" "pt pt pt" "lf wv tray" "lf feed tray" "lf dock tray"}'+
