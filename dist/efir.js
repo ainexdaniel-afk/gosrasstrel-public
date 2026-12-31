@@ -1,5 +1,5 @@
-/* Госрасстрел — плашка эфира «Мирных огоньков» (31.12, по слову автора сайта: начало в 15:00 МСК, ссылка «как смотреть» от него же).
-   До 15:00 МСК плашка считает время до трансляции, с 15:00 МСК 31.12 до 10:00 МСК 1.01 говорит, что эфир идёт.
+/* Госрасстрел — плашка эфира «Мирных огоньков» (31.12, по слову автора сайта: начало в 15:00 МСК, ссылка «как смотреть» от него же; 31.12 в 07:01 МСК автор перенёс начало на 14:00 МСК, это 23:00 на Камчатке).
+   До 14:00 МСК плашка считает время до трансляции, с 14:00 МСК 31.12 до 10:00 МСК 1.01 говорит, что эфир идёт.
    На тесте время можно перемотать ?gt=2026-12-31T15:05 (МСК), ?efir=1 показывает плашку всегда, ?yt=ID ставит в плеер любое видео.
    Плеер YouTube прямо на сайте (по слову автора сайта 31.12): грузится только после нажатия «Смотреть здесь»,
    играет официальное видео с канала «Мирных огоньков». Пока трансляций нет, в плеере трейлер. */
@@ -7,7 +7,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const TEST=/gosrasstrel-test|localhost|127\.0\.0\.1/.test(location.hostname);
-const EFIR_FROM=Date.UTC(2026,11,31,12,0);      // 31.12, 15:00 МСК
+const EFIR_FROM=Date.UTC(2026,11,31,11,0);      // 31.12, 14:00 МСК = 23:00 на Камчатке
 const EFIR_TO=Date.UTC(2027,0,1,7,0);           // 1.01, 10:00 МСК: в последних часовых поясах 23:00 наступает поздно
 const EFIR_URL='https://ogonki.tv/play#how';     // прислал автор сайта 31.12
 const CHANNEL='https://www.youtube.com/@mirnie_ogonki';
@@ -52,7 +52,7 @@ function texts(ph){
     pill:tx('Скоро эфир','Coming up'),
     h:tx('«Мирные огоньки 2027» · новогодний концерт','Peaceful Lights 2027 · New Year concert'),
     cd:tx('Трансляция начнётся через','The broadcast starts in'),
-    sub:tx('31 декабря в 15:00 МСК. Дальше концерт идёт в каждом часовом поясе в 23:00 по местному времени, чтобы куранты пробили ровно в полночь.','December 31, 3 pm Moscow time. Then the concert airs in every time zone at 11 pm local time, so the chimes strike right at midnight.'),
+    sub:tx('31 декабря в 14:00 МСК, это 23:00 на Камчатке. Дальше концерт идёт в каждом часовом поясе в 23:00 по местному времени, чтобы куранты пробили ровно в полночь.','December 31, 2 pm Moscow time, which is 11 pm in Kamchatka. Then the concert airs in every time zone at 11 pm local time, so the chimes strike right at midnight.'),
     a0:tx('Смотреть здесь','Watch here'),a1:tx('Как смотреть','How to watch'),a2:'YouTube'
   }:{
     pill:tx('Эфир','Live'),
@@ -102,7 +102,7 @@ function build(b,ph){
   b.innerHTML='<div class="wrap"><div class="efir-cv">'+COVER+'</div><div class="efir-m">'+
     '<span class="efir-dot"><i></i>'+t.pill+'</span>'+
     '<b class="efir-h">'+t.h+'</b>'+
-    (ph==='soon'?'<div class="efir-cd"><span>'+t.cd+'</span><time id="efirCd" datetime="2026-12-31T12:00:00Z"></time></div>':'')+
+    (ph==='soon'?'<div class="efir-cd"><span>'+t.cd+'</span><time id="efirCd" datetime="2026-12-31T11:00:00Z"></time></div>':'')+
     '<span class="efir-s">'+t.sub+'</span>'+
     '<div class="efir-b"><button type="button" id="efirPlay" aria-expanded="false" aria-controls="efirPl">'+t.a0+'</button><a class="p" target="_blank" rel="noopener" href="'+EFIR_URL+'">'+t.a1+'</a><a class="s" target="_blank" rel="noopener" href="'+CHANNEL+'">'+t.a2+'</a></div>'+
   '</div></div><div class="wrap efir-pl" id="efirPl" hidden><div style="flex:1;min-width:0"><div class="efir-v" id="efirV"></div><span class="efir-n" id="efirN"></span></div></div>';
