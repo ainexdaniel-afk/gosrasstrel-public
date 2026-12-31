@@ -964,6 +964,7 @@ var P=[
  [/^Друзей: (\d+)$/,function(m){return 'Friends: '+m[1];}],
  [/^Друзей: (\d+)\. Перед вами было (.+), стало (.+) чел\.$/,function(m){return 'Friends: '+m[1]+'. You had '+num(m[2])+' people ahead, now '+num(m[3])+'.';}],
  [/^Перед вами было (.+), стало (.+) чел\.$/,function(m){return 'You had '+num(m[1])+' people ahead, now '+num(m[2])+'.';}],
+ [/^Ваш пропуск (\S+) на воскрешение в силе\. Ждём вас 7 января.*\.$/,function(m){return 'Your resurrection pass '+tick(m[1])+' is valid. See you on January 7.';}],
  [/^Ваш талон (\S+) исполнен(?:: (.+?)| хлопушкой)(?:, (.+?))?(?:\. Попали (.+?))?\.(?: Инвентарь: (.+)\.)?$/,function(m){
    return 'Your ticket '+tick(m[1])+' has been carried out'+(m[2]?' with: '+low(m[2]):' with a party popper')+(m[3]?', '+T(m[3]):'')+(m[4]?'. Hit '+T(m[4]):'')+'.'+(m[5]?' Supplies: '+T(m[5])+'.':'');}],
  [/^Настоящим удостоверяется, что гражданин «(.*)» 1 января 2027 года в 00:01 по Москве был торжественно расстрелян (?:из орудия «(.+?)»|новогодней хлопушкой)(?: на месте «(.+?)»)?\.$/,function(m){

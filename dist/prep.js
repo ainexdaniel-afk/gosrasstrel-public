@@ -1233,7 +1233,8 @@ function renderJan(){
   const n=$('liveCount')&&$('liveCount').textContent;$('janCount').textContent=n&&n!=='—'?n:'все';
   const p=pass(),w=pick('weapon'),a=pick('aim'),pl=pick('place');
   const me=$('janMe');
-  if(p&&p.number){me.hidden=false;me.textContent='Ваш талон '+p.number+' исполнен'+(w?': '+w[1].toLowerCase():' хлопушкой')+(pl?', '+pl[1]:'')+(a?'. Попали '+a[1]:'')+'.'+(P.shop&&bought()?' Инвентарь: '+shopLine(bought(),1)+'.':'');}
+  if(p&&p.number&&p.gold&&!p.nores&&(window.GR_RES?!!window.GR_RES[p.gold]:p.gold==='2026-12-23')){me.hidden=false;const rc=GR.resCountry&&GR.resCountry(p);me.textContent='Ваш пропуск '+p.number+' на воскрешение в силе. Ждём вас 7 января'+(rc&&rc.v?' '+rc.v:rc&&rc.n?': '+rc.n:'')+'.';}
+  else if(p&&p.number){me.hidden=false;me.textContent='Ваш талон '+p.number+' исполнен'+(w?': '+w[1].toLowerCase():' хлопушкой')+(pl?', '+pl[1]:'')+(a?'. Попали '+a[1]:'')+'.'+(P.shop&&bought()?' Инвентарь: '+shopLine(bought(),1)+'.':'');}
   else{me.hidden=false;me.textContent='Вы не успели взять талон. Ничего, очередь на 2028 уже открыта.';}
   const gift=$('janGift');gift.hidden=!gifted();
   const lc=$('liveCount');if(lc&&!lc._jan){lc._jan=new MutationObserver(()=>{const v=lc.textContent;if(v&&v!=='—')$('janCount').textContent=v;});lc._jan.observe(lc,{childList:true,characterData:true,subtree:true});}

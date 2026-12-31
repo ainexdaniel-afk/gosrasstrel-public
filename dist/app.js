@@ -130,7 +130,9 @@ function draft(plain){const d={draft:true,number:'Р-0000',lucky:false,window:1,
 function current(){if(!S.pass)return draft();const t={...S.pass,hero:S.hero,name:S.name.trim(),city:S.city||'',reason:GR.REASONS[S.reason],date:MONTH[S.day],time:S.time};
   const refs=Math.max(0,Math.min(60,Number(t.refs)||0));t.refs=refs;
   const gd=goldDay();
-  if(t.gold&&t.gold===gd){vipOn(t,gd);if(noRes(gd)){t.res=false;t.nores=true;delete t.resc;}else delete t.nores; /* 23.12 по слову автора: отказ от воскрешения = VIP-талон на расстрел */t.goldv=VIPV.includes(S.pass.goldv)?S.pass.goldv:(VIPV.includes(S.goldv)?S.goldv:9);t.qa=refs?Math.max(1,Math.floor((Number(t.ahead)||1)/Math.pow(2,refs))):t.ahead;t.qw=t.wait;if(t.goldv!==9){t.ahead=1;t.wait='вне очереди';}else t.ahead=t.qa;}
+  /* 31.12 по слову автора: пропуск из раздачи (воскрешение или VIP на расстрел) остаётся пропуском и после конца раздачи в 00:01 МСК 1 января, а не становится обычным талоном */
+  const gdF=gd||(isResDay(t.gold)?t.gold:null);
+  if(t.gold&&t.gold===gdF){vipOn(t,gdF);if(noRes(gdF)){t.res=false;t.nores=true;delete t.resc;}else delete t.nores; /* 23.12 по слову автора: отказ от воскрешения = VIP-талон на расстрел */t.goldv=VIPV.includes(S.pass.goldv)?S.pass.goldv:(VIPV.includes(S.goldv)?S.goldv:9);t.qa=refs?Math.max(1,Math.floor((Number(t.ahead)||1)/Math.pow(2,refs))):t.ahead;t.qw=t.wait;if(t.goldv!==9){t.ahead=1;t.wait='вне очереди';}else t.ahead=t.qa;}
   else{delete t.gold;delete t.res;delete t.resc;delete t.nores; // после 21:00 МСК — снова обычный талон
     if(refs)t.ahead=Math.max(1,Math.floor((Number(t.ahead)||1)/Math.pow(2,refs)));}
   return t;}
