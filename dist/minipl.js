@@ -20,22 +20,23 @@ function style(){if(css)return;css=true;const s=document.createElement('style');
  '.grm-on{position:fixed!important;left:var(--grm-x,auto)!important;top:var(--grm-y,auto)!important;right:auto!important;bottom:auto!important;width:var(--grm-w,300px)!important;max-width:none!important;height:calc(var(--grm-w,300px) * 9 / 16 + 36px)!important;aspect-ratio:auto!important;margin:0!important;z-index:2147482000!important;border-radius:14px!important;overflow:hidden!important;background:#140a26!important;box-shadow:0 0 0 2px #ffd59a,0 14px 40px #000a!important;transform:none!important}'+
  '.grm-on iframe{top:36px!important;height:calc(100% - 36px)!important}'+
  '.grm-on .grm-bar{display:flex;position:absolute;left:0;right:0;top:0;height:36px;align-items:center;gap:4px;padding:0 4px 0 10px;background:#2a0d22;color:#ffe3b8;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}'+
- '.grm-grab{display:none}.grm-on .grm-grab{display:block;position:absolute;left:0;right:0;top:36px;bottom:0;z-index:1;cursor:grab;touch-action:none}.grm-on.grm-free .grm-grab{display:none}.grm-on.grm-drag .grm-grab{cursor:grabbing}'+
- '.grm-rz{display:none}.grm-on .grm-rz{display:block;position:absolute;right:0;bottom:0;width:28px;height:28px;z-index:2;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 0 52%,#ffd59a 52% 60%,transparent 60% 70%,#ffd59a 70% 78%,transparent 78%)}'+
+ '.grm-grab{display:none}.grm-grab,.grm-on .grm-grab{display:none!important}'+
+ '.grm-rz{display:none}.grm-on .grm-rz{display:block;position:absolute;right:0;bottom:0;width:22px;height:22px;z-index:2;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 0 52%,#ffd59a 52% 60%,transparent 60% 70%,#ffd59a 70% 78%,transparent 78%)}'+
  '.grm-on.grm-drag{cursor:grabbing;transition:none!important}.grm-on.grm-drag iframe{pointer-events:none}'+
- '.grm-bar b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:800 12.5px/1 GRInter,Inter,Arial,sans-serif;letter-spacing:.02em}'+
+ '.grm-bar b{flex:1;min-width:52px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:800 12.5px/1 GRInter,Inter,Arial,sans-serif;letter-spacing:.02em}'+
  '.grm-bar b:before{content:"";display:inline-block;width:8px;height:12px;margin-right:8px;vertical-align:-1px;background:radial-gradient(circle,#ffe3b8 1.3px,transparent 1.6px) 0 0/4px 4px}'+
  '.grm-bar button{appearance:none;border:0;cursor:pointer;min-width:32px;height:28px;padding:0 8px;border-radius:8px;background:#ffffff1f;color:#fff;font:800 14px/1 GRInter,Inter,Arial,sans-serif}'+
  '.grm-bar button.r{background:#ffd59a;color:#4a0f1c;font-size:12.5px}'+
  '.grm-bar button.f{display:grid;place-items:center;padding:0}'+
  '.grm-on:fullscreen{left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0!important;box-shadow:none!important;background:#000!important}'+
- '.grm-on:fullscreen iframe{top:0!important;height:100%!important}.grm-on:fullscreen .grm-bar,.grm-on:fullscreen .grm-grab,.grm-on:fullscreen .grm-rz{display:none!important}'+
+ '.grm-on:fullscreen .grm-rz,.grm-on:fullscreen .grm-bar [data-a=m],.grm-on:fullscreen .grm-bar [data-a=p],.grm-on:fullscreen .grm-bar .r{display:none!important}.grm-on:fullscreen .grm-bar{cursor:default}'+
+ '.grm-on:fullscreen .grm-bar button.f{display:inline-flex;gap:7px;padding:0 12px;background:#ffd59a;color:#4a0f1c}.grm-on:fullscreen .grm-bar button.f:after{content:"'+tx('Свернуть','Exit full screen')+'";font-size:12.5px}'+
  '.grm-ph.on+p{display:none}.grm-on~.wv-n{display:none}.grm-ph,.grm-ph.on{display:none!important}.grm-ph.on{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:880px;padding:12px 14px;border-radius:12px;background:#ffffff12;color:#ffe3b8;font:600 13.5px/1.35 GRInter,Inter,Arial,sans-serif}'+
  '.grm-ph button{appearance:none;border:0;cursor:pointer;flex:none;padding:9px 12px;border-radius:10px;background:#ffd59a;color:#4a0f1c;font:800 13px/1 GRInter,Inter,Arial,sans-serif}'+
  '@media (prefers-reduced-motion:no-preference){.grm-on{transition:width .18s,height .18s}}';
  document.head.appendChild(s);}
 const vw=()=>document.documentElement.clientWidth||innerWidth,vh=()=>innerHeight;
-const FS=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen),MINW=180,maxW=()=>Math.max(MINW,Math.min(vw()-12,(vh()-48)*16/9));
+const FS=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen),MINW=260,maxW=()=>Math.max(MINW,Math.min(vw()-12,(vh()-48)*16/9));
 function defW(){const w=vw();return w<600?Math.round(w*.66):440;}
 function attach(box,after,opt){opt=opt||{};
  if(!box||box.dataset.grm)return;box.dataset.grm='1';style();
@@ -62,15 +63,17 @@ function attach(box,after,opt){opt=opt||{};
   box.classList.add('grm-on');lift(true);clamp();go.hidden=true;ph.classList.add('on');try{window.gtag&&gtag('event','efir_mini',{on:1});}catch(e){}}
  function lift(up){if(up){lifted=[];for(let el=box.parentElement;el&&el!==document.body;el=el.parentElement){const c=getComputedStyle(el);if(c.position!=='static'&&c.zIndex!=='auto'){lifted.push([el,el.style.zIndex]);el.style.zIndex='2147481999';}}}else{lifted.forEach(([el,z])=>el.style.zIndex=z);lifted=[];}}
  // «На весь экран» (по слову автора 31.12): во весь экран разворачивается само окно с видео, Esc возвращает мини-окно
- function full(){const f=box.requestFullscreen||box.webkitRequestFullscreen;if(f){try{const r=f.call(box);r&&r.catch&&r.catch(()=>{});}catch(e){}try{window.gtag&&gtag('event','efir_full');}catch(e){}}}
+ function full(){const d=document,on=d.fullscreenElement||d.webkitFullscreenElement;if(on){const x=d.exitFullscreen||d.webkitExitFullscreen;if(x){try{const r=x.call(d);r&&r.catch&&r.catch(()=>{});}catch(e){}}return;}
+  const f=box.requestFullscreen||box.webkitRequestFullscreen;if(f){try{const r=f.call(box);r&&r.catch&&r.catch(()=>{});}catch(e){}try{window.gtag&&gtag('event','efir_full');}catch(e){}}}
  function off(){lift(false);box.classList.remove('grm-on','grm-drag','grm-free');go.hidden=false;ph.classList.remove('on');}
  go.addEventListener('click',on);ph.querySelector('button').addEventListener('click',()=>{off();box.scrollIntoView({block:'nearest',behavior:'smooth'});});
  bar.addEventListener('click',e=>{const a=e.target.closest('button');if(!a)return;e.stopPropagation();
   if(a.dataset.a==='f'){full();return;}
   if(a.dataset.a==='x')off();else{const r=x+W;W=W*(a.dataset.a==='p'?1.25:.8);const o=W;clamp();x=r-W;clamp();save();}});
+ // 31.12 по слову автора: слой над видео убран, кнопки YouTube нажимаются с первого раза; окно двигают за шапку, размер меняют уголком, «−»/«+» и колёсиком над шапкой
  // жесты: один палец или мышь двигают окно, два пальца меняют размер, касание без движения
  // на пару секунд открывает кнопки самого YouTube (через слой поверх видео их не нажать)
- const grab=document.createElement('div');grab.className='grm-grab';grab.title=tx('Тяните, чтобы двигать. Двумя пальцами или колёсиком: размер. Нажмите, чтобы открыть кнопки видео','Drag to move. Two fingers or wheel: size. Tap for video controls');box.appendChild(grab);
+ const grab=document.createElement('div');grab.className='grm-grab';grab.title='';box.appendChild(grab);
  const pts=new Map();let g=null,free=0;
  function startG(){const a=[...pts.values()];
   if(a.length>=2){const c={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};g={m:'z',d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,w:W,x,y,cx:c.x,cy:c.y,moved:true};}
